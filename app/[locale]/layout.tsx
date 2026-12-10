@@ -4,7 +4,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
 import { Cormorant_Garamond, Lora, Plus_Jakarta_Sans, Amiri, Noto_Naskh_Arabic, Cairo } from 'next/font/google';
 import { locales } from '@/i18n';
-import Script from 'next/script';
+import { GOOGLE_ADS_ID } from '@/lib/gtag';
 import '../globals.css';
 
 // Load English/French fonts
@@ -101,27 +101,32 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
     ? `${amiri.variable} ${notoArabic.variable} ${cairo.variable}`
     : `${cormorantGaramond.variable} ${lora.variable} ${plusJakartaUi.variable}`;
 
-  const gaId = process.env.NEXT_PUBLIC_GA_ID;
+  const gaId = process.env.NEXT_PUBLIC_GA_ID?.trim();
+  const extraGaConfig =
+    gaId && gaId !== GOOGLE_ADS_ID ? `\n  gtag('config', '${gaId}');` : '';
+
+  const googleTagInitScript = `
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  window.gtag = gtag;
+  gtag('js', new Date());
+  gtag('config', '${GOOGLE_ADS_ID}');${extraGaConfig}
+`;
 
   return (
     <html lang={locale} dir={direction} className={fontClasses}>
+      <head>
+        {/* Single Google tag (gtag.js) for Google Ads AW-18440732535 */}
+        <script
+          async
+          src={`https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ADS_ID}`}
+        />
+        <script
+          id="google-tag-init"
+          dangerouslySetInnerHTML={{ __html: googleTagInitScript }}
+        />
+      </head>
       <body className="bg-ivory text-ink min-h-screen flex flex-col justify-between selection:bg-gold/20 selection:text-gold-muted antialiased">
-        {gaId && (
-          <>
-            <Script
-              src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
-              strategy="afterInteractive"
-            />
-            <Script id="google-analytics" strategy="afterInteractive">
-              {`
-                window.dataLayer = window.dataLayer || [];
-                function gtag(){dataLayer.push(arguments);}
-                gtag('js', new Date());
-                gtag('config', '${gaId}');
-              `}
-            </Script>
-          </>
-        )}
         <NextIntlClientProvider messages={messages}>
           {children}
         </NextIntlClientProvider>

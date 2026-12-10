@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -8,6 +9,7 @@ import * as z from 'zod';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Check, ArrowLeft, ArrowRight, Loader2, Sparkles } from 'lucide-react';
 import { detectCountry, DEFAULT_COUNTRY } from '@/lib/countries';
+import { getThankYouPath, markAssessmentFormSubmitted } from '@/lib/gtag';
 
 const formSchema = z.object({
   program: z.enum(['quran', 'arabic', 'islamic']),
@@ -28,6 +30,7 @@ type FormData = z.infer<typeof formSchema>;
 export default function BookPage() {
   const t = useTranslations('Booking');
   const locale = useLocale();
+  const router = useRouter();
   const isRtl = locale === 'ar';
 
   const [currentStep, setCurrentStep] = useState(1);
@@ -102,7 +105,9 @@ export default function BookPage() {
         body: JSON.stringify(data),
       });
       if (response.ok) {
+        markAssessmentFormSubmitted({ source: 'book_page', track: data.program });
         setIsSuccess(true);
+        router.push(getThankYouPath(locale));
       } else {
         console.error('Booking submission failed');
       }

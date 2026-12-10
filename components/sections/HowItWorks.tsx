@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { useLocale } from 'next-intl';
 import { motion, Variants } from 'framer-motion';
 import {
@@ -9,6 +10,7 @@ import {
 } from 'lucide-react';
 
 import { detectCountry, DEFAULT_COUNTRY } from '@/lib/countries';
+import { getThankYouPath, markAssessmentFormSubmitted } from '@/lib/gtag';
 
 
 export default function HowItWorks({
@@ -25,6 +27,7 @@ export default function HowItWorks({
   btnSubmitOverride?: string;
 }) {
   const locale = useLocale();
+  const router = useRouter();
   const isRtl = locale === 'ar';
 
   const [country, setCountry] = useState(DEFAULT_COUNTRY);
@@ -66,7 +69,14 @@ export default function HowItWorks({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
       });
-      if (response.ok) setIsSuccess(true);
+      if (response.ok) {
+        markAssessmentFormSubmitted({
+          source: 'home_assessment_form',
+          track: formData.course || 'quran',
+        });
+        setIsSuccess(true);
+        router.push(getThankYouPath(locale));
+      }
     } catch (err) {
       console.error('Error submitting:', err);
     } finally {

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useLocale } from 'next-intl';
 import { useForm } from 'react-hook-form';
@@ -29,6 +30,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence, Variants } from 'framer-motion';
 import ParallaxBackground from '@/components/ui/ParallaxBackground';
+import { getThankYouPath, markAssessmentFormSubmitted, trackWhatsAppContact } from '@/lib/gtag';
 
 /* ═══════════════════════════════════════════════════════════════
    Timezone → Country mapping (covers 40+ common timezones)
@@ -654,6 +656,7 @@ const scaleIn: Variants = {
 
 export default function ContactPage() {
   const locale = useLocale();
+  const router = useRouter();
   const isRtl = locale === 'ar';
 
   const [country, setCountry] = useState(DEFAULT_COUNTRY);
@@ -702,7 +705,9 @@ export default function ContactPage() {
         body: JSON.stringify(data),
       });
       if (response.ok) {
+        markAssessmentFormSubmitted({ source: 'contact_page', track: data.course });
         setIsSuccess(true);
+        router.push(getThankYouPath(locale));
       }
     } catch (e) {
       console.error('Error submitting direct request:', e);
@@ -858,6 +863,7 @@ export default function ContactPage() {
                   href={divi.url}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={trackWhatsAppContact}
                   className={`w-full py-3.5 rounded-xl border border-gold/30 text-gold-hi hover:bg-gold hover:text-[#122038] hover:border-gold transition-all duration-300 text-xs font-bold text-center inline-flex items-center justify-center gap-1.5 cursor-pointer ${isRtl ? 'font-cairo' : 'font-dm'}`}
                 >
                   <span>{divi.btn}</span>
@@ -1036,6 +1042,7 @@ export default function ContactPage() {
                   href={activeContent.info.whatsapp.url}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={trackWhatsAppContact}
                   className={`w-full py-2.5 rounded-xl border border-emerald-500/30 text-emerald-600 hover:bg-emerald-500 hover:text-white transition-all duration-300 text-[11px] font-bold text-center inline-flex items-center justify-center gap-1.5 cursor-pointer ${isRtl ? 'font-cairo' : 'font-dm'}`}
                 >
                   <span>{activeContent.info.whatsapp.btn}</span>
@@ -1067,6 +1074,7 @@ export default function ContactPage() {
                   href={activeContent.info.supportWhatsapp.url}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={trackWhatsAppContact}
                   className={`w-full py-2.5 rounded-xl border border-emerald-500/30 text-emerald-600 hover:bg-emerald-500 hover:text-white transition-all duration-300 text-[11px] font-bold text-center inline-flex items-center justify-center gap-1.5 cursor-pointer ${isRtl ? 'font-cairo' : 'font-dm'}`}
                 >
                   <span>{activeContent.info.supportWhatsapp.btn}</span>
@@ -1432,6 +1440,7 @@ export default function ContactPage() {
                   href={plat.url}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={plat.url.includes('wa.me') ? trackWhatsAppContact : undefined}
                   className={`flex items-center gap-2.5 px-6 py-3 border border-gold-muted/30 text-midnight bg-white rounded-full text-xs font-bold transition-all duration-300 shadow-sm cursor-pointer ${plat.color} ${isRtl ? 'font-cairo' : 'font-dm'}`}
                   variants={fadeInUp}
                   whileHover={{ y: -4, scale: 1.05 }}
