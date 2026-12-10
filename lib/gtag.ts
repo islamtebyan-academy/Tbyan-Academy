@@ -17,10 +17,11 @@ declare global {
   interface Window {
     dataLayer?: unknown[];
     gtag?: (...args: unknown[]) => void;
+    gtag_report_conversion?: (url?: string) => void;
+    __tebyanLastWaConv?: number;
   }
 }
 
-let lastWhatsAppClickAt = 0;
 const firedAssessmentIds = new Set<string>();
 
 function createEventId(): string {
@@ -36,14 +37,20 @@ export function getThankYouPath(locale: string): string {
 
 /**
  * Fires the Google Ads WhatsApp Contact conversion once per click
- * right when a wa.me link is clicked. Shared across every WhatsApp button on the site.
+ * using the single shared gtag_report_conversion(url) function across every wa.me button.
+ * All WhatsApp buttons open in a new tab (target="_blank"), so no window.location redirect is performed.
  */
-export function trackWhatsAppContact(): void {
+export function gtag_report_conversion(url?: string): void {
   if (typeof window === 'undefined') return;
 
+  if (typeof window.gtag_report_conversion === 'function') {
+    window.gtag_report_conversion(url);
+    return;
+  }
+
   const now = Date.now();
-  if (now - lastWhatsAppClickAt < WHATSAPP_CLICK_DEBOUNCE_MS) return;
-  lastWhatsAppClickAt = now;
+  if (now - (window.__tebyanLastWaConv || 0) < WHATSAPP_CLICK_DEBOUNCE_MS) return;
+  window.__tebyanLastWaConv = now;
 
   if (typeof window.gtag === 'function') {
     window.gtag('event', 'conversion', {
@@ -51,6 +58,10 @@ export function trackWhatsAppContact(): void {
       transport_type: 'beacon',
     });
   }
+}
+
+export function trackWhatsAppContact(url?: string): void {
+  gtag_report_conversion(url);
 }
 
 /**

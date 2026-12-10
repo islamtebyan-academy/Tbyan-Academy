@@ -4,7 +4,7 @@ import React, { useEffect } from 'react';
 import Link from 'next/link';
 import { useLocale } from 'next-intl';
 import { CheckCircle2, ArrowRight, ArrowLeft, MessageCircle } from 'lucide-react';
-import { fireAssessmentFormConversionOnThankYou, trackWhatsAppContact } from '@/lib/gtag';
+import { fireAssessmentFormConversionOnThankYou, gtag_report_conversion } from '@/lib/gtag';
 
 const COPY = {
   ar: {
@@ -126,7 +126,11 @@ export default function ThankYouClient() {
               href="https://wa.me/201019281416?text=Assalamu%20Alaikum%2C%20I%20just%20submitted%20my%20free%20assessment%20form."
               target="_blank"
               rel="noopener noreferrer"
-              onClick={trackWhatsAppContact}
+              onClick={() =>
+                gtag_report_conversion(
+                  'https://wa.me/201019281416?text=Assalamu%20Alaikum%2C%20I%20just%20submitted%20my%20free%20assessment%20form.',
+                )
+              }
               className={`w-full sm:w-auto px-7 py-3.5 rounded-full bg-gradient-to-br from-[#25D366] to-[#128C7E] text-white text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-2 shadow-md hover:opacity-95 transition-all cursor-pointer ${
                 isRtl ? 'font-cairo' : 'font-dm'
               }`}

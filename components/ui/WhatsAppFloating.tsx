@@ -3,7 +3,7 @@
 import React from 'react';
 import { useLocale } from 'next-intl';
 import { motion, AnimatePresence } from 'framer-motion';
-import { trackWhatsAppContact } from '@/lib/gtag';
+import { gtag_report_conversion } from '@/lib/gtag';
 
 export default function WhatsAppFloating() {
   const locale = useLocale();
@@ -25,7 +25,7 @@ export default function WhatsAppFloating() {
         href={whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
-        onClick={trackWhatsAppContact}
+        onClick={() => gtag_report_conversion(whatsappUrl)}
         aria-label="WhatsApp Chat"
         title={tooltipText}
         initial={{ opacity: 0, scale: 0.5 }}

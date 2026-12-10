@@ -111,6 +111,17 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   window.gtag = gtag;
   gtag('js', new Date());
   gtag('config', '${GOOGLE_ADS_ID}');${extraGaConfig}
+  function gtag_report_conversion(url) {
+    void url;
+    var now = Date.now();
+    if (now - (window.__tebyanLastWaConv || 0) < 1000) return;
+    window.__tebyanLastWaConv = now;
+    gtag('event', 'conversion', {
+      'send_to': 'AW-18440732535/PqGrCKXtsoEdEPf-nNlE',
+      'transport_type': 'beacon'
+    });
+  }
+  window.gtag_report_conversion = gtag_report_conversion;
 `;
 
   return (

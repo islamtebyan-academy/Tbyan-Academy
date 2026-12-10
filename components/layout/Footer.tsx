@@ -6,7 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import Logo from '../brand/Logo';
 import { Globe } from 'lucide-react';
-import { trackWhatsAppContact } from '@/lib/gtag';
+import { gtag_report_conversion } from '@/lib/gtag';
 
 export default function Footer({ verseOverride }: { verseOverride?: string }) {
   const t = useTranslations();
@@ -117,7 +117,7 @@ export default function Footer({ verseOverride }: { verseOverride?: string }) {
               href="https://wa.me/201019281416"
               target="_blank"
               rel="noopener noreferrer"
-              onClick={trackWhatsAppContact}
+              onClick={() => gtag_report_conversion('https://wa.me/201019281416')}
               className="w-8 h-8 rounded-full border border-gold-muted/30 bg-white/5 flex items-center justify-center text-parchment/60 hover:text-gold hover:border-gold hover:bg-white/10 transition-all duration-300"
               aria-label="WhatsApp"
               title="WhatsApp"
