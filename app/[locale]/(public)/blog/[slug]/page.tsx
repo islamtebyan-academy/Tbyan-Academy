@@ -4,8 +4,9 @@ import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
 import { 
-  Calendar, Clock, GraduationCap, ArrowLeft, ArrowRight, BookOpen, Sparkles, Bookmark
+  Calendar, Clock, GraduationCap, ArrowLeft, ArrowRight, BookOpen, Bookmark
 } from 'lucide-react';
+import { ManuscriptOpenSvg } from '@/components/ui/AcademyIcons';
 import { locales } from '@/i18n';
 import { createStaticClient } from '@/lib/supabase/server';
 import { Article, ARTICLES_DATA, BASE_ARTICLES } from '../data';
@@ -411,7 +412,7 @@ export default async function ArticlePage({ params }: PageProps) {
               <div className="absolute top-0 left-0 w-32 h-32 bg-gold-hi/5 rounded-full blur-3xl pointer-events-none" />
               <div className="absolute bottom-0 right-0 w-32 h-32 bg-navy-pressed/20 rounded-full blur-3xl pointer-events-none" />
               
-              <Sparkles className="w-8 h-8 text-gold-hi mx-auto mb-5" />
+              <ManuscriptOpenSvg className="w-8 h-8 text-gold-hi mx-auto mb-5" />
               
               <p className={`text-sm md:text-base text-parchment/85 leading-relaxed max-w-lg mx-auto mb-8 ${isRtl ? 'font-noto leading-[1.95]' : 'font-lora'}`}>
                 {article.translation.ctaMessage}

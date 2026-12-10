@@ -3,26 +3,11 @@
 import React from 'react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
-import { Book, Award, FileText, CheckCircle2 } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { Book, Award, FileText } from 'lucide-react';
+import { localePath } from '@/lib/seo';
 
-export default function ProgramsShowcase({
-  taglineOverride,
-  titleOverride,
-  subtitleOverride,
-  quranTitleOverride,
-  quranArabicOverride,
-  quranDescOverride,
-  quranBooksOverride,
-  arabicTitleOverride,
-  arabicArabicOverride,
-  arabicDescOverride,
-  arabicBooksOverride,
-  islamicTitleOverride,
-  islamicArabicOverride,
-  islamicDescOverride,
-  islamicBooksOverride
-}: {
+interface ProgramsShowcaseProps {
   taglineOverride?: string;
   titleOverride?: string;
   subtitleOverride?: string;
@@ -38,129 +23,156 @@ export default function ProgramsShowcase({
   islamicArabicOverride?: string;
   islamicDescOverride?: string;
   islamicBooksOverride?: string;
-}) {
+}
+
+export default function ProgramsShowcase({
+  taglineOverride,
+  titleOverride,
+  subtitleOverride,
+  quranTitleOverride,
+  quranDescOverride,
+  quranBooksOverride,
+  arabicTitleOverride,
+  arabicDescOverride,
+  arabicBooksOverride,
+  islamicTitleOverride,
+  islamicDescOverride,
+  islamicBooksOverride,
+}: ProgramsShowcaseProps) {
   const t = useTranslations('Programs');
   const locale = useLocale();
   const isRtl = locale === 'ar';
 
   const programs = [
     {
-      icon: <Award className="w-5 h-5 text-white" />,
+      icon: <Award className="w-5 h-5 text-[#091521]" aria-hidden="true" />,
       title: quranTitleOverride || t('quranTitle'),
-      arabic: quranArabicOverride || t('quranArabic'),
       desc: quranDescOverride || t('quranDesc'),
       books: quranBooksOverride || t('quranBooks'),
-      href: `/${locale}/programs?track=quran`,
+      href: `${localePath(locale, '/programs')}?track=quran`,
     },
     {
-      icon: <Book className="w-5 h-5 text-white" />,
+      icon: <Book className="w-5 h-5 text-[#091521]" aria-hidden="true" />,
       title: arabicTitleOverride || t('arabicTitle'),
-      arabic: arabicArabicOverride || t('arabicArabic'),
       desc: arabicDescOverride || t('arabicDesc'),
       books: arabicBooksOverride || t('arabicBooks'),
-      href: `/${locale}/programs?track=arabic`,
+      href: `${localePath(locale, '/programs')}?track=arabic`,
     },
     {
-      icon: <FileText className="w-5 h-5 text-white" />,
+      icon: <FileText className="w-5 h-5 text-[#091521]" aria-hidden="true" />,
       title: islamicTitleOverride || t('islamicTitle'),
-      arabic: islamicArabicOverride || t('islamicArabic'),
       desc: islamicDescOverride || t('islamicDesc'),
       books: islamicBooksOverride || t('islamicBooks'),
-      href: `/${locale}/programs?track=islamic`,
+      href: `${localePath(locale, '/programs')}?track=islamic`,
     },
   ];
 
   return (
-    <section className="bg-parchment-fade py-24 relative z-10 border-b border-gold-muted/15">
-      <div className="max-w-7xl mx-auto px-6 text-center">
-        {/* Section Header */}
-        <span
-          className={`inline-block text-xs uppercase tracking-[0.2em] text-gold font-bold mb-3 ${
-            isRtl ? 'font-cairo' : 'font-dm'
-          }`}
+    <section className="bg-[#FDFAF3] py-14 relative z-10 border-b border-[#7A5C12]/20 overflow-hidden">
+      <div aria-hidden="true" className="absolute inset-0 bg-parchment-fade pointer-events-none" />
+      <div className="pf-wrap relative z-10 text-center">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-40px' }}
+          transition={{ duration: 0.55 }}
         >
-          {taglineOverride || t('title')}
-        </span>
-        <h2
-          className={`text-title text-midnight font-bold mb-4 ${
-            isRtl ? 'font-amiri' : 'font-cormorant'
-          }`}
-        >
-          {titleOverride || (isRtl ? 'مناهج العلوم الإسلامية واللغوية بـسند متصل' : 'Editorial Scholarly Curriculums')}
-        </h2>
-        <p
-          className={`text-sm text-[#3A332A] max-w-xl mx-auto mb-16 leading-relaxed font-normal description-justify ${
-            isRtl ? 'font-noto' : 'font-lora'
-          }`}
-        >
-          {subtitleOverride || t('subtitle')}
-        </p>
+          <span
+            className={`inline-block pf-type-micro uppercase tracking-[0.2em] text-[#7A5C12] font-bold mb-2.5 ${
+              isRtl ? 'font-cairo' : 'font-dm'
+            }`}
+          >
+            {taglineOverride || t('title')}
+          </span>
+          <h2
+            className={`pf-type-h2 text-[#091521] font-bold mb-3 ${
+              isRtl ? 'font-amiri' : 'font-cormorant'
+            }`}
+          >
+            {titleOverride ||
+              (isRtl ? 'مناهج العلوم الشرعية واللغوية' : 'Scholarly Curriculums')}
+          </h2>
+          <p
+            className={`text-[14px] md:text-[15px] leading-relaxed max-w-xl text-[#4A4035] mx-auto mb-10 ${
+              isRtl ? 'font-cairo' : 'font-dm'
+            }`}
+          >
+            {subtitleOverride || t('subtitle')}
+          </p>
+        </motion.div>
 
-        {/* Programs Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-start">
+        {/* Refined 3-Column Track Cards: tighter padding, 14px body, redundant Arabic subtitle removed */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 text-start">
           {programs.map((prog, index) => (
             <motion.div
               key={index}
-              className="bg-gradient-to-br from-white to-ivory/40 border border-gold-muted/15 rounded-2xl p-8 flex flex-col justify-between transition-all duration-500 hover:border-gold hover:-translate-y-2 hover:shadow-[0_20px_50px_rgba(139,115,85,0.12)] group relative overflow-hidden pattern-overlay"
-              initial={{ opacity: 0, y: 15 }}
+              initial={{ opacity: 0, y: 22 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-50px' }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
+              viewport={{ once: true, margin: '-40px' }}
+              transition={{ duration: 0.55, delay: index * 0.1 }}
+              className="bg-[#FFFFFF]/95 backdrop-blur-sm border border-[#7A5C12]/20 rounded-2xl p-5 flex flex-col justify-between transition-all duration-300 hover:border-[#D4A843] hover:-translate-y-2 hover:shadow-[0_18px_44px_rgba(139,115,85,0.16)] group relative overflow-hidden pattern-overlay min-w-0"
             >
-              {/* Decorative top-accent gold line */}
-              <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-gold-muted/30 via-gold-hi to-gold-muted/30 opacity-70 group-hover:opacity-100 transition-opacity duration-300" />
-              
-              <div>
-                {/* Icon wrapper */}
-                <div className="w-12 h-12 bg-gradient-to-br from-gold-hi to-gold text-white rounded-xl flex items-center justify-center mb-8 shadow-md shadow-gold/15 group-hover:scale-110 group-hover:shadow-gold/25 transition-all duration-300">
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-br from-white to-[#FDFAF3] pointer-events-none"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-[#7A5C12]/30 via-[#D4A843] to-[#7A5C12]/30 opacity-75 group-hover:opacity-100 transition-opacity duration-300"
+              />
+
+              <div className="relative z-10">
+                <div className="w-10 h-10 bg-gradient-to-br from-[#D4A843] to-[#B8841A] text-[#091521] rounded-xl flex items-center justify-center mb-4 shadow-sm group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300">
                   {prog.icon}
                 </div>
-                
-                {/* Titles */}
+
                 <h3
-                  className={`text-heading font-bold text-midnight mb-1 group-hover:text-gold transition-colors duration-300 ${
+                  className={`pf-type-h3 font-bold text-[#091521] mb-2 group-hover:text-[#7A5C12] transition-colors duration-300 ${
                     isRtl ? 'font-amiri' : 'font-cormorant'
                   }`}
                 >
                   {prog.title}
                 </h3>
-                
-                <span
-                  className="block text-xs font-semibold text-gold-muted mb-6 font-amiri tracking-wide"
-                  dir="rtl"
-                >
-                  {prog.arabic}
-                </span>
 
-                {/* Description */}
                 <p
-                  className={`text-sm text-[#3A332A]/85 leading-relaxed mb-6 font-normal description-justify-start ${
-                    isRtl ? 'font-noto' : 'font-lora'
+                  className={`pf-type-caption text-[#4A4035] mb-4 ${
+                    isRtl ? 'font-cairo' : 'font-dm'
                   }`}
                 >
                   {prog.desc}
                 </p>
 
-                {/* Textbooks List (Premium addition) */}
-                <div className="bg-parchment/35 border border-gold-muted/10 rounded-xl p-4 mt-4 mb-8">
-                  <span className={`block text-[9px] uppercase tracking-wider text-gold-muted font-bold mb-1.5 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                    {isRtl ? 'المقررات والمتون الدراسية' : 'Core Textbooks Studied'}
+                <div className="bg-[#F2ECD8]/80 border border-[#7A5C12]/18 rounded-xl p-3.5 mb-4">
+                  <span
+                    className={`block pf-type-micro uppercase tracking-wider text-[#7A5C12] font-bold mb-1 ${
+                      isRtl ? 'font-cairo' : 'font-dm'
+                    }`}
+                  >
+                    {isRtl ? 'المتون المقررة' : 'Core Textbooks'}
                   </span>
-                  <p className={`text-xs text-[#3A332A]/80 leading-relaxed font-normal description-justify-start ${isRtl ? 'font-noto' : 'font-lora'}`}>
+                  <p
+                    className={`pf-type-caption text-[#091521] font-medium ${
+                      isRtl ? 'font-cairo' : 'font-dm'
+                    }`}
+                  >
                     {prog.books}
                   </p>
                 </div>
               </div>
 
-              {/* Explore Link */}
               <Link
                 href={prog.href}
-                className={`inline-flex items-center gap-2 text-[10px] uppercase tracking-[1.5px] text-gold font-bold transition-all duration-300 hover:text-gold-hi ${
+                className={`relative z-10 inline-flex items-center gap-2 text-[13px] uppercase tracking-wider text-[#7A5C12] hover:text-[#091521] font-bold transition-colors ${
                   isRtl ? 'font-cairo' : 'font-dm'
                 }`}
               >
-                <span>{isRtl ? 'عرض تفاصيل المسار الدراسي' : 'View Curriculum Details'}</span>
-                <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>
+                <span>{isRtl ? 'تفاصيل المسار الدراسي' : 'View Curriculum'}</span>
+                <span
+                  className="transition-transform duration-200 group-hover:translate-x-1 rtl:group-hover:-translate-x-1"
+                  aria-hidden="true"
+                >
+                  {isRtl ? '←' : '→'}
+                </span>
               </Link>
             </motion.div>
           ))}

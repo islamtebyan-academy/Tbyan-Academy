@@ -1,8 +1,11 @@
 import React from 'react';
-import Link from 'next/link';
-import Image from 'next/image';
+import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { createStaticClient } from '@/lib/supabase/server';
+import { buildPageMetadata, normalizeLocale } from '@/lib/seo';
+import { buildBreadcrumbNode, buildOrganizationNode, serializeJsonLd } from '@/lib/schema';
+import { resolveOptimizedImage } from '@/lib/images';
+import TeachersListClient from '@/components/sections/TeachersListClient';
 
 export const revalidate = 600;
 
@@ -10,14 +13,59 @@ interface TeachersPageProps {
   params: Promise<{ locale: string }>;
 }
 
-const scholarsDataFallback: Record<string, Record<string, {
-  name: string;
-  title: string;
-  specialty: string;
-  education: string;
-  languages: string;
-  bio: string;
-}>> = {
+const META = {
+  ar: {
+    title: 'المعلمون المجازون',
+    description: 'تعرف على معلمي أكاديمية إسلام تبيان خريجي جامعة الأزهر المجازين بالسند المتصل في القرآن والعربية والعلوم الشرعية.',
+    home: 'الرئيسية',
+    crumb: 'هيئة التدريس',
+    eyebrow: 'هيئة التدريس',
+    heading: 'المعلمون المجازون',
+    subtitle: 'نخبة من خريجي جامعة الأزهر المجازين بالسند المتصل، يجمعون بين أصالة التلقي وجودة التعليم الفردي المباشر بثلاث لغات.',
+    specialty: 'التخصص',
+    education: 'الشهادة',
+    languages: 'اللغات',
+    cta: 'عرض السيرة الذاتية والأوقات',
+  },
+  en: {
+    title: 'Meet Our Scholars & Faculty',
+    description: 'Meet our Al-Azhar University graduate instructors teaching private 1-on-1 Quran, Tajweed, Arabic, and Islamic studies.',
+    home: 'Home',
+    crumb: 'Faculty',
+    eyebrow: 'ACADEMIC FACULTY',
+    heading: 'Meet Our Scholars',
+    subtitle: 'Verified Al-Azhar University graduates bringing classical Isnad scholarship and structured 1-on-1 instruction to every live session.',
+    specialty: 'Specialty',
+    education: 'Education',
+    languages: 'Languages',
+    cta: 'View Profile & Schedule',
+  },
+  fr: {
+    title: 'Nos Enseignants et Savants',
+    description: 'Découvrez nos enseignants diplômés d’Al-Azhar pour vos cours privés 1-à-1 de Coran, Tajwid, arabe et sciences islamiques.',
+    home: 'Accueil',
+    crumb: 'Faculté',
+    eyebrow: 'CORPS ENSEIGNANT',
+    heading: 'Nos Enseignants',
+    subtitle: 'Des savants diplômés d’Al-Azhar titulaires d’Ijazat, alliant rigueur traditionnelle et suivi individuel en direct en trois langues.',
+    specialty: 'Spécialité',
+    education: 'Diplôme',
+    languages: 'Langues',
+    cta: 'Voir le profil et horaires',
+  },
+} as const;
+
+export async function generateMetadata({ params }: TeachersPageProps): Promise<Metadata> {
+  const { locale } = await params;
+  const loc = normalizeLocale(locale);
+  const m = META[loc];
+  return buildPageMetadata({ locale: loc, route: '/teachers', title: m.title, description: m.description });
+}
+
+const scholarsDataFallback: Record<
+  string,
+  Record<'ar' | 'en' | 'fr', { name: string; title: string; specialty: string; education: string; languages: string; bio: string }>
+> = {
   'ahmed-yahya-zakaria': {
     ar: {
       name: 'الشيخ أحمد يحيى زكريا',
@@ -25,229 +73,150 @@ const scholarsDataFallback: Record<string, Record<string, {
       specialty: 'تعليم القرآن والتجويد واللغة العربية',
       education: 'ليسانس أصول الدين من جامعة الأزهر الشريف',
       languages: 'العربية، الإنجليزية، الفرنسية، التركية',
-      bio: 'معلم قرآن كريم ولغة عربية لغير الناطقين بها، يسعى إلى تقديم تعليم متميز يجمع بين الأصالة والوسائل التعليمية الحديثة. يمتلك خبرة واسعة في التدريس عبر الإنترنت، وأسعى دائمًا إلى تطوير مهارات الطلاب ومساعدتهم على تحقيق أهدافهم اللغوية والدينية في بيئة تعليمية تفاعلية وممتعة.',
+      bio: 'معلم قرآن كريم ولغة عربية لغير الناطقين بها يجمع بين الأصالة والوسائل التعليمية الحديثة، ويمتلك خبرة واسعة في التدريس المباشر عبر الإنترنت وتطوير مهارات الطلاب اللغوية والدينية.',
     },
     en: {
       name: 'Sheikh Ahmed Yahya Zakaria',
-      title: 'Instructor of Quranic Recitation & Arabic for Non-Native Speakers',
-      specialty: 'Quran, Tajweed, & Classical Arabic',
+      title: 'Quran & Arabic Scholar',
+      specialty: 'Quran, Tajweed & Classical Arabic',
       education: 'Bachelor in Usul al-Din, Al-Azhar University',
       languages: 'Arabic, English, French, Turkish',
-      bio: 'A dedicated educator specializing in Quranic studies and classical Arabic for non-Arabic speakers. He blends traditional methodology with modern interactive tools to foster deep comprehension. Ahmed holds multiple Ijazas and aims to guide students toward their linguistic and spiritual goals in an engaging, supportive environment.',
+      bio: 'A dedicated educator specializing in Quranic studies and classical Arabic for non-Arabic speakers. He blends traditional methodology with interactive tools and holds multiple connected Ijazat.',
     },
     fr: {
       name: 'Cheikh Ahmed Yahya Zakaria',
-      title: 'Enseignant du Saint Coran et de la Langue Arabe pour les Non-Arabophones',
+      title: 'Enseignant du Saint Coran et de la Langue Arabe',
       specialty: 'Coran, Tajwid et Arabe Classique',
-      education: 'Licence en Oussoul al-Din, Université d\'Al-Azhar',
+      education: "Licence en Oussoul al-Din, Université d'Al-Azhar",
       languages: 'Arabe, Anglais, Français, Turc',
-      bio: 'Enseignant dévoué du Coran et de la langue arabe pour les non-arabophones, Ahmed s\'efforce d\'offrir un enseignement d\'excellence alliant authenticité traditionnelle et outils modernes. Il met à profit son expertise pédagogique pour aider les étudiants à atteindre leurs objectifs linguistiques et spirituels dans un cadre interactif et stimulant.',
-    }
+      bio: "Enseignant dévoué du Coran et de la langue arabe pour les non-arabophones, alliant authenticité traditionnelle et pédagogie interactive.",
+    },
   },
   'mohamed-badr': {
     ar: {
       name: 'الشيخ محمد بدر عبد المرضي حسين',
-      title: 'واعظ بالأزهر الشريف ومدرس العلوم الشرعية واللغوية',
+      title: 'باحث أزهري ومعلم العلوم الشرعية واللغوية',
       specialty: 'التفسير وعلوم القرآن، الفقه المالكي، واللغة العربية',
-      education: 'ماجستير في التفسير وعلوم القرآن - كلية أصول الدين، جامعة الأزهر الشريف',
+      education: 'ماجستير في التفسير وعلوم القرآن — جامعة الأزهر الشريف',
       languages: 'العربية، الإنجليزية',
-      bio: 'واعظ وباحث أزهري متخصص في التفسير وعلوم القرآن والفقه المالكي. يجمع في تدريسه بين أصالة المنهج الأزهري القائم على حفظ المتون وضبط الشروح، وبين أساليب التقديم الحديثة عبر الإعلام والمواقع الرقمية. يسعى لنشر الفكر الديني الوسطي المعتدل وخدمة طلاب العلم في مشارق الأرض ومغاربها.',
+      bio: 'باحث أزهري متخصص في التفسير وعلوم القرآن والفقه المالكي، يجمع في تدريسه بين أصالة المنهج الأزهري القائم على ضبط المتون والشروح وبين أساليب التقديم الحديثة الواضحة.',
     },
     en: {
       name: 'Sheikh Mohamed Badr',
-      title: 'Al-Azhar Emissary & Instructor of Islamic Sciences & Arabic',
-      specialty: 'Tafsir, Maliki Fiqh, & Logic',
-      education: 'MA in Tafsir & Quranic Sciences, Faculty of Usul al-Din, Al-Azhar University',
+      title: 'Islamic Sciences Scholar',
+      specialty: 'Tafsir, Maliki Fiqh & Logic',
+      education: 'MA in Tafsir & Quranic Sciences, Al-Azhar University',
       languages: 'Arabic, English',
-      bio: 'A scholarly Al-Azhar preacher and researcher specializing in Quranic exegesis and Maliki jurisprudence. Sheikh Mohamed combines the rigor of the traditional Azhari method—focused on memorization of classical texts and precise textual commentary—with modern media outreach, advocating for moderate Islamic teachings globally.',
+      bio: 'An Al-Azhar graduate specializing in Quranic exegesis and Maliki jurisprudence, pairing classical text mastery with clear structured instruction for international students.',
     },
     fr: {
       name: 'Cheikh Mohamed Badr',
-      title: 'Prédicateur d\'Al-Azhar & Enseignant des Sciences Islamiques et de l\'Arabe',
+      title: "Diplômé d'Al-Azhar & Enseignant en Sciences Islamiques",
       specialty: 'Tafsir, Fiqh Malékite et Logique',
-      education: 'Master en Tafsir et Sciences du Coran, Faculté d\'Oussoul al-Din, Université d\'Al-Azhar',
+      education: "Master en Tafsir, Université d'Al-Azhar",
       languages: 'Arabe, Anglais',
-      bio: 'Prédicateur et chercheur d\'Al-Azhar, spécialisé dans l\'exégèse coranique et le droit malékite. Le Cheikh Mohamed allie la rigueur de la méthode traditionnelle d\'Al-Azhar—basée sur l\'apprentissage par cœur des textes de référence et leur explication minutieuse—à une pédagogie active pour transmettre un savoir religieux authentique et modéré.',
-    }
+      bio: "Chercheur diplômé d'Al-Azhar spécialisé en exégèse coranique et jurisprudence malékite, conjuguant maîtrise des textes classiques et pédagogie claire.",
+    },
   },
   'hamada-attia-nady': {
     ar: {
-      name: 'د. حمادة عطية نادي',
-      title: 'باحث دكتوراه في المناهج وطرق التدريس',
-      specialty: 'المناهج وطرق التدريس، العلوم الشرعية، والخط العربي',
-      education: 'باحث دكتوراه في المناهج وطرق التدريس - جامعة الأزهر الشريف',
+      name: 'د. حمادة عطية نادي أحمد',
+      title: 'باحث دكتوراه في المناهج وطرق التدريس ومعلم الخط العربي',
+      specialty: 'المناهج وطرق التدريس، اللغة العربية، والخط العربي',
+      education: 'باحث دكتوراه بجامعة الأزهر الشريف',
       languages: 'العربية، الإنجليزية',
-      bio: 'باحث دكتوراه ومطور مناهج تعليمية يجمع بين العلوم الشرعية وعلم المناهج التربوية الحديثة. يتميز بخبرته العميقة في تحقيق المخطوطات والتراث العربي الإسلامي، وتصميم النماذج التعليمية التي تيسر دراسة العلوم الإسلامية واللغة العربية، بالإضافة إلى شغفه بتعليم وتحسين الخط العربي كجزء من الهوية الإسلامية.',
+      bio: 'باحث دكتوراه في المناهج وطرق التدريس متخصص في تعليم اللغة العربية لغير الناطقين بها وتحقيق التراث والخط العربي مع خبرة أكاديمية ممتدة.',
     },
     en: {
       name: 'Dr. Hamada Attia Nady',
-      title: 'PhD Researcher in Curriculum & Instruction & Calligrapher',
-      specialty: 'Curriculum & Instruction, Islamic Sciences, and Calligraphy',
-      education: 'PhD Candidate in Curriculum & Instruction, Al-Azhar University',
+      title: 'Arabic Pedagogy Specialist',
+      specialty: 'Curriculum Design, Classical Arabic & Calligraphy',
+      education: 'PhD Researcher, Al-Azhar University',
       languages: 'Arabic, English',
-      bio: 'A doctoral researcher and educational designer who bridges Islamic theology with contemporary curriculum development. Specializing in ethical philosophy, pedagogy, and manuscript editing, he is dedicated to building structured learning paths. Hamada is also an accomplished calligrapher, teaching the classical script as an essential pillar of Islamic art and identity.',
+      bio: 'A PhD researcher in Arabic curriculum and instructional methodology specializing in classical Arabic literacy, manuscript heritage, and structured pedagogy for non-native speakers.',
     },
     fr: {
       name: 'Dr. Hamada Attia Nady',
-      title: 'Chercheur Doctorant en Didactique et Concepteur de Programmes',
-      specialty: 'Didactique, Sciences Islamiques et Calligraphie',
-      education: 'Doctorant en Didactique et Méthodologies de l\'Enseignement, Université d\'Al-Azhar',
+      title: 'Doctorant en Didactique et Spécialiste en Arabe Classique',
+      specialty: 'Didactique, Arabe Classique et Calligraphie',
+      education: "Doctorant, Université d'Al-Azhar",
       languages: 'Arabe, Anglais',
-      bio: 'Chercheur et concepteur de programmes, Hamada relie la théologie islamique traditionnelle aux théories modernes de l\'éducation. Spécialisé en philosophie morale et didactique, il élabore des structures d\'apprentissage claires. Il également passionné par la calligraphie arabe, qu\'il enseigne comme un art spirituel et un pilier de l\'identité islamique.',
-    }
-  }
+      bio: "Chercheur en didactique de l'arabe spécialisé dans l'enseignement aux non-arabophones, la calligraphie et l'étude des manuscrits.",
+    },
+  },
 };
 
 export default async function TeachersPage({ params }: TeachersPageProps) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const loc = normalizeLocale(locale);
+  const copy = META[loc];
 
-  const isRtl = locale === 'ar';
-  const activeLocale = (locale === 'ar' || locale === 'en' || locale === 'fr') ? locale : 'en';
-
-  // Fetch settings from Supabase
-  const settings: Record<string, any> = {};
+  const settings: Record<string, Record<string, string>> = {};
   try {
     const supabase = createStaticClient();
-    const { data: dbSettings } = await supabase
-      .from('settings')
-      .select('*');
-
+    const { data: dbSettings } = await supabase.from('settings').select('*');
     if (dbSettings) {
-      dbSettings.forEach((s) => {
+      dbSettings.forEach((s: { key: string; value: Record<string, string> }) => {
         settings[s.key] = s.value;
       });
     }
   } catch (error) {
-    console.error('Error fetching settings for teachers listing page:', error);
+    console.error('Error fetching teachers settings:', error);
   }
 
-  const getVal = (key: string, defaultVal: string) => {
-    return settings[key]?.[activeLocale] || settings[key]?.[activeLocale.toLowerCase()] || defaultVal;
+  const getVal = (key: string, fallback: string) => {
+    const raw = settings[key]?.[loc] || fallback;
+    return loc === 'ar' ? raw.replace(/[\u0640\u064B-\u065F\u0670]/g, '') : raw;
   };
 
   const scholars = [
     {
       slug: 'ahmed-yahya-zakaria',
-      name: getVal('teacher1_name', scholarsDataFallback['ahmed-yahya-zakaria'][activeLocale].name),
-      title: getVal('teacher1_title', scholarsDataFallback['ahmed-yahya-zakaria'][activeLocale].title),
-      specialty: getVal('teacher1_specialty', scholarsDataFallback['ahmed-yahya-zakaria'][activeLocale].specialty),
-      education: getVal('teacher1_education', scholarsDataFallback['ahmed-yahya-zakaria'][activeLocale].education),
-      languages: getVal('teacher1_languages', scholarsDataFallback['ahmed-yahya-zakaria'][activeLocale].languages),
-      bio: getVal('teacher1_bio', scholarsDataFallback['ahmed-yahya-zakaria'][activeLocale].bio),
-      image: getVal('teacher1_image', '/images/teacher_ahmed_yahya.png')
+      name: getVal('teacher1_name', scholarsDataFallback['ahmed-yahya-zakaria'][loc].name),
+      title: getVal('teacher1_title', scholarsDataFallback['ahmed-yahya-zakaria'][loc].title),
+      specialty: getVal('teacher1_specialty', scholarsDataFallback['ahmed-yahya-zakaria'][loc].specialty),
+      education: getVal('teacher1_education', scholarsDataFallback['ahmed-yahya-zakaria'][loc].education),
+      languages: getVal('teacher1_languages', scholarsDataFallback['ahmed-yahya-zakaria'][loc].languages),
+      bio: getVal('teacher1_bio', scholarsDataFallback['ahmed-yahya-zakaria'][loc].bio),
+      image: resolveOptimizedImage(getVal('teacher1_image', ''), '/images/teacher_ahmed_yahya.webp'),
     },
     {
       slug: 'mohamed-badr',
-      name: getVal('teacher2_name', scholarsDataFallback['mohamed-badr'][activeLocale].name),
-      title: getVal('teacher2_title', scholarsDataFallback['mohamed-badr'][activeLocale].title),
-      specialty: getVal('teacher2_specialty', scholarsDataFallback['mohamed-badr'][activeLocale].specialty),
-      education: getVal('teacher2_education', scholarsDataFallback['mohamed-badr'][activeLocale].education),
-      languages: getVal('teacher2_languages', scholarsDataFallback['mohamed-badr'][activeLocale].languages),
-      bio: getVal('teacher2_bio', scholarsDataFallback['mohamed-badr'][activeLocale].bio),
-      image: getVal('teacher2_image', '/images/teacher_mohamed_badr.png')
+      name: getVal('teacher2_name', scholarsDataFallback['mohamed-badr'][loc].name),
+      title: getVal('teacher2_title', scholarsDataFallback['mohamed-badr'][loc].title),
+      specialty: getVal('teacher2_specialty', scholarsDataFallback['mohamed-badr'][loc].specialty),
+      education: getVal('teacher2_education', scholarsDataFallback['mohamed-badr'][loc].education),
+      languages: getVal('teacher2_languages', scholarsDataFallback['mohamed-badr'][loc].languages),
+      bio: getVal('teacher2_bio', scholarsDataFallback['mohamed-badr'][loc].bio),
+      image: resolveOptimizedImage(getVal('teacher2_image', ''), '/images/teacher_mohamed_badr.webp'),
     },
     {
       slug: 'hamada-attia-nady',
-      name: getVal('teacher3_name', scholarsDataFallback['hamada-attia-nady'][activeLocale].name),
-      title: getVal('teacher3_title', scholarsDataFallback['hamada-attia-nady'][activeLocale].title),
-      specialty: getVal('teacher3_specialty', scholarsDataFallback['hamada-attia-nady'][activeLocale].specialty),
-      education: getVal('teacher3_education', scholarsDataFallback['hamada-attia-nady'][activeLocale].education),
-      languages: getVal('teacher3_languages', scholarsDataFallback['hamada-attia-nady'][activeLocale].languages),
-      bio: getVal('teacher3_bio', scholarsDataFallback['hamada-attia-nady'][activeLocale].bio),
-      image: getVal('teacher3_image', '/images/teacher_hamada_attia.png')
-    }
+      name: getVal('teacher3_name', scholarsDataFallback['hamada-attia-nady'][loc].name),
+      title: getVal('teacher3_title', scholarsDataFallback['hamada-attia-nady'][loc].title),
+      specialty: getVal('teacher3_specialty', scholarsDataFallback['hamada-attia-nady'][loc].specialty),
+      education: getVal('teacher3_education', scholarsDataFallback['hamada-attia-nady'][loc].education),
+      languages: getVal('teacher3_languages', scholarsDataFallback['hamada-attia-nady'][loc].languages),
+      bio: getVal('teacher3_bio', scholarsDataFallback['hamada-attia-nady'][loc].bio),
+      image: resolveOptimizedImage(getVal('teacher3_image', ''), '/images/teacher_hamada_attia.webp'),
+    },
   ];
 
+  const orgJsonLd = serializeJsonLd(buildOrganizationNode(loc));
+  const breadcrumbJsonLd = serializeJsonLd(
+    buildBreadcrumbNode(loc, [
+      { name: copy.home, route: '/' },
+      { name: copy.crumb, route: '/teachers' },
+    ]),
+  );
+
   return (
-    <section className="bg-parchment-fade min-h-screen pt-32 pb-24 relative overflow-hidden">
-      {/* Star pattern backdrop */}
-      <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:100px_100px] opacity-[0.03] pointer-events-none" />
+    <section className="bg-[#FDFAF3] min-h-screen pt-28 lg:pt-32 pb-16 relative overflow-hidden pattern-overlay">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: orgJsonLd }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: breadcrumbJsonLd }} />
 
-      <div className="max-w-7xl mx-auto px-6 relative z-10">
-        {/* Page Title */}
-        <div className="text-center mb-20">
-          <span className={`inline-block text-xs uppercase tracking-widest text-gold font-bold mb-3 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-            {isRtl ? 'هيئة التدريس' : 'ACADEMIC FACULTY'}
-          </span>
-          <h1 className={`text-display text-midnight font-bold mb-4 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
-            {isRtl ? 'نخبة من المعلمين والعلماء المجازين' : 'Meet Our Scholars'}
-          </h1>
-          <p className={`text-sm text-stone max-w-xl mx-auto leading-relaxed ${isRtl ? 'font-noto' : 'font-lora'}`}>
-            {isRtl
-              ? 'علماء مجازون من خريجي جامعة الأزهر الشريف والمؤسسات العريقة، ذوو تأهيل تربوي عالٍ وخبرة في إلقاء الدروس بثلاث لغات.'
-              : 'Our faculty is comprised of verified, certified scholars who bring years of university instruction and deep pedagogical experience to your private Zoom session.'}
-          </p>
-        </div>
-
-        {/* Scholars Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-start">
-          {scholars.map((teacher, index) => (
-            <div
-              key={index}
-              className="bg-ivory border border-gold-muted/15 rounded-[2rem] overflow-hidden shadow-md hover:border-gold/30 hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
-            >
-              <div>
-                {/* Photo Frame with overlay and text */}
-                <div className="relative h-80 w-full overflow-hidden">
-                  <Image
-                    src={teacher.image}
-                    alt={teacher.name}
-                    fill
-                    className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
-                  />
-                  {/* Deep gradient overlay for text readability */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-midnight via-midnight/40 to-transparent pointer-events-none z-10" />
-
-                  {/* Name & Credentials placed over the image */}
-                  <div className="absolute bottom-6 left-6 right-6 z-20 text-start">
-                    <h2 className={`text-[1.35rem] font-bold text-parchment mb-1 ${isRtl ? 'font-amiri font-bold' : 'font-cormorant font-semibold'}`}>
-                      {teacher.name}
-                    </h2>
-                    <span className={`text-[10px] text-gold-hi uppercase tracking-widest font-semibold block ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                      {teacher.title}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Card Text Content with padding */}
-                <div className="p-6 md:p-7">
-                  {/* Short Bio */}
-                  <p className={`text-xs text-stone leading-relaxed mb-5 italic ${isRtl ? 'font-noto' : 'font-lora'}`}>
-                    {teacher.bio}
-                  </p>
-
-                  {/* Details List */}
-                  <div className={`space-y-2.5 mb-6 text-xs ${isRtl ? 'font-noto' : 'font-lora'}`}>
-                    <div className="flex justify-between py-1.5 border-b border-gold-muted/10">
-                      <span className="text-stone/60">{isRtl ? 'التخصص' : 'Specialty'}</span>
-                      <span className="text-midnight font-bold text-end max-w-[170px]">{teacher.specialty}</span>
-                    </div>
-                    <div className="flex justify-between py-1.5 border-b border-gold-muted/10">
-                      <span className="text-stone/60">{isRtl ? 'الشهادة' : 'Education'}</span>
-                      <span className="text-midnight font-bold text-end max-w-[170px]">{teacher.education}</span>
-                    </div>
-                    <div className="flex justify-between py-1.5">
-                      <span className="text-stone/60">{isRtl ? 'اللغات' : 'Languages'}</span>
-                      <span className="text-midnight font-bold">{teacher.languages}</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Profile Link */}
-              <div className="px-6 pb-6">
-                <Link
-                  href={`/${locale}/teachers/${teacher.slug}`}
-                  className="btn-gold text-center py-3.5 rounded-full text-xs uppercase tracking-wider font-semibold block w-full relative z-10 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] shadow-md"
-                >
-                  {isRtl ? 'عرض السيرة الذاتية والأوقات' : 'View Profile & Schedule'}
-                </Link>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+      <TeachersListClient loc={loc} copy={copy} scholars={scholars} />
     </section>
   );
 }

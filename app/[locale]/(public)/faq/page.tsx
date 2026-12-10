@@ -1,6 +1,8 @@
 import React from 'react';
 import { setRequestLocale } from 'next-intl/server';
 import Link from 'next/link';
+import { MotionReveal, MotionStagger, MotionItem } from '@/components/ui/MotionReveal';
+import { localePath } from '@/lib/seo';
 
 interface PageProps {
   params: Promise<{ locale: string }>;
@@ -40,61 +42,73 @@ export default async function FAQPage({ params }: PageProps) {
   ];
 
   return (
-    <section className="bg-parchment-fade min-h-screen pt-32 pb-24 relative overflow-hidden">
+    <section className="bg-[#FDFAF3] min-h-screen pt-28 lg:pt-32 pb-20 relative overflow-hidden">
       {/* Star pattern watermark */}
-      <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:100px_100px] opacity-[0.03] pointer-events-none" />
+      <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:100px_100px] opacity-[0.03] pointer-events-none" aria-hidden="true" />
 
-      <div className="max-w-4xl mx-auto px-6 relative z-10 text-start">
-        {/* Title */}
-        <div className="text-center mb-16">
-          <span className={`inline-block text-xs uppercase tracking-widest text-gold font-bold mb-3 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-            {isRtl ? 'الأسئلة الشائعة' : 'COMMON QUESTIONS'}
-          </span>
-          <h1 className={`text-display text-midnight font-bold mb-4 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
-            {isRtl ? 'الأسئلة الشائعة والإجابات' : 'Frequently Asked Questions'}
-          </h1>
-        </div>
+      <div className="pf-wrap relative z-10 text-start">
+        <div className="max-w-3xl mx-auto">
+          {/* Title */}
+          <MotionStagger immediate className="text-center mb-12">
+            <MotionItem>
+              <span className={`inline-block pf-type-micro uppercase tracking-[0.2em] text-[#7A5C12] font-bold mb-2.5 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                {isRtl ? 'الأسئلة الشائعة' : 'COMMON QUESTIONS'}
+              </span>
+            </MotionItem>
+            <MotionItem>
+              <h1 className={`pf-type-h1 text-midnight font-bold mb-3 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
+                {isRtl ? 'الأسئلة الشائعة والإجابات' : 'Frequently Asked Questions'}
+              </h1>
+            </MotionItem>
+          </MotionStagger>
 
-        {/* Q&A List */}
-        <div className="space-y-6">
-          {faqs.map((faq, i) => (
-            <div key={i} className="bg-ivory border border-gold-muted/15 rounded-lg p-8 shadow-sm">
-              <h2 className={`text-base font-bold text-midnight mb-3 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
-                {faq.q}
-              </h2>
-              <p className={`text-xs text-stone leading-relaxed ${isRtl ? 'font-noto' : 'font-lora'}`}>
-                {faq.a}
-              </p>
+          {/* Q&A List */}
+          <MotionStagger className="space-y-4">
+            {faqs.map((faq, i) => (
+              <MotionItem key={i}>
+                <div className="bg-white border border-gold-muted/20 rounded-2xl p-5 lg:p-6 shadow-sm hover:border-gold/50 hover:-translate-y-0.5 transition-all duration-300">
+                  <h2 className={`pf-type-h3 font-bold text-midnight mb-2 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
+                    {faq.q}
+                  </h2>
+                  <p className={`pf-type-caption text-[#4A4035] leading-relaxed ${isRtl ? 'font-noto' : 'font-lora'}`}>
+                    {faq.a}
+                  </p>
+                </div>
+              </MotionItem>
+            ))}
+          </MotionStagger>
+
+          {/* Contact CTA */}
+          <MotionReveal className="mt-14">
+            <div className="bg-[#091521] text-parchment border border-gold-hi/30 rounded-3xl p-8 lg:p-10 text-center shadow-xl relative overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-br from-[#162742] via-[#122038] to-[#091521] pointer-events-none" aria-hidden="true" />
+              <div className="relative z-10">
+                <h3 className={`pf-type-h2 font-bold text-[#D4A843] mb-3 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
+                  {isRtl ? 'هل لديك أسئلة أخرى لم نجب عليها؟' : 'Still have questions?'}
+                </h3>
+                <p className={`pf-type-caption md:text-[15px] text-parchment/90 leading-relaxed max-w-lg mx-auto mb-7 ${isRtl ? 'font-noto' : 'font-lora'}`}>
+                  {isRtl
+                    ? 'فريق التنسيق الأكاديمي لدينا جاهز للرد على جميع استفساراتك ومساعدتك في اختيار الخطة المناسبة.'
+                    : 'Our academic coordinators are here to assist you. Contact us directly or book your free assessment session.'}
+                </p>
+                <div className={`flex flex-col sm:flex-row gap-3.5 justify-center ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                  <Link
+                    href={localePath(locale, '/contact')}
+                    className="pf-control rounded-full uppercase tracking-wider font-bold border border-gold-hi/50 bg-white/[0.06] text-parchment hover:border-gold-hi hover:bg-gold-hi/15 transition-all text-center"
+                  >
+                    {isRtl ? 'اتصل بنا مباشرة' : 'Contact Support'}
+                  </Link>
+                  <Link
+                    href={localePath(locale, '/book')}
+                    className="btn-gold pf-control rounded-full uppercase tracking-wider font-bold text-center hover:scale-[1.03] transition-transform"
+                  >
+                    {isRtl ? 'احجز حصة تجريبية مجانية' : 'Book Free Trial'}
+                  </Link>
+                </div>
+              </div>
             </div>
-          ))}
+          </MotionReveal>
         </div>
-
-        {/* Contact CTA */}
-        <div className="bg-navy-deep text-parchment border border-gold/20 rounded-lg p-10 mt-16 text-center shadow-xl">
-          <h3 className={`text-heading font-bold text-gold-champagne mb-4 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
-            {isRtl ? 'هل لديك أسئلة أخرى لم نجب عليها؟' : 'Still have questions?'}
-          </h3>
-          <p className={`text-xs text-parchment/65 leading-relaxed max-w-lg mx-auto mb-8 ${isRtl ? 'font-noto' : 'font-lora'}`}>
-            {isRtl
-              ? 'فريق التنسيق الأكاديمي لدينا جاهز للرد على جميع استفساراتك ومساعدتك في اختيار الخطة المناسبة.'
-              : 'Our academic coordinators are here to assist you. Contact us directly or book your free assessment session.'}
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link
-              href={`/${locale}/contact`}
-              className="px-8 py-3.5 rounded text-xs uppercase tracking-wider font-semibold border border-parchment/20 text-parchment hover:border-gold-champagne hover:bg-navy-sapphire/20 transition-all text-center"
-            >
-              {isRtl ? 'اتصل بنا مباشرة' : 'Contact Support'}
-            </Link>
-            <Link
-              href={`/${locale}/book`}
-              className="btn-gold px-8 py-3.5 rounded text-xs uppercase tracking-wider font-semibold text-center"
-            >
-              {isRtl ? 'احجز حصة تجريبية مجانية' : 'Book Free Trial'}
-            </Link>
-          </div>
-        </div>
-
       </div>
     </section>
   );

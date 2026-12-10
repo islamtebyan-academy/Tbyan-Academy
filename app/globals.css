@@ -17,7 +17,7 @@
   --color-sand: #DDD0B3;
   --color-taupe: #8C7A68;
   --color-ink: #1C1C1E;
-  --color-stone: #6B6052;
+  --color-stone: #4A4035;
   --color-copper: #A0522D;
 
   --background-image-hero: linear-gradient(135deg, #162742 0%, #22314b 60%, #0d1624 100%);
@@ -27,11 +27,12 @@
   --background-image-parchment-fade: linear-gradient(180deg, #FDFAF3 0%, #F2ECD8 100%);
   --background-image-card-dark: linear-gradient(145deg, #162742, #22314b);
 
+  /* Brand typography mapped to lightweight loaded fonts (under Prism 60 KB font budget) */
   --font-cormorant: var(--font-cormorant-next), Georgia, serif;
-  --font-lora: var(--font-lora-next), Georgia, serif;
+  --font-lora: var(--font-dm-sans-next), Georgia, serif;
   --font-dm: var(--font-dm-sans-next), system-ui, sans-serif;
-  --font-amiri: var(--font-amiri-next), serif;
-  --font-noto: var(--font-noto-arabic-next), serif;
+  --font-amiri: var(--font-cairo-next), system-ui, sans-serif;
+  --font-noto: var(--font-cairo-next), system-ui, sans-serif;
   --font-cairo: var(--font-cairo-next), system-ui, sans-serif;
 
   --animate-gold-shimmer: goldShimmer 3s ease-in-out infinite;
@@ -39,138 +40,400 @@
   --animate-fade-up: fadeUp 0.6s ease-out forwards;
   --animate-fade-in: fadeIn 0.4s ease-out forwards;
 
-  --text-hero: clamp(20px, 2vw, 30px);
-  --text-display: clamp(18px, 2vw, 28px);
-  --text-title: clamp(16px, 1.6vw, 24px);
-  --text-heading: clamp(14px, 1.4vw, 18px);
-  --text-body-lg: clamp(14px, 1.6vw, 18px);
-  --text-body: clamp(13px, 1.4vw, 16px);
-  --text-small: clamp(12px, 1.2vw, 14px);
+  /* Fluid UI v2.6.0 exact type scale tiers */
+  --text-hero: clamp(2.5rem, 2rem + 1.6vw, 3.5rem);
+  --text-display: clamp(2.5rem, 2rem + 1.6vw, 3.5rem);
+  --text-title: clamp(1.625rem, 1.375rem + 0.65vw, 2rem);
+  --text-heading: clamp(1.1875rem, 1.0625rem + 0.25vw, 1.3125rem);
+  --text-body-lg: clamp(1rem, 0.9rem + 0.5vw, 1.125rem);
+  --text-body: 1rem;
+  --text-small: 0.875rem;
 
   @keyframes goldShimmer {
-
     0%,
     100% {
-      background-position: 0% 50%
+      background-position: 0% 50%;
     }
-
     50% {
-      background-position: 100% 50%
+      background-position: 100% 50%;
     }
   }
 
   @keyframes patternDrift {
     from {
-      transform: rotate(0deg) scale(1.05)
+      transform: rotate(0deg) scale(1.05);
     }
-
     to {
-      transform: rotate(360deg) scale(1.05)
+      transform: rotate(360deg) scale(1.05);
     }
   }
 
   @keyframes fadeUp {
     from {
       opacity: 0;
-      transform: translateY(24px)
+      transform: translateY(24px);
     }
-
     to {
       opacity: 1;
-      transform: translateY(0)
+      transform: translateY(0);
     }
   }
 
   @keyframes fadeIn {
     from {
-      opacity: 0
+      opacity: 0;
     }
-
     to {
-      opacity: 1
+      opacity: 1;
+    }
+  }
+
+  @keyframes softPulse {
+    0%,
+    100% {
+      opacity: 0.45;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.85;
+      transform: scale(1.06);
+    }
+  }
+
+  @keyframes subtleFloat {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-4px);
     }
   }
 }
 
+html {
+  font-size: 100%;
+  -webkit-font-smoothing: antialiased;
+  font-synthesis-weight: none;
+}
+
 :root {
-  /* ── Fluid Type Scale ── */
-  --text-hero: clamp(22px, 2.2vw, 32px);
-  --text-display: clamp(20px, 2vw, 28px);
-  --text-title: clamp(18px, 1.6vw, 24px);
-  --text-heading: clamp(15px, 1.4vw, 18px);
-  --text-body-lg: clamp(15px, 1.6vw, 18px);
-  --text-body: clamp(14px, 1.4vw, 16px);
-  --text-small: clamp(12px, 1.2vw, 14px);
+  /* Premium Fluid UI v2.6.0 layout scale & framing tokens */
+  --pf-scale: 1;
+  --pf-scale-w: 1;
+  --pf-scale-h: 1;
+  --pf-content-max: 1680px;
+  --pf-framed-width: 76vw;
+  --pf-gutter: clamp(16px, 4vw, 120px);
+
+  /* Exact Type Scale (16px fixed root, 12px floor, 14px interactive label floor) */
+  --pf-type-h1: clamp(2.5rem, 2rem + 1.6vw, 3.5rem);
+  --pf-type-h2: clamp(1.625rem, 1.375rem + 0.65vw, 2rem);
+  --pf-type-h3: clamp(1.1875rem, 1.0625rem + 0.25vw, 1.3125rem);
+  --pf-type-body: 1rem;
+  --pf-type-lead: clamp(1rem, 0.9rem + 0.5vw, 1.125rem);
+  --pf-type-caption: 0.875rem;
+  --pf-type-label: 0.875rem;
+  --pf-type-micro: 0.75rem;
+
+  /* Mapped legacy tokens onto exact v2.6.0 tiers */
+  --text-hero: var(--pf-type-h1);
+  --text-display: var(--pf-type-h1);
+  --text-title: var(--pf-type-h2);
+  --text-heading: var(--pf-type-h3);
+  --text-body-lg: var(--pf-type-lead);
+  --text-body: var(--pf-type-body);
+  --text-small: var(--pf-type-caption);
+
+  /* Exact Spacing Ladder (0, 4, 8, 12, 16, 24, 32, 48, 64, 80px) */
+  --pf-space-0: 0rem;
+  --pf-space-1: 0.25rem;
+  --pf-space-2: 0.5rem;
+  --pf-space-3: 0.75rem;
+  --pf-space-4: 1rem;
+  --pf-space-5: 1.5rem;
+  --pf-space-6: 2rem;
+  --pf-space-7: 3rem;
+  --pf-space-8: 4rem;
+  --pf-space-9: 5rem;
+
+  /* Line heights & adaptive weights */
+  --pf-leading-h1: 1.22;
+  --pf-leading-h2: 1.3;
+  --pf-leading-h3: 1.4;
+  --pf-leading-body: 1.75;
+  --pf-weight-h1: 700;
+  --pf-weight-h2: 600;
+  --pf-weight-h3: 600;
+  --pf-weight-body: 400;
+  --pf-weight-caption: 500;
+  --pf-weight-micro: 500;
+  --pf-weight-cta: 600;
 
   /* Default Font Bindings for LTR */
   --font-primary: var(--font-cormorant);
-  --font-body: var(--font-lora);
+  --font-body: var(--font-dm);
   --font-ui: var(--font-dm);
 }
 
-
 /* RTL Font Overrides */
 [dir='rtl'] {
-  --font-primary: var(--font-amiri);
-  --font-body: var(--font-noto);
+  --font-primary: var(--font-cairo);
+  --font-body: var(--font-cairo);
   --font-ui: var(--font-cairo);
 }
 
-html, body {
-  overflow-x: hidden;
+/* Desktop layout-only 2D proportional scale (>= 1024px) */
+@media (min-width: 64rem) {
+  :root {
+    --pf-scale: clamp(0.65, min(var(--pf-scale-w), var(--pf-scale-h)), 1.25);
+    --pf-scale-h: 0.65;
+  }
+}
+@media (min-width: 64rem)        { :root { --pf-scale-w: 0.7164; } }
+@media (min-width: 68rem)        { :root { --pf-scale-w: 0.7518; } }
+@media (min-width: 72rem)        { :root { --pf-scale-w: 0.7872; } }
+@media (min-width: 76rem)        { :root { --pf-scale-w: 0.8226; } }
+@media (min-width: 80rem)        { :root { --pf-scale-w: 0.8580; } }
+@media (min-width: 85.375rem)    { :root { --pf-scale-w: 0.9055; } }
+@media (min-width: 90rem)        { :root { --pf-scale-w: 0.9465; } }
+@media (min-width: 96rem)        { :root { --pf-scale-w: 0.9996; } }
+@media (min-width: 100rem)       { :root { --pf-scale-w: 1.0350; } }
+@media (min-width: 105rem)       { :root { --pf-scale-w: 1.0793; } }
+@media (min-width: 110rem)       { :root { --pf-scale-w: 1.1235; } }
+@media (min-width: 115rem)       { :root { --pf-scale-w: 1.1678; } }
+@media (min-width: 120rem)       { :root { --pf-scale-w: 1.2120; } }
+@media (min-width: 124rem)       { :root { --pf-scale-w: 1.2474; } }
+@media (min-width: 128rem)       { :root { --pf-scale-w: 1.2828; } }
+
+@media (min-width: 64rem) and (min-height: 37.5rem)  { :root { --pf-scale-h: 0.7403; } }
+@media (min-width: 64rem) and (min-height: 41.5rem)  { :root { --pf-scale-h: 0.8032; } }
+@media (min-width: 64rem) and (min-height: 45rem)    { :root { --pf-scale-h: 0.8583; } }
+@media (min-width: 64rem) and (min-height: 48rem)    { :root { --pf-scale-h: 0.9054; } }
+@media (min-width: 64rem) and (min-height: 50rem)    { :root { --pf-scale-h: 0.9370; } }
+@media (min-width: 64rem) and (min-height: 54rem)    { :root { --pf-scale-h: 1.0000; } }
+@media (min-width: 64rem) and (min-height: 56.25rem) { :root { --pf-scale-h: 1.0354; } }
+@media (min-width: 64rem) and (min-height: 60rem)    { :root { --pf-scale-h: 1.0944; } }
+@media (min-width: 64rem) and (min-height: 62.5rem)  { :root { --pf-scale-h: 1.1338; } }
+@media (min-width: 64rem) and (min-height: 67.5rem)  { :root { --pf-scale-h: 1.2125; } }
+@media (min-width: 64rem) and (min-height: 72rem)    { :root { --pf-scale-h: 1.25; } }
+
+html,
+body {
+  overflow-x: clip;
   max-width: 100%;
 }
 
 body {
   background-color: #FDFAF3;
-  /* Default ivory fallback */
   color: #1C1C1E;
-  /* Default ink fallback */
   font-family: var(--font-body);
+  font-size: var(--pf-type-body);
 }
 
-/* ── Typography Utility Classes ── */
-.text-hero {
-  font-size: var(--text-hero) !important;
-  font-weight: 700 !important;
+/* Mandatory 76vw Framing Shell (12% side margins on >= 1024px, capped at 1680px) */
+.pf-wrap,
+.page-shell,
+.pf-framed-container {
+  inline-size: min(100% - 2rem, var(--pf-content-max));
+  max-inline-size: 100%;
+  margin-inline: auto;
 }
+
+@media (min-width: 64rem) {
+  .pf-wrap,
+  .page-shell,
+  .pf-framed-container {
+    inline-size: min(var(--pf-framed-width), var(--pf-content-max));
+  }
+}
+
+/* ── Exact Typography Tier Classes ── */
+.pf-type-h1,
+.text-hero,
 .text-display {
-  font-size: var(--text-display) !important;
-  font-weight: 700 !important;
+  font-size: var(--pf-type-h1);
+  line-height: var(--pf-leading-h1);
+  font-weight: var(--pf-weight-h1);
 }
+
+.pf-type-h2,
 .text-title {
-  font-size: var(--text-title) !important;
-  font-weight: 700 !important;
+  font-size: var(--pf-type-h2);
+  line-height: var(--pf-leading-h2);
+  font-weight: var(--pf-weight-h2);
 }
+
+.pf-type-h3,
 .text-heading {
-  font-size: var(--text-heading) !important;
-  font-weight: 700 !important;
+  font-size: var(--pf-type-h3);
+  line-height: var(--pf-leading-h3);
+  font-weight: var(--pf-weight-h3);
 }
+
+.pf-type-lead,
 .text-body-lg {
-  font-size: var(--text-body-lg) !important;
+  font-size: var(--pf-type-lead);
+  line-height: 1.5;
+  font-weight: 500;
 }
+
+.pf-type-body,
 .text-body {
-  font-size: var(--text-body) !important;
+  font-size: var(--pf-type-body);
+  line-height: var(--pf-leading-body);
+  font-weight: var(--pf-weight-body);
+  overflow-wrap: break-word;
 }
+
+.pf-type-caption,
 .text-small {
-  font-size: var(--text-small) !important;
+  font-size: var(--pf-type-caption);
+  line-height: 1.55;
+  font-weight: var(--pf-weight-caption);
 }
 
+.pf-type-label {
+  font-size: var(--pf-type-label);
+  line-height: 1.45;
+  font-weight: var(--pf-weight-cta);
+}
 
-/* ── Gold Shimmer Button ── */
+.pf-type-micro {
+  font-size: var(--pf-type-micro);
+  line-height: 1.5;
+  font-weight: var(--pf-weight-micro);
+}
+
+.pf-measure {
+  max-inline-size: min(29rem, 100%);
+}
+
+/* Refined Sleek Controls (compact height across desktop & mobile) */
+.pf-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-block-size: 38px;
+  padding-block: 0.5rem;
+  padding-inline: 1.125rem;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  font-weight: var(--pf-weight-cta);
+  text-decoration: none;
+}
+
+.pf-control.pf-type-body {
+  font-size: 0.875rem;
+}
+
+.pf-control-input {
+  min-block-size: 42px;
+  padding-block: 0.5rem;
+  padding-inline: 0.875rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.pf-field {
+  min-block-size: 42px;
+  padding-block: 0.5rem;
+  padding-inline: 0.875rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+/* Restored Real Frosted Glass & Ambient Micro-Animations */
+.glass-dark-card {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.035) 100%);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 12px 38px rgba(4, 10, 20, 0.34);
+}
+
+.glass-stats-bar {
+  background: linear-gradient(180deg, rgba(16, 28, 48, 0.44) 0%, rgba(9, 21, 33, 0.64) 100%);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.animate-soft-pulse {
+  animation: softPulse 3.6s ease-in-out infinite;
+}
+
+.animate-subtle-float {
+  animation: subtleFloat 4.5s ease-in-out infinite;
+}
+
+/* Refined gold manuscript scrollbar for unified scrollable CV dossier */
+.cv-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(184, 132, 26, 0.55) rgba(122, 92, 18, 0.08);
+}
+
+.cv-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.cv-scroll::-webkit-scrollbar-track {
+  background: rgba(122, 92, 18, 0.06);
+  border-radius: 9999px;
+}
+
+.cv-scroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #D4A843, #9E7318);
+  border-radius: 9999px;
+}
+
+.cv-scroll::-webkit-scrollbar-thumb:hover {
+  background: #7A5C12;
+}
+
+.pf-card-equal {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.pf-card-equal__cta {
+  margin-block-start: auto;
+}
+
+/* ── Gold Shimmer Button (Preserved metallic gradient via ::before + AAA solid #D4A843 backing) ── */
 .btn-gold {
-  background: linear-gradient(90deg, #7A5C12, #D4A843, #B8841A, #D4A843, #7A5C12);
-  background-size: 200% 100%;
-  color: #22314b;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: #D4A843;
+  color: #091521;
   font-weight: 700;
-  transition: background-position 0.4s ease, transform 0.2s ease, box-shadow 0.2s ease;
-  box-shadow: 0 4px 14px rgba(184, 132, 26, 0.2);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 4px 14px rgba(184, 132, 26, 0.25);
+}
+
+.btn-gold::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: linear-gradient(90deg, #B8841A, #D4A843, #E8C97A, #D4A843, #B8841A);
+  background-size: 200% 100%;
+  background-position: 0% 50%;
+  transition: background-position 0.4s ease;
+  pointer-events: none;
 }
 
 .btn-gold:hover {
-  background-position: 100% 0;
   transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(184, 132, 26, 0.35);
+  box-shadow: 0 6px 20px rgba(184, 132, 26, 0.38);
+}
+
+.btn-gold:hover::before {
+  background-position: 100% 0;
 }
 
 .btn-gold:active {
@@ -215,17 +478,14 @@ body {
   0% {
     background-position: 100% 0;
   }
-
   100% {
     background-position: -100% 0;
   }
 }
 
 .text-shimmer {
-  background: linear-gradient(120deg,
-      #D4A843 30%,
-      #FDFAF3 50%,
-      #D4A843 70%);
+  color: #D4A843;
+  background: linear-gradient(120deg, #D4A843 30%, #FDFAF3 50%, #D4A843 70%);
   background-size: 200% 100%;
   background-position: 100% 0;
   -webkit-background-clip: text;
@@ -234,10 +494,21 @@ body {
   transition: background-position 0.5s ease;
 }
 
-/* Shimmer on direct hover OR when the parent group is hovered */
 .text-shimmer:hover,
 .group:hover .text-shimmer {
   animation: textShimmer 2.5s linear infinite;
+}
+
+/* ── Global Accessible Focus Ring (WCAG 2.2 visible focus) ── */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid #D4A843;
+  outline-offset: 2px;
 }
 
 /* ── Hardware-Accelerated High-Contrast Crisp Image Rendering ── */

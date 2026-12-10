@@ -3,8 +3,9 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
-import { Check, Calendar, RotateCcw, ShieldCheck } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { Check, Calendar, RotateCcw, ShieldCheck } from 'lucide-react';
+import { localePath } from '@/lib/seo';
 
 interface PricingTeaserProps {
   titleOverride?: string;
@@ -84,98 +85,103 @@ export default function PricingTeaser({
     '30': {
       starter: { monthly: 10, quarterly: 27 },
       optimal: { monthly: 20, quarterly: 54 },
-      intensive: { monthly: 30, quarterly: 81 }
+      intensive: { monthly: 30, quarterly: 81 },
     },
     '45': {
       starter: { monthly: 15, quarterly: 40.5 },
       optimal: { monthly: 30, quarterly: 81 },
-      intensive: { monthly: 45, quarterly: 121.5 }
+      intensive: { monthly: 45, quarterly: 121.5 },
     },
     '60': {
       starter: { monthly: 20, quarterly: 54 },
       optimal: { monthly: 40, quarterly: 108 },
-      intensive: { monthly: 60, quarterly: 162 }
-    }
+      intensive: { monthly: 60, quarterly: 162 },
+    },
   };
 
   const labels = {
     ar: {
       equivalent: 'ما يعادل',
-      perMonth: 'شهرياً',
+      perMonth: 'شهريا',
       save: 'وفر',
-      cycle: 'لكل دورة',
-      durationUnit: 'دقيقة',
-      perSessionUnit: 'الحصة الفردية',
-      billingCycleLabel: 'خطة الدفع والفوترة',
+      cycle: 'ربع سنوي',
+      perSessionUnit: 'الحصة',
+      billingCycleLabel: 'خطة الفوترة',
       durationLabel: 'مدة الحصة الفردية',
       monthlyLabel: 'دفع شهري',
-      quarterlyLabel: 'دفع ربع سنوي (توفير 10%)',
+      quarterlyLabel: 'ربع سنوي',
     },
     en: {
       equivalent: 'equiv.',
       perMonth: 'month',
       save: 'Save',
-      cycle: 'per cycle',
-      durationUnit: 'mins',
-      perSessionUnit: 'private class',
+      cycle: 'quarter',
+      perSessionUnit: 'class',
       billingCycleLabel: 'Billing Cycle',
       durationLabel: 'Class Duration',
-      monthlyLabel: 'Monthly Billing',
-      quarterlyLabel: 'Quarterly Billing (Save 10%)',
+      monthlyLabel: 'Monthly',
+      quarterlyLabel: 'Quarterly',
     },
     fr: {
       equivalent: 'équiv.',
       perMonth: 'mois',
       save: 'Économisez',
-      cycle: 'par cycle',
-      durationUnit: 'min',
-      perSessionUnit: 'séance privée',
+      cycle: 'trimestre',
+      perSessionUnit: 'séance',
       billingCycleLabel: 'Périodicité',
-      durationLabel: 'Durée de la leçon',
-      monthlyLabel: 'Facturation Mensuelle',
-      quarterlyLabel: 'Facturation Trimestrielle (-10%)',
-    }
+      durationLabel: 'Durée du cours',
+      monthlyLabel: 'Mensuel',
+      quarterlyLabel: 'Trimestriel',
+    },
   };
 
   const l = labels[locale as keyof typeof labels] || labels.en;
+
+  const compactDesc = (text: string, maxChars = 54) => {
+    const clean = text.trim();
+    if (clean.length <= maxChars) return clean;
+    const cut = clean.slice(0, maxChars - 1);
+    const sp = cut.lastIndexOf(' ');
+    return `${(sp > 24 ? cut.slice(0, sp) : cut).replace(/[،,.;:\s]+$/, '')}.`;
+  };
 
   const packages = [
     {
       id: 'starter' as const,
       name: pricingPlan1Name || t('starterName'),
-      desc: pricingPlan1Desc || t('starterDesc'),
-      frequency: isRtl ? 'حصة واحدة أسبوعياً' : (locale === 'fr' ? '1 séance par semaine' : '1 session per week'),
+      desc: compactDesc(pricingPlan1Desc || t('starterDesc')),
+      frequency: isRtl ? 'حصة أسبوعيا' : locale === 'fr' ? '1 séance / semaine' : '1 session / week',
       features: [
-        pricingPlan1Feat1 || (isRtl ? 'حصة تفاعلية' : (locale === 'fr' ? 'Leçon interactive' : 'Interactive lesson')),
-        pricingPlan1Feat2 || (isRtl ? 'تقييم شامل لمهارات النطق والتلاوة' : (locale === 'fr' ? 'Évaluation complète de la récitation' : 'Evaluation of recitation skills')),
-        pricingPlan1Feat3 || (isRtl ? 'تقرير تحديد مستوى وخطة مقترحة' : (locale === 'fr' ? 'Rapport de niveau et plan d\'étude' : 'Level report & proposed study plan')),
-        pricingPlan1Feat4 || (isRtl ? 'دعم فني وتنسيق كامل للأوقات' : (locale === 'fr' ? 'Support technique et coordination' : 'Full coordinator support')),
+        pricingPlan1Feat1 || (isRtl ? 'حصة تفاعلية فردية' : locale === 'fr' ? 'Leçon privée 1-à-1' : 'Private 1-on-1 lesson'),
+        pricingPlan1Feat2 || (isRtl ? 'تقييم النطق والتلاوة' : locale === 'fr' ? 'Évaluation de récitation' : 'Recitation evaluation'),
+        pricingPlan1Feat3 || (isRtl ? 'خطة دراسية مخصصة' : locale === 'fr' ? 'Plan d\'étude dédié' : 'Tailored study plan'),
+        pricingPlan1Feat4 || (isRtl ? 'تنسيق كامل للمواعيد' : locale === 'fr' ? 'Coordination complète' : 'Coordinator support'),
       ].filter(Boolean),
       featured: false,
     },
     {
       id: 'optimal' as const,
       name: pricingPlan2Name || t('optimalName'),
-      desc: pricingPlan2Desc || t('optimalDesc'),
-      frequency: isRtl ? 'حصتان أسبوعياً' : (locale === 'fr' ? '2 séances par semaine' : '2 sessions per week'),
+      desc: compactDesc(pricingPlan2Desc || t('optimalDesc')),
+      frequency: isRtl ? 'حصتان أسبوعيا' : locale === 'fr' ? '2 séances / semaine' : '2 sessions / week',
       features: [
-        pricingPlan2Feat1 || (isRtl ? 'دروس خاصة فردية (1:1) بالكامل' : (locale === 'fr' ? 'Cours particuliers 100% individuels (1:1)' : 'Strictly 1-on-1 private lessons')),
-        pricingPlan2Feat2 || (isRtl ? 'نخبة من شيوخ وعلماء الأزهر الشريف' : (locale === 'fr' ? 'Enseignants diplômés de l\'Université d\'Al-Azhar' : 'Al-Azhar University certified scholars')),
-        pricingPlan2Feat3 || (isRtl ? 'متابعة وتقارير دورية للتقدم' : (locale === 'fr' ? 'Rapports et suivis réguliers des progrès' : 'Regular progress reports and logs')),
-        pricingPlan2Feat4 || (isRtl ? 'إمكانية تجميد أو تعديل المواعيد' : (locale === 'fr' ? 'Possibilité de suspendre ou modifier les cours' : 'Flexible booking and adjustments')),
+        pricingPlan2Feat1 || (isRtl ? 'دروس فردية (1:1) بالكامل' : locale === 'fr' ? 'Cours privés 1-à-1' : 'Strictly 1-on-1 lessons'),
+        pricingPlan2Feat2 || (isRtl ? 'شيوخ وعلماء الأزهر' : locale === 'fr' ? 'Diplômés d\'Al-Azhar' : 'Al-Azhar certified scholars'),
+        pricingPlan2Feat3 || (isRtl ? 'تقارير دورية للتقدم' : locale === 'fr' ? 'Rapports de progression' : 'Regular progress logs'),
+        pricingPlan2Feat4 || (isRtl ? 'مرونة تعديل المواعيد' : locale === 'fr' ? 'Horaires flexibles' : 'Flexible scheduling'),
       ].filter(Boolean),
       featured: true,
     },
     {
       id: 'intensive' as const,
       name: pricingPlan3Name || t('intensiveName'),
-      desc: pricingPlan3Desc || t('intensiveDesc'),
-      frequency: isRtl ? '3 حصص أسبوعياً' : (locale === 'fr' ? '3 séances par semaine' : '3 sessions per week'),
+      desc: compactDesc(pricingPlan3Desc || t('intensiveDesc')),
+      frequency: isRtl ? '3 حصص أسبوعيا' : locale === 'fr' ? '3 séances / semaine' : '3 sessions / week',
       features: [
-        pricingPlan3Feat1 || (isRtl ? 'إعداد شامل لنيل الإجازة بالسند المتصل للنبي ﷺ' : (locale === 'fr' ? 'Préparation complète à l\'obtention de l\'Ijazah avec Isnad' : 'Rigorous preparation for connected Isnad')),
-        pricingPlan3Feat2 || (isRtl ? 'متابعة وتسميع يومي مكثف' : (locale === 'fr' ? 'Suivi et récitation quotidienne intensive' : 'Intensive daily recitation monitoring')),
-        pricingPlan3Feat3 || (isRtl ? 'اختبارات نظرية وعلمية دورية' : (locale === 'fr' ? 'Examens théoriques et pratiques réguliers' : 'Periodic theoretical & practical exams')),
-        pricingPlan3Feat4 || (isRtl ? 'أولوية قصوى لتنسيق المواعيد' : (locale === 'fr' ? 'Priorité absolue pour la coordination des horaires' : 'Highest priority scheduling coordination')),
+        pricingPlan3Feat1 || (isRtl ? 'إعداد للإجازة بالسند' : locale === 'fr' ? 'Préparation Ijazah' : 'Connected Isnad track'),
+        pricingPlan3Feat2 || (isRtl ? 'تسميع ومتابعة مكثفة' : locale === 'fr' ? 'Suivi quotidien intensif' : 'Intensive recitation care'),
+        pricingPlan3Feat3 || (isRtl ? 'اختبارات علمية دورية' : locale === 'fr' ? 'Examens périodiques' : 'Periodic evaluations'),
+        pricingPlan3Feat4 || (isRtl ? 'أولوية تنسيق المواعيد' : locale === 'fr' ? 'Priorité horaire' : 'Priority scheduling'),
       ].filter(Boolean),
       featured: false,
     },
@@ -183,8 +189,7 @@ export default function PricingTeaser({
 
   const getPackagePrice = (pkgId: 'starter' | 'optimal' | 'intensive') => {
     const sessionsPerMonth = pkgId === 'starter' ? 4 : pkgId === 'optimal' ? 8 : 12;
-    
-    // Look up monthly price override from settings props
+
     let priceSetting: string | undefined;
     if (pkgId === 'starter') {
       priceSetting = classDuration === '30' ? pricingPlan1Price30 : classDuration === '45' ? pricingPlan1Price45 : pricingPlan1Price60;
@@ -206,42 +211,45 @@ export default function PricingTeaser({
       return {
         amount: `$${finalMonthlyPrice.toFixed(0)}`,
         perSession: `$${rate}/${l.perSessionUnit}`,
-        savings: null
-      };
-    } else {
-      const rate = (finalQuarterlyPrice / (sessionsPerMonth * 3)).toFixed(2);
-      const perMonthEquiv = (finalQuarterlyPrice / 3).toFixed(0);
-      const originalQuarterly = finalMonthlyPrice * 3;
-      const savings = originalQuarterly - finalQuarterlyPrice;
-      return {
-        amount: `$${finalQuarterlyPrice.toFixed(0)}`,
-        perSession: `$${rate}/${l.perSessionUnit}`,
-        savings: `${l.equivalent} $${perMonthEquiv}/${l.perMonth} (${l.save} $${savings.toFixed(0)})`
+        savings: null,
       };
     }
+    const rate = (finalQuarterlyPrice / (sessionsPerMonth * 3)).toFixed(2);
+    const perMonthEquiv = (finalQuarterlyPrice / 3).toFixed(0);
+    const originalQuarterly = finalMonthlyPrice * 3;
+    const savings = originalQuarterly - finalQuarterlyPrice;
+    return {
+      amount: `$${finalQuarterlyPrice.toFixed(0)}`,
+      perSession: `$${rate}/${l.perSessionUnit}`,
+      savings: `${l.equivalent} $${perMonthEquiv}/${l.perMonth} (${l.save} $${savings.toFixed(0)})`,
+    };
   };
 
   return (
-    <section className="bg-ivory py-24 border-b border-gold-muted/10 relative z-10">
-      <div className="max-w-7xl mx-auto px-6">
+    <section className="bg-ivory py-16 lg:py-20 border-b border-gold-muted/15 relative z-10">
+      <div className="pf-wrap">
         {/* Section Header */}
-        <div className="text-center mb-16">
+        <div className="text-center mb-12">
           <span
-            className={`inline-block text-xs uppercase tracking-widest text-gold font-bold mb-3 ${
+            className={`inline-block pf-type-micro uppercase tracking-widest text-[#7A5C12] font-bold mb-3 ${
               isRtl ? 'font-cairo' : 'font-dm'
             }`}
           >
             {titleOverride || t('title')}
           </span>
           <h2
-            className={`text-title text-midnight font-bold max-w-2xl mx-auto mb-4 ${
+            className={`pf-type-h2 text-midnight font-bold max-w-2xl mx-auto mb-4 ${
               isRtl ? 'font-amiri' : 'font-cormorant'
             }`}
           >
-            {subtitleOverride || (isRtl ? 'خطط اشتراك مدروسة وقيمة عادلة ومضمونة' : 'Honest Pricing, Academic Value')}
+            {subtitleOverride && subtitleOverride.trim().length <= 42
+              ? subtitleOverride.trim()
+              : isRtl
+                ? 'خطط مرنة وقيمة علمية'
+                : 'Honest Pricing, Clear Value'}
           </h2>
           <p
-            className={`text-sm text-[#3A332A] max-w-xl mx-auto leading-relaxed font-normal description-justify ${
+            className={`pf-type-body pf-measure mx-auto text-[#3A332A] font-normal ${
               isRtl ? 'font-noto' : 'font-lora'
             }`}
           >
@@ -250,25 +258,26 @@ export default function PricingTeaser({
         </div>
 
         {/* Dynamic Switchers */}
-        <div className="flex flex-col md:flex-row gap-6 justify-center items-center mb-16 relative z-20">
+        <div className="flex flex-col md:flex-row gap-6 justify-center items-center mb-12 relative z-20">
           {/* Duration Switcher */}
           <div className="flex flex-col items-center md:items-start gap-2">
-            <span className={`text-[10px] uppercase tracking-wider text-stone font-bold ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+            <span className={`pf-type-micro uppercase tracking-wider text-[#4A4035] font-bold ${isRtl ? 'font-cairo' : 'font-dm'}`}>
               {l.durationLabel}
             </span>
-            <div className="bg-[#FDFAF3] border border-gold-muted/20 p-1.5 rounded-full flex gap-1 shadow-md shadow-midnight/3">
-              {[
+            <div className="bg-[#FDFAF3] border border-gold-muted/25 p-1 rounded-full flex flex-wrap justify-center gap-1 shadow-sm">
+              {([
                 { value: '30', label: isRtl ? '30 دقيقة' : '30 Mins' },
                 { value: '45', label: isRtl ? '45 دقيقة' : '45 Mins' },
-                { value: '60', label: isRtl ? '60 دقيقة' : '60 Mins' }
-              ].map((dur) => (
+                { value: '60', label: isRtl ? '60 دقيقة' : '60 Mins' },
+              ] as const).map((dur) => (
                 <button
                   key={dur.value}
-                  onClick={() => setClassDuration(dur.value as any)}
-                  className={`px-5 py-2.5 rounded-full text-xs font-semibold transition-all duration-300 cursor-pointer ${
+                  type="button"
+                  onClick={() => setClassDuration(dur.value)}
+                  className={`pf-control rounded-full transition-all duration-300 cursor-pointer ${
                     classDuration === dur.value
-                      ? 'bg-gradient-to-r from-gold via-gold-hi to-gold text-navy-brand shadow-sm font-bold'
-                      : 'text-navy-brand/70 hover:text-gold'
+                      ? 'btn-gold shadow-sm font-bold'
+                      : 'bg-transparent text-[#091521] hover:text-[#7A5C12]'
                   } ${isRtl ? 'font-cairo' : 'font-dm'}`}
                 >
                   {dur.label}
@@ -278,34 +287,36 @@ export default function PricingTeaser({
           </div>
 
           {/* Vertical Divider on Desktop */}
-          <div className="hidden md:block w-[1px] h-12 bg-gold-muted/20 self-end mb-1" />
+          <div className="hidden md:block w-[1px] h-12 bg-gold-muted/20 self-end mb-1" aria-hidden="true" />
 
           {/* Billing Cycle Switcher */}
           <div className="flex flex-col items-center md:items-start gap-2">
-            <span className={`text-[10px] uppercase tracking-wider text-stone font-bold ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+            <span className={`pf-type-micro uppercase tracking-wider text-[#4A4035] font-bold ${isRtl ? 'font-cairo' : 'font-dm'}`}>
               {l.billingCycleLabel}
             </span>
-            <div className="bg-[#FDFAF3] border border-gold-muted/20 p-1.5 rounded-full flex gap-1 shadow-md shadow-midnight/3">
+            <div className="bg-[#FDFAF3] border border-gold-muted/25 p-1 rounded-full flex flex-wrap justify-center gap-1 shadow-sm">
               <button
+                type="button"
                 onClick={() => setBillingCycle('monthly')}
-                className={`px-6 py-2.5 rounded-full text-xs font-semibold transition-all duration-300 cursor-pointer ${
+                className={`pf-control rounded-full transition-all duration-300 cursor-pointer ${
                   billingCycle === 'monthly'
-                    ? 'bg-gradient-to-r from-gold via-gold-hi to-gold text-navy-brand shadow-sm font-bold'
-                    : 'text-navy-brand/70 hover:text-gold'
+                    ? 'btn-gold shadow-sm font-bold'
+                    : 'bg-transparent text-[#091521] hover:text-[#7A5C12]'
                 } ${isRtl ? 'font-cairo' : 'font-dm'}`}
               >
                 {l.monthlyLabel}
               </button>
               <button
+                type="button"
                 onClick={() => setBillingCycle('quarterly')}
-                className={`px-6 py-2.5 rounded-full text-xs font-semibold transition-all duration-300 cursor-pointer flex items-center gap-1.5 ${
+                className={`pf-control rounded-full transition-all duration-300 cursor-pointer ${
                   billingCycle === 'quarterly'
-                    ? 'bg-gradient-to-r from-gold via-gold-hi to-gold text-navy-brand shadow-sm font-bold'
-                    : 'text-navy-brand/70 hover:text-gold'
+                    ? 'btn-gold shadow-sm font-bold'
+                    : 'bg-transparent text-[#091521] hover:text-[#7A5C12]'
                 } ${isRtl ? 'font-cairo' : 'font-dm'}`}
               >
                 <span>{l.quarterlyLabel}</span>
-                <span className="bg-emerald-500 text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded-full animate-pulse">
+                <span className="bg-[#065F46] text-[#FFFFFF] text-[11px] font-bold px-2 py-0.5 rounded-full animate-pulse">
                   -10%
                 </span>
               </button>
@@ -313,49 +324,58 @@ export default function PricingTeaser({
           </div>
         </div>
 
-        {/* Pricing Cards Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-20">
-          {packages.map((pkg, index) => {
+        {/* Pricing Cards Grid — preserved 3-column luxury architecture with staggered motion */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 mb-16">
+          {packages.map((pkg, idx) => {
             const pricing = getPackagePrice(pkg.id);
             return (
               <motion.div
                 key={pkg.id}
-                className={`rounded-[2rem] p-8 md:p-10 border flex flex-col justify-between relative overflow-hidden transition-all duration-500 group text-start ${
-                  pkg.featured
-                    ? 'bg-gradient-to-br from-[#162742] via-[#122038] to-[#091521] border-gold-hi/35 shadow-2xl text-parchment shadow-navy-sapphire/35 -translate-y-2 hover:-translate-y-3 hover:shadow-[0_25px_60px_rgba(34,49,75,0.45)]'
-                    : 'bg-gradient-to-br from-white to-ivory/45 border-gold-muted/15 text-midnight hover:border-gold hover:-translate-y-2 hover:shadow-[0_20px_50px_rgba(139,115,85,0.12)]'
-                }`}
-                initial={{ opacity: 0, y: 30 }}
+                initial={{ opacity: 0, y: 26 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-50px' }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-              >
-                {/* Decorative top-accent gold line */}
-                <div className={`absolute top-0 left-0 right-0 h-[3.5px] z-20 ${
+                viewport={{ once: true, margin: '-40px' }}
+                transition={{ duration: 0.55, delay: idx * 0.1 }}
+                className={`rounded-[1.75rem] p-5 lg:p-6 border flex flex-col justify-between relative overflow-hidden transition-all duration-500 group text-start ${
                   pkg.featured
-                    ? 'bg-gradient-to-r from-gold via-gold-hi to-gold'
-                    : 'bg-gradient-to-r from-gold-muted/20 via-gold-hi to-gold-muted/20 opacity-70 group-hover:opacity-100 transition-opacity duration-300'
-                }`} />
+                    ? 'bg-[#091521] border-gold-hi/40 shadow-2xl text-parchment lg:-translate-y-2 hover:-translate-y-3 hover:shadow-[0_25px_60px_rgba(34,49,75,0.45)]'
+                    : 'bg-white border-gold-muted/20 text-midnight hover:border-gold hover:-translate-y-2 hover:shadow-[0_20px_50px_rgba(139,115,85,0.12)]'
+                }`}
+              >
+                {pkg.featured && (
+                  <div className="absolute inset-0 bg-gradient-to-br from-[#162742] via-[#122038] to-[#091521] pointer-events-none" aria-hidden="true" />
+                )}
+                {/* Decorative top-accent gold line */}
+                <div
+                  aria-hidden="true"
+                  className={`absolute top-0 left-0 right-0 h-[3.5px] z-20 ${
+                    pkg.featured
+                      ? 'bg-gradient-to-r from-gold via-gold-hi to-gold'
+                      : 'bg-gradient-to-r from-gold-muted/20 via-gold-hi to-gold-muted/20 opacity-80 group-hover:opacity-100 transition-opacity duration-300'
+                  }`}
+                />
 
                 {pkg.featured && (
-                  <div className="absolute top-0 right-0 bg-gold text-[#122038] text-[9px] uppercase tracking-widest font-extrabold py-1.5 px-4 rounded-bl-xl z-20">
-                    {isRtl ? 'موصى به' : (locale === 'fr' ? 'Recommandé' : 'Recommended')}
+                  <div className="absolute top-0 right-0 bg-[#D4A843] text-[#091521] pf-type-micro uppercase tracking-wider font-bold py-1 px-4 rounded-bl-xl z-20">
+                    {isRtl ? 'موصى به' : locale === 'fr' ? 'Recommandé' : 'Recommended'}
                   </div>
                 )}
 
                 {/* Logo watermark background overlay */}
-                <div className={`absolute right-6 bottom-6 w-24 h-24 bg-[url('/logo-new.webp')] bg-contain bg-no-repeat transition-all duration-700 pointer-events-none z-0 ${
-                  pkg.featured
-                    ? 'opacity-[0.04] group-hover:opacity-[0.09] filter invert brightness-200'
-                    : 'opacity-[0.05] group-hover:opacity-[0.1]'
-                }`} />
+                <div
+                  aria-hidden="true"
+                  className={`absolute right-6 bottom-6 w-24 h-24 bg-[url('/logo-new.webp')] bg-contain bg-no-repeat transition-all duration-700 pointer-events-none z-0 ${
+                    pkg.featured
+                      ? 'opacity-[0.04] group-hover:opacity-[0.09] filter invert brightness-200'
+                      : 'opacity-[0.05] group-hover:opacity-[0.1]'
+                  }`}
+                />
 
                 <div className="relative z-10 flex flex-col justify-between h-full">
                   <div>
                     {/* Plan Name */}
                     <h3
-                      className={`text-sm font-bold mb-4 uppercase tracking-widest ${
-                        pkg.featured ? 'text-gold-champagne' : 'text-gold'
+                      className={`pf-type-h3 font-bold mb-4 ${
+                        pkg.featured ? 'text-[#D4A843]' : 'text-[#7A5C12]'
                       } ${isRtl ? 'font-cairo' : 'font-dm'}`}
                     >
                       {pkg.name}
@@ -363,45 +383,49 @@ export default function PricingTeaser({
 
                     {/* Price Display */}
                     <div className="flex items-baseline gap-2 mb-2">
-                      <span className={`text-4xl lg:text-5xl font-bold font-cormorant ${pkg.featured ? 'text-parchment' : 'text-midnight'}`}>
+                      <span className={`pf-type-h1 font-bold font-cormorant ${pkg.featured ? 'text-parchment' : 'text-midnight'}`}>
                         {pricing.amount}
                       </span>
-                      <span className={`text-xs ${pkg.featured ? 'text-parchment/60' : 'text-stone'} ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                      <span className={`pf-type-caption ${pkg.featured ? 'text-parchment' : 'text-[#4A4035]'} ${isRtl ? 'font-cairo' : 'font-dm'}`}>
                         / {billingCycle === 'monthly' ? l.perMonth : l.cycle}
                       </span>
                     </div>
 
                     {/* Savings Label */}
-                    <div className="min-h-[20px] mb-6">
+                    <div className="min-h-6 mb-4">
                       {pricing.savings && (
-                        <span className={`text-[10px] bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 px-2 py-0.5 rounded-full font-semibold ${
-                          isRtl ? 'font-cairo' : 'font-dm'
-                        }`}>
+                        <span
+                          className={`inline-block pf-type-micro px-3 py-1 rounded-full font-semibold ${
+                            pkg.featured
+                              ? 'bg-[#065F46] text-[#FFFFFF]'
+                              : 'bg-[#ECFDF5] text-[#065F46] border border-[#065F46]/25'
+                          } ${isRtl ? 'font-cairo' : 'font-dm'}`}
+                        >
                           {pricing.savings}
                         </span>
                       )}
                     </div>
 
                     {/* Session Description */}
-                    <div className={`text-xs mb-6 pb-6 border-b border-gold-muted/10 ${pkg.featured ? 'text-parchment/75' : 'text-stone'} ${isRtl ? 'font-noto' : 'font-lora'}`}>
+                    <div className={`pf-type-caption mb-4 pb-3.5 border-b border-gold-muted/20 ${pkg.featured ? 'text-parchment' : 'text-[#3A332A]'} ${isRtl ? 'font-noto' : 'font-lora'}`}>
                       <p className="font-bold mb-1">
-                        {pkg.frequency} • {classDuration === '30' ? (isRtl ? '30 دقيقة' : (locale === 'fr' ? '30 min' : '30 mins')) : classDuration === '45' ? (isRtl ? '45 دقيقة' : (locale === 'fr' ? '45 min' : '45 mins')) : (isRtl ? '60 دقيقة' : (locale === 'fr' ? '60 min' : '60 mins'))}
+                        {pkg.frequency} • {classDuration} {isRtl ? 'دقيقة' : locale === 'fr' ? 'min' : 'mins'}
                       </p>
-                      <p className="opacity-80">
-                        ({pricing.perSession} / {isRtl ? 'الحصة الفردية' : (locale === 'fr' ? 'séance privée' : 'private class')})
+                      <p className={pkg.featured ? 'text-[#D4A843]' : 'text-[#4A4035]'}>
+                        {pricing.perSession}
                       </p>
                     </div>
 
-                    <p className={`text-sm mb-8 leading-relaxed min-h-[48px] description-justify-start ${pkg.featured ? 'text-parchment/80' : 'text-[#3A332A]/80 font-normal'} ${isRtl ? 'font-noto' : 'font-lora'}`}>
+                    <p className={`pf-type-caption mb-4 ${pkg.featured ? 'text-parchment/90' : 'text-[#3A332A]'} ${isRtl ? 'font-noto' : 'font-lora'}`}>
                       {pkg.desc}
                     </p>
 
                     {/* Features List */}
-                    <ul className="space-y-4 mb-8">
+                    <ul className="space-y-2.5 mb-6">
                       {pkg.features.map((feat, i) => (
-                        <li key={i} className="flex items-start gap-3 text-xs leading-normal">
-                          <Check size={14} className={`shrink-0 mt-0.5 ${pkg.featured ? 'text-gold-champagne' : 'text-gold'}`} />
-                          <span className={pkg.featured ? 'text-parchment/90' : 'text-[#3A332A]/85 font-normal'}>
+                        <li key={i} className="flex items-start gap-2.5 pf-type-caption">
+                          <Check size={15} className={`shrink-0 mt-0.5 ${pkg.featured ? 'text-[#D4A843]' : 'text-[#7A5C12]'}`} aria-hidden="true" />
+                          <span className={pkg.featured ? 'text-parchment/95' : 'text-[#1C1C1E]'}>
                             {feat}
                           </span>
                         </li>
@@ -409,13 +433,13 @@ export default function PricingTeaser({
                     </ul>
                   </div>
 
-                  {/* Button */}
+                  {/* CTA Button */}
                   <Link
-                    href={`/${locale}/book`}
-                    className={`w-full text-center py-4 rounded-full text-xs uppercase tracking-wider font-bold transition-all duration-300 block z-20 relative hover:scale-[1.02] active:scale-[0.98] ${
+                    href={localePath(locale, '/book')}
+                    className={`w-full pf-control whitespace-nowrap rounded-full font-bold transition-all duration-300 z-20 relative hover:scale-[1.02] active:scale-[0.98] ${
                       pkg.featured
-                        ? 'btn-gold shadow-md shadow-midnight/5'
-                        : 'border border-gold text-gold hover:bg-navy-brand hover:text-parchment hover:border-navy-brand shadow-sm'
+                        ? 'btn-gold shadow-md'
+                        : 'border border-[#7A5C12] bg-white text-[#7A5C12] hover:bg-[#091521] hover:text-parchment hover:border-[#091521] shadow-sm'
                     } ${isRtl ? 'font-cairo' : 'font-dm'}`}
                   >
                     {t('bookTrialBtn')}
@@ -427,44 +451,44 @@ export default function PricingTeaser({
         </div>
 
         {/* Protection Policies section */}
-        <div className="border-t border-gold-muted/15 pt-16 grid grid-cols-1 md:grid-cols-3 gap-y-12 md:gap-y-0 text-start">
+        <div className="border-t border-gold-muted/20 pt-12 grid grid-cols-1 min-[90rem]:grid-cols-3 gap-8 text-start">
           {/* Policy 1 */}
-          <div className={`flex gap-4 px-4 ${isRtl ? 'md:border-l border-gold-muted/20' : 'md:border-r border-gold-muted/20'}`}>
-            <Calendar className="text-gold w-6 h-6 shrink-0 mt-0.5" />
-            <div>
-              <h4 className={`text-sm font-bold text-midnight mb-2 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+          <div className="flex flex-col gap-3">
+            <div className="flex items-center gap-3">
+              <Calendar className="text-[#7A5C12] w-6 h-6 shrink-0" aria-hidden="true" />
+              <h3 className={`pf-type-h3 font-bold text-midnight ${isRtl ? 'font-cairo' : 'font-dm'}`}>
                 {t('pausingPolicy')}
-              </h4>
-              <p className={`text-sm text-[#3A332A]/80 leading-relaxed font-normal ${isRtl ? 'font-noto' : 'font-lora'}`}>
-                {t('pausingPolicyDesc')}
-              </p>
+              </h3>
             </div>
+            <p className={`pf-type-body pf-measure text-[#3A332A] font-normal ${isRtl ? 'font-noto' : 'font-lora'}`}>
+              {t('pausingPolicyDesc')}
+            </p>
           </div>
 
           {/* Policy 2 */}
-          <div className={`flex gap-4 px-4 ${isRtl ? 'md:border-l border-gold-muted/20' : 'md:border-r border-gold-muted/20'}`}>
-            <RotateCcw className="text-gold w-6 h-6 shrink-0 mt-0.5" />
-            <div>
-              <h4 className={`text-sm font-bold text-midnight mb-2 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+          <div className="flex flex-col gap-3">
+            <div className="flex items-center gap-3">
+              <RotateCcw className="text-[#7A5C12] w-6 h-6 shrink-0" aria-hidden="true" />
+              <h3 className={`pf-type-h3 font-bold text-midnight ${isRtl ? 'font-cairo' : 'font-dm'}`}>
                 {t('makeupPolicy')}
-              </h4>
-              <p className={`text-sm text-[#3A332A]/80 leading-relaxed font-normal ${isRtl ? 'font-noto' : 'font-lora'}`}>
-                {t('makeupPolicyDesc')}
-              </p>
+              </h3>
             </div>
+            <p className={`pf-type-body pf-measure text-[#3A332A] font-normal ${isRtl ? 'font-noto' : 'font-lora'}`}>
+              {t('makeupPolicyDesc')}
+            </p>
           </div>
 
           {/* Policy 3 */}
-          <div className="flex gap-4 px-4">
-            <ShieldCheck className="text-gold w-6 h-6 shrink-0 mt-0.5" />
-            <div>
-              <h4 className={`text-sm font-bold text-midnight mb-2 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+          <div className="flex flex-col gap-3">
+            <div className="flex items-center gap-3">
+              <ShieldCheck className="text-[#7A5C12] w-6 h-6 shrink-0" aria-hidden="true" />
+              <h3 className={`pf-type-h3 font-bold text-midnight ${isRtl ? 'font-cairo' : 'font-dm'}`}>
                 {trialRefundPolicyTitleOverride || t('trialRefundPolicy')}
-              </h4>
-              <p className={`text-sm text-[#3A332A]/80 leading-relaxed font-normal ${isRtl ? 'font-noto' : 'font-lora'}`}>
-                {trialRefundPolicyDescOverride || t('trialRefundPolicyDesc')}
-              </p>
+              </h3>
             </div>
+            <p className={`pf-type-body pf-measure text-[#3A332A] font-normal ${isRtl ? 'font-noto' : 'font-lora'}`}>
+              {trialRefundPolicyDescOverride || t('trialRefundPolicyDesc')}
+            </p>
           </div>
         </div>
       </div>

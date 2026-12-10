@@ -1,7 +1,9 @@
 import React from 'react';
 import Link from 'next/link';
 import { setRequestLocale } from 'next-intl/server';
-import { ShieldAlert, BookOpen, Star, Compass } from 'lucide-react';
+import { ShieldAlert, BookOpen, Compass, ArrowLeft, ArrowRight } from 'lucide-react';
+import { MotionReveal, MotionStagger, MotionItem } from '@/components/ui/MotionReveal';
+import { localePath } from '@/lib/seo';
 
 interface PageProps {
   params: Promise<{ locale: string }>;
@@ -38,60 +40,75 @@ export default async function MethodPage({ params }: PageProps) {
   ];
 
   return (
-    <section className="bg-parchment-fade min-h-screen pt-32 pb-24 relative overflow-hidden">
+    <section className="bg-[#FDFAF3] min-h-screen pt-28 lg:pt-32 pb-20 relative overflow-hidden">
       {/* Star pattern watermark */}
-      <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:100px_100px] opacity-[0.03] pointer-events-none" />
+      <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:100px_100px] opacity-[0.03] pointer-events-none" aria-hidden="true" />
 
-      <div className="max-w-5xl mx-auto px-6 relative z-10 text-start">
+      <div className="pf-wrap relative z-10 text-start">
         {/* Header */}
-        <div className="text-center mb-20">
-          <span className={`inline-block text-xs uppercase tracking-widest text-gold font-bold mb-3 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-            {isRtl ? 'المنهجية التعليمية' : 'OUR PEDAGOGY'}
-          </span>
-          <h1 className={`text-display text-midnight font-bold mb-4 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
-            {isRtl ? 'كيف نعمل: منهج تبيان الأكاديمي' : 'The Tebyan Method'}
-          </h1>
-          <p className={`text-sm text-stone max-w-xl mx-auto leading-relaxed ${isRtl ? 'font-noto' : 'font-lora'}`}>
-            {isRtl
-              ? 'مزاوجة بين الرصانة العلمية العريقة للتعليم التقليدي وأحدث أدوات التواصل التفاعلي الرقمي لتقديم تجربة تعليمية متميزة.'
-              : 'Synthesizing traditional Islamic scholarship with modern virtual learning tools to deliver structured, high-contrast education.'}
-          </p>
-        </div>
+        <MotionStagger immediate className="text-center mb-14">
+          <MotionItem>
+            <span className={`inline-block pf-type-micro uppercase tracking-[0.2em] text-[#7A5C12] font-bold mb-2.5 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+              {isRtl ? 'المنهجية التعليمية' : 'OUR PEDAGOGY'}
+            </span>
+          </MotionItem>
+          <MotionItem>
+            <h1 className={`pf-type-h1 text-midnight font-bold mb-3 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
+              {isRtl ? 'كيف نعمل: منهج تبيان الأكاديمي' : 'The Tebyan Method'}
+            </h1>
+          </MotionItem>
+          <MotionItem>
+            <p className={`text-[14px] md:text-[15px] text-[#4A4035] max-w-2xl mx-auto leading-relaxed ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+              {isRtl
+                ? 'مزاوجة بين الرصانة العلمية العريقة للتعليم التقليدي وأحدث أدوات التواصل التفاعلي الرقمي لتقديم تجربة تعليمية متميزة.'
+                : 'Synthesizing traditional Islamic scholarship with modern virtual learning tools to deliver structured, high-contrast education.'}
+            </p>
+          </MotionItem>
+        </MotionStagger>
 
         {/* Pillars Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+        <MotionStagger className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-14">
           {pillars.map((p, i) => (
-            <div key={i} className="bg-ivory border border-gold-muted/15 rounded-lg p-8 shadow-sm hover:border-gold/30 transition-all duration-300">
-              <div className="w-12 h-12 bg-parchment rounded-full flex items-center justify-center border border-gold-muted/20 mb-6">
-                {p.icon}
+            <MotionItem key={i} className="h-full">
+              <div className="h-full bg-white border border-gold-muted/20 rounded-2xl p-6 shadow-sm hover:border-gold hover:-translate-y-1 hover:shadow-lg transition-all duration-300 group">
+                <div className="w-11 h-11 bg-[#FDFAF3] rounded-xl flex items-center justify-center border border-gold-muted/25 mb-5 transition-transform duration-300 group-hover:scale-110">
+                  {p.icon}
+                </div>
+                <h2 className={`pf-type-h3 font-bold text-midnight mb-2.5 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
+                  {p.title}
+                </h2>
+                <p className={`pf-type-caption text-[#4A4035] leading-relaxed ${isRtl ? 'font-noto' : 'font-lora'}`}>
+                  {p.desc}
+                </p>
               </div>
-              <h2 className={`text-heading font-bold text-midnight mb-3 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
-                {p.title}
-              </h2>
-              <p className={`text-xs text-stone leading-relaxed ${isRtl ? 'font-noto' : 'font-lora'}`}>
-                {p.desc}
-              </p>
-            </div>
+            </MotionItem>
           ))}
-        </div>
+        </MotionStagger>
 
         {/* Quality Section */}
-        <div className="bg-navy-deep text-parchment border border-gold/20 rounded-lg p-10 mt-16 text-center shadow-xl">
-          <h3 className={`text-heading font-bold text-gold-champagne mb-4 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
-            {isRtl ? 'تتبع التقدم وتقارير الأداء' : 'Continuous Quality Assurance'}
-          </h3>
-          <p className={`text-xs text-parchment/65 leading-relaxed max-w-2xl mx-auto mb-8 ${isRtl ? 'font-noto' : 'font-lora'}`}>
-            {isRtl
-              ? 'لا نترك شيئاً للصدفة. يكتب المعلم تقريراً مختصراً عقب كل حصة، ونوفر تقارير شهرية شاملة توضح المحتوى المنجز ومستوى التلاوة والحفظ، وملاحظات المعلم للتطوير.'
-              : 'Every session is tracked. Scholars log key progress notes after every class, and our coordinators compile comprehensive monthly reports detailing lessons covered, Tajweed progress, and custom focus points.'}
-          </p>
-          <Link
-            href={`/${locale}/book`}
-            className="btn-gold px-8 py-3.5 rounded text-xs uppercase tracking-wider font-semibold inline-block"
-          >
-            {isRtl ? 'احجز حصة تجريبية مجانية' : 'Book a Trial Session'}
-          </Link>
-        </div>
+        <MotionReveal>
+          <div className="bg-[#091521] text-parchment border border-gold-hi/30 rounded-3xl p-8 lg:p-10 text-center shadow-xl relative overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-br from-[#162742] via-[#122038] to-[#091521] pointer-events-none" aria-hidden="true" />
+            <div className="absolute -top-16 left-1/2 -translate-x-1/2 w-80 h-40 rounded-full bg-[#D4A843]/12 blur-3xl animate-soft-pulse pointer-events-none" aria-hidden="true" />
+            <div className="relative z-10">
+              <h3 className={`pf-type-h2 font-bold text-[#D4A843] mb-3 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
+                {isRtl ? 'تتبع التقدم وتقارير الأداء' : 'Continuous Quality Assurance'}
+              </h3>
+              <p className={`pf-type-caption md:text-[15px] text-parchment/90 leading-relaxed max-w-2xl mx-auto mb-7 ${isRtl ? 'font-noto' : 'font-lora'}`}>
+                {isRtl
+                  ? 'لا نترك شيئاً للصدفة. يكتب المعلم تقريراً مختصراً عقب كل حصة، ونوفر تقارير شهرية شاملة توضح المحتوى المنجز ومستوى التلاوة والحفظ، وملاحظات المعلم للتطوير.'
+                  : 'Every session is tracked. Scholars log key progress notes after every class, and our coordinators compile comprehensive monthly reports detailing lessons covered, Tajweed progress, and custom focus points.'}
+              </p>
+              <Link
+                href={localePath(locale, '/book')}
+                className={`btn-gold pf-control rounded-full uppercase tracking-wider font-bold inline-flex hover:scale-[1.03] transition-transform ${isRtl ? 'font-cairo' : 'font-dm'}`}
+              >
+                <span>{isRtl ? 'احجز حصة تجريبية مجانية' : 'Book a Trial Session'}</span>
+                {isRtl ? <ArrowLeft size={15} aria-hidden="true" /> : <ArrowRight size={15} aria-hidden="true" />}
+              </Link>
+            </div>
+          </div>
+        </MotionReveal>
       </div>
     </section>
   );

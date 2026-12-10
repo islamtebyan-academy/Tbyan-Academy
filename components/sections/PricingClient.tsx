@@ -2,9 +2,9 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { motion, type Variants } from 'framer-motion';
 import {
   Check,
-  Sparkles,
   BookOpen,
   ArrowRight,
   ArrowLeft,
@@ -14,42 +14,40 @@ import {
   Calendar,
   RotateCcw,
   Lock,
-  HelpCircle
+  HelpCircle,
 } from 'lucide-react';
-import { motion, AnimatePresence, Variants } from 'framer-motion';
+import { CalendarCheckSvg } from '@/components/ui/AcademyIcons';
 import ParallaxBackground from '@/components/ui/ParallaxBackground';
+import { localePath } from '@/lib/seo';
 
 const fadeInUp: Variants = {
   hidden: { opacity: 0, y: 24 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] }
-  }
+    transition: { duration: 0.7, ease: [0.16, 1, 0.3, 1] },
+  },
 };
 
 const staggerContainer: Variants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    transition: {
-      staggerChildren: 0.1,
-      delayChildren: 0.05
-    }
-  }
+    transition: { staggerChildren: 0.09, delayChildren: 0.04 },
+  },
 };
 
 const scaleIn: Variants = {
-  hidden: { opacity: 0, scale: 0.97 },
+  hidden: { opacity: 0, scale: 0.96 },
   visible: {
     opacity: 1,
     scale: 1,
-    transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] }
-  }
+    transition: { duration: 0.7, ease: [0.16, 1, 0.3, 1] },
+  },
 };
 
 interface PricingClientProps {
-  settings: Record<string, any>;
+  settings: Record<string, Record<string, string> | undefined>;
   locale: string;
 }
 
@@ -73,352 +71,296 @@ export default function PricingClient({ settings, locale }: PricingClientProps) 
     '30': {
       starter: { monthly: 10, quarterly: 27 },
       optimal: { monthly: 20, quarterly: 54 },
-      intensive: { monthly: 30, quarterly: 81 }
+      intensive: { monthly: 30, quarterly: 81 },
     },
     '45': {
       starter: { monthly: 15, quarterly: 40.5 },
       optimal: { monthly: 30, quarterly: 81 },
-      intensive: { monthly: 45, quarterly: 121.5 }
+      intensive: { monthly: 45, quarterly: 121.5 },
     },
     '60': {
       starter: { monthly: 20, quarterly: 54 },
       optimal: { monthly: 40, quarterly: 108 },
-      intensive: { monthly: 60, quarterly: 162 }
-    }
+      intensive: { monthly: 60, quarterly: 162 },
+    },
   };
 
   const content = {
     ar: {
       hero: {
         tag: 'رسوم شفافة وقيمة عادلة',
-        title: 'الاشتراكات والخطط الدراسية',
-        subtitle: 'صمم مسارك التعليمي المخصص دون التزامات طويلة الأجل. باقات مرنة تدعم ضبط التلقي وصيانة السند على يد نخبة من علماء الأزهر الشريف.',
+        title: 'الاشتراكات والخطط',
+        subtitle: 'صمم مسارك التعليمي المخصص دون التزامات طويلة الأجل. باقات مرنة تدعم ضبط التلقي وصيانة السند على يد نخبة من علماء الأزهر.',
       },
+      plansHeading: 'باقات العضوية الأكاديمية',
       billing: {
         monthly: 'دفع شهري',
-        quarterly: 'دفع ربع سنوي (توفير 10%)',
-        perMonth: 'شهرياً',
+        quarterly: 'ربع سنوي',
+        perMonth: 'شهريا',
         equivalent: 'ما يعادل',
         save: 'وفر',
-        cycle: 'لكل دورة',
+        cycle: 'ربع سنوي',
       },
       packages: [
         {
           id: 'starter' as const,
-          name: 'الاشتراك الأساسي (تأسيس)',
-          desc: 'مثالي للطلاب الراغبين في دراسة خفيفة مع الحفاظ على وتيرة تلقي منتظمة وضبط مستمر.',
-          frequency: 'حصة واحدة أسبوعياً',
-          features: ['4 حصص خاصة شهرياً', 'معلم أزهري مجاز متصل السند', 'تعديل مرن ومستمر للمواعيد', 'دعم فني وتنسيق كامل للأوقات'],
+          name: 'الاشتراك الأساسي',
+          desc: 'دراسة منتظمة ومتابعة أسبوعية مباشرة.',
+          frequency: 'حصة أسبوعيا',
+          features: ['4 حصص خاصة شهريا', 'معلم أزهري مجاز', 'تعديل مرن للمواعيد', 'تنسيق كامل للأوقات'],
         },
         {
           id: 'optimal' as const,
-          name: 'الاشتراك القياسي (موصى به)',
-          desc: 'الخيار الأكاديمي الأفضل لتثبيت الحفظ، ودراسة قواعد اللغة العربية، وبناء تحصيل شرعي متكامل ومستمر.',
-          frequency: 'حصتان أسبوعياً',
-          features: ['8 حصص خاصة شهرياً', 'معلم أزهري مجاز متصل السند', 'تعديل مرن ومستمر للمواعيد', 'دعم فني وتنسيق كامل للأوقات', 'أولوية اختيار وتثبيت الأوقات المفضلة'],
+          name: 'الاشتراك القياسي',
+          desc: 'وتيرة مثالية للحفظ والنحو والفقه.',
+          frequency: 'حصتان أسبوعيا',
+          features: ['8 حصص خاصة شهريا', 'معلم أزهري مجاز', 'تعديل مرن للمواعيد', 'أولوية اختيار الأوقات'],
           featured: true,
         },
         {
           id: 'intensive' as const,
-          name: 'الاشتراك المكثف (نخبة)',
-          desc: 'مصمم لطلاب العلم المتفرغين الراغبين في تسريع وتيرة الحفظ أو الحصول على الإجازات والأسانيد المتصلة.',
-          frequency: '3 حصص أسبوعياً',
-          features: ['12 حصة خاصة شهرياً', 'معلم أزهري مجاز متصل السند', 'تعديل مرن ومستمر للمواعيد', 'دعم فني وتنسيق كامل للأوقات', 'أولوية اختيار وتثبيت الأوقات المفضلة', 'تقارير أداء ومتابعة شهرية مفصلة من المعلم'],
-        }
+          name: 'الاشتراك المكثف',
+          desc: 'لتسريع الحفظ والإعداد للإجازة بالسند.',
+          frequency: '3 حصص أسبوعيا',
+          features: ['12 حصة خاصة شهريا', 'معلم أزهري مجاز', 'تقارير متابعة شهرية', 'أولوية قصوى للجدولة'],
+        },
       ],
       custom: {
-        title: 'هل تحتاج لجدولة مخصصة أو باقة عائلية؟',
-        desc: 'نقدم خصماً عائلياً قدره 10% عند تسجيل فردين أو أكثر من نفس العائلة. كما يمكننا توفير حصص بمدد زمنية مخصصة (مثلاً 30 دقيقة للأطفال الصغار) أو ترددات أسبوعية مختلفة تناسب وتيرة يومك.',
-        btn: 'طلب عرض سعر مخصص',
+        title: 'باقات عائلية وجدولة مخصصة',
+        desc: 'نقدم خصما عائليا دائما بنسبة 10% عند تسجيل فردين أو أكثر من نفس العائلة مع مرونة كاملة في مدة الحصص وأوقاتها.',
+        btn: 'طلب عرض مخصص',
       },
       policies: {
-        title: 'سياسات الحماية والضمان الأكاديمي',
-        subtitle: 'نضمن حقوق الطالب بالكامل لنوفر بيئة تعليمية آمنة ومريحة تركز على التحصيل المعرفي.',
+        tag: 'حماية حقوق الطالب',
+        title: 'سياسات الضمان الأكاديمي',
+        subtitle: 'نضمن حقوق الطالب بالكامل لنوفر بيئة تعليمية آمنة ومريحة تركز على التحصيل.',
         items: [
-          {
-            title: 'الإيقاف المؤقت للاشتراك',
-            desc: 'يمكنك تعليق اشتراكك مؤقتاً لمدة تصل إلى 30 يوماً خلال العام عند السفر أو الانشغال دون خسارة مواعيدك المفضلة أو معلمك المعين.',
-          },
-          {
-            title: 'إعادة الجدولة والتعويض',
-            desc: 'يمكنك طلب إعادة جدولة أي حصة مجاناً قبل موعدها بـ 24 ساعة على الأقل. سيتم تعويض الحصة بالكامل بالتنسيق مع المعلم.',
-          },
-          {
-            title: 'الحصة التجريبية وضمان الرضا',
-            desc: 'حصتك الأولى تقييمية ومجانية بالكامل. في حال الاشتراك وعدم الرضا التام بعد الحصة الأولى المدفوعة، يحق لك استرداد كامل المبلغ فوراً.',
-          }
-        ]
+          { title: 'الإيقاف المؤقت', desc: 'علق اشتراكك حتى 30 يوما سنويا دون فقدان جدولك.' },
+          { title: 'إعادة الجدولة', desc: 'أعد جدولة أي حصة مجانا قبل موعدها ب 24 ساعة.' },
+          { title: 'ضمان الرضا', desc: 'حصة تقييم مجانية واسترداد كامل أول شهر.' },
+        ],
       },
       faq: {
-        title: 'الأسئلة الشائعة حول الاشتراكات',
+        title: 'الأسئلة الشائعة',
         subtitle: 'إجابات واضحة ومباشرة عن كافة التساؤلات المالية والأكاديمية المتعلقة بالتسجيل.',
         items: [
           {
-            q: 'كيف يتم معالجة الدفع وهل بياناتي آمنة؟',
-            a: 'تتم معالجة جميع عمليات الدفع بشكل آمن ومشفر بالكامل 100% عبر بوابات دفع عالمية معتمدة (مثل Stripe أو PayPal أو بطاقات الائتمان المباشرة). لا تقوم الأكاديمية بتخزين أي معلومات متعلقة ببطاقتك المصرفية على خوادمنا.',
+            q: 'أمان الدفع الإلكتروني؟',
+            a: 'تتم معالجة جميع عمليات الدفع بشكل آمن ومشفر بالكامل عبر بوابات دفع عالمية معتمدة مثل Stripe و PayPal ولا نحتفظ ببيانات بطاقتك على خوادمنا.',
           },
           {
-            q: 'هل يمكنني تغيير الباقة أو إلغاؤها لاحقاً؟',
-            a: 'نعم بالتأكيد. يمكنك ترقية باقتك، أو خفضها، أو إلغاء الاشتراك بالكامل في أي وقت تشاء دون شروط جزائية أو عقود ملزمة. التعديل يبدأ فوراً من دورة الفوترة التالية.',
+            q: 'تغيير أو إلغاء الباقة؟',
+            a: 'نعم، يمكنك ترقية باقتك أو تعديلها أو إلغاء الاشتراك في أي وقت دون شروط جزائية، ويبدأ التعديل من دورة الفوترة التالية.',
           },
           {
-            q: 'ماذا يحدث إذا ألغى المدرس الحصة أو تأخر؟',
-            a: 'في الحالات النادرة التي يضطر فيها المدرس للاعتذار عن حصة، يتم تعويض الطالب بالكامل بحصة بديلة في موعد يختاره، أو إضافتها كرصيد للحساب. التزام المدرسين بالوقت يقع تحت تدقيق رقابي صارم.',
+            q: 'اعتذار المعلم عن الحصة؟',
+            a: 'في الحالات النادرة التي يعتذر فيها المعلم، يتم تعويض الطالب بالكامل بحصة بديلة في الموعد المناسب له.',
           },
           {
-            q: 'هل هناك خصومات خاصة لتسجيل الإخوة أو العائلات؟',
-            a: 'نعم، يسعدنا تقديم خصم دائم بنسبة 10% للطفل الثاني أو أي فرد إضافي مسجل من نفس العائلة لتبسيط ودعم عملية التحصيل المشترك داخل البيت المسلم.',
+            q: 'خصومات الإخوة والعائلة؟',
+            a: 'نعم، نقدم خصما دائما بنسبة 10% للفرد الثاني وأي فرد إضافي مسجل من نفس العائلة.',
           },
           {
-            q: 'ما هي طريقة تعويض الحصص الفائتة؟',
-            a: 'عند اعتذار الطالب عن حصة قبل موعدها بـ 24 ساعة على الأقل، يتم جدولة حصة تعويضية مجانية. للحفاظ على انتظام العملية التعليمية وتنسيق أوقات المعلمين، لا يمكن تعويض الحصص التي يتم إلغاؤها دون إشعار مسبق.',
-          }
-        ]
+            q: 'تعويض الحصص الفائتة؟',
+            a: 'عند الإشعار قبل موعد الحصة ب 24 ساعة على الأقل يتم جدولة حصة تعويضية مجانية بالكامل.',
+          },
+        ],
       },
       cta: {
-        title: 'احجز جلسة تقييم مجانية بالكامل الآن',
-        subtitle: 'ابدأ اليوم بلقاء تقييمي مجاني لتحديد مستواك الأكاديمي، واختيار الباقة المناسبة، ووضع الخطة الدراسية المناسبة لأهدافك.',
-        btn: 'احجز جلسة التقييم الآن',
-        btnCourses: 'استكشف المسارات التعليمية',
-      }
+        tag: 'ابدأ الآن',
+        title: 'احجز تقييمك المجاني اليوم',
+        subtitle: 'ابدأ بلقاء تقييمي مجاني لتحديد مستواك الأكاديمي واختيار الباقة المناسبة ووضع خطتك الدراسية.',
+        btn: 'تقييم مجاني',
+        btnCourses: 'البرامج',
+      },
     },
     en: {
       hero: {
-        tag: 'Transparent Fees & Academic Value',
+        tag: 'TRANSPARENT FEES & VALUE',
         title: 'Academic Memberships',
         subtitle: 'Design your custom learning path without long-term commitments. Flexible plans to master Quran, Arabic, and Islamic sciences under Azhari scholars.',
       },
+      plansHeading: 'Choose Your Study Pace',
       billing: {
-        monthly: 'Monthly Billing',
-        quarterly: 'Quarterly Billing (Save 10%)',
+        monthly: 'Monthly',
+        quarterly: 'Quarterly',
         perMonth: 'month',
         equivalent: 'equiv.',
         save: 'Save',
-        cycle: 'per cycle',
+        cycle: 'quarter',
       },
       packages: [
         {
           id: 'starter' as const,
-          name: 'Starter Plan (Foundations)',
-          desc: 'Perfect for students seeking light study commitment while maintaining consistent direct feedback.',
-          frequency: '1 session per week',
-          features: ['4 private sessions / month', 'Certified Azhari tutor', 'Flexible reschedule policy', 'Full coordinator support'],
+          name: 'Starter Plan',
+          desc: 'Consistent weekly lessons with direct feedback.',
+          frequency: '1 session / week',
+          features: ['4 private sessions / month', 'Certified Azhari scholar', 'Flexible reschedule policy', 'Full coordinator support'],
         },
         {
           id: 'optimal' as const,
-          name: 'Optimal Plan (Recommended)',
-          desc: 'The best academic pace to solidify memorization, master Arabic rules, and maintain structured religious studies.',
-          frequency: '2 sessions per week',
-          features: ['8 private sessions / month', 'Certified Azhari tutor', 'Flexible reschedule policy', 'Full coordinator support', 'Priority schedule selection'],
+          name: 'Optimal Plan',
+          desc: 'Ideal pace for Quran, Arabic, and Fiqh.',
+          frequency: '2 sessions / week',
+          features: ['8 private sessions / month', 'Certified Azhari scholar', 'Flexible reschedule policy', 'Priority schedule selection'],
           featured: true,
         },
         {
           id: 'intensive' as const,
-          name: 'Intensive Plan (Elite)',
-          desc: 'Designed for dedicated seekers aiming to accelerate memorization or obtain certified chains of transmission (Ijazat).',
-          frequency: '3 sessions per week',
-          features: ['12 private sessions / month', 'Certified Azhari tutor', 'Flexible reschedule policy', 'Full coordinator support', 'Priority schedule selection', 'Detailed monthly progress reports'],
-        }
+          name: 'Intensive Plan',
+          desc: 'Accelerated study for Hifz and Ijaza tracks.',
+          frequency: '3 sessions / week',
+          features: ['12 private sessions / month', 'Certified Azhari scholar', 'Monthly progress reports', 'Priority schedule selection'],
+        },
       ],
       custom: {
-        title: 'Need a Custom Schedule or Family Plan?',
-        desc: 'We offer a permanent 10% discount when registering two or more family members. We can also accommodate custom lesson lengths (such as 30 minutes for kids) or custom weekly frequencies that suit your schedule.',
-        btn: 'Request Custom Quote',
+        title: 'Family & Custom Plans',
+        desc: 'We offer a permanent 10% family discount for two or more relatives, plus custom lesson lengths and weekly schedules tailored to your household.',
+        btn: 'Custom Quote',
       },
       policies: {
-        title: 'Protection & Guarantee Policies',
+        tag: 'GUARANTEED RIGHTS',
+        title: 'Protection & Guarantees',
         subtitle: 'We protect student rights fully to provide a secure and focused learning environment.',
         items: [
-          {
-            title: 'Flexible Freeze Option',
-            desc: 'Pause your subscription for up to 30 days per calendar year due to travel or exams without losing your preferred schedule or tutor.',
-          },
-          {
-            title: 'Makeup Classes',
-            desc: 'Reschedule any private session for free with at least 24 hours advance notice. We guarantee full makeup coordination.',
-          },
-          {
-            title: 'Satisfaction Refund',
-            desc: 'Your first session is a free trial. After that, if you are not fully satisfied during your first paid month, receive a full refund.',
-          }
-        ]
+          { title: 'Flexible Freeze', desc: 'Pause up to 30 days yearly while keeping your scholar.' },
+          { title: 'Makeup Classes', desc: 'Reschedule free with 24 hours advance notice.' },
+          { title: 'Satisfaction Refund', desc: 'Free first trial plus a full first-month guarantee.' },
+        ],
       },
       faq: {
         title: 'Frequently Asked Questions',
         subtitle: 'Clear, direct answers to standard billing and academic questions.',
         items: [
           {
-            q: 'How are payments processed and is my card secure?',
-            a: 'All transactions are 100% securely processed and encrypted via industry-leading gateways (Stripe, PayPal, or major credit cards). The academy never stores your credit card numbers on its servers.',
+            q: 'Payment security?',
+            a: 'All transactions are 100% securely processed and encrypted via leading gateways including Stripe and PayPal. We never store card numbers on our servers.',
           },
           {
-            q: 'Can I change or cancel my plan later?',
-            a: 'Yes, absolutely. You can upgrade, downgrade, or cancel your membership at any time with no penalties. Changes take effect on the next billing cycle.',
+            q: 'Cancel or change plan?',
+            a: 'Yes, absolutely. You can upgrade, downgrade, or cancel your membership at any time with no penalties, effective on the next billing cycle.',
           },
           {
-            q: 'What happens if the teacher cancels a class?',
-            a: 'In the rare event that a teacher cancels or is late, you are fully credited for that session, and a makeup class will be arranged at your convenience.',
+            q: 'If a teacher cancels?',
+            a: 'In the rare event a teacher cancels, you receive full credit and a makeup session scheduled at your convenience.',
           },
           {
-            q: 'Are there discounts for siblings or families?',
-            a: 'Yes! We support family learning by offering a permanent 10% discount for siblings or additional family members registered on the platform.',
+            q: 'Family discounts?',
+            a: 'Yes. We offer a permanent 10% discount for siblings or additional family members enrolled on the platform.',
           },
           {
-            q: 'How does the makeup policy work for student absences?',
-            a: 'If you notify us at least 24 hours in advance of an absence, the session is preserved and rescheduled. Sessions missed without notice cannot be compensated to respect the tutor’s dedicated time slot.',
-          }
-        ]
+            q: 'Makeup class policy?',
+            a: 'Notify us at least 24 hours before class and your session is preserved and rescheduled free of charge.',
+          },
+        ],
       },
       cta: {
-        title: 'Book Your Free Assessment Today',
-        subtitle: 'Start with a complimentary Zoom assessment to map your current level, choose your optimal package, and set your study plan.',
-        btn: 'Schedule Assessment Now',
-        btnCourses: 'Explore Academic Programs',
-      }
+        tag: 'GET STARTED',
+        title: 'Book Your Free Assessment',
+        subtitle: 'Start with a complimentary Zoom assessment to map your level, choose your package, and set your study plan.',
+        btn: 'Free Trial',
+        btnCourses: 'Programs',
+      },
     },
     fr: {
       hero: {
-        tag: 'Frais Transparents & Valeur Académique',
+        tag: 'FRAIS TRANSPARENTS',
         title: 'Abonnements Académiques',
-        subtitle: 'Concevez votre cursus personnalisé sans engagement à long terme. Des plans flexibles pour maîtriser le Coran, l\'arabe et les sciences sous des savants d\'Al-Azhar.',
+        subtitle: 'Concevez votre cursus personnalisé sans engagement à long terme. Des plans flexibles avec des savants diplômés d\'Al-Azhar.',
       },
+      plansHeading: 'Choisissez Votre Rythme',
       billing: {
-        monthly: 'Facturation Mensuelle',
-        quarterly: 'Facturation Trimestrielle (Économisez 10%)',
+        monthly: 'Mensuel',
+        quarterly: 'Trimestriel',
         perMonth: 'mois',
         equivalent: 'équiv.',
         save: 'Économisez',
-        cycle: 'par cycle',
+        cycle: 'trimestre',
       },
       packages: [
         {
           id: 'starter' as const,
-          name: 'Plan Tassees (Bases)',
-          desc: 'Parfait pour les étudiants qui souhaitent un rythme léger tout en conservant un suivi direct régulier.',
-          frequency: '1 séance par semaine',
-          features: ['4 séances privées / mois', 'Tuteur diplômé d\'Al-Azhar', 'Politique de report flexible', 'Soutien complet du coordinateur'],
+          name: 'Plan Bases',
+          desc: 'Un suivi hebdomadaire régulier et direct.',
+          frequency: '1 séance / semaine',
+          features: ['4 séances privées / mois', 'Tuteur diplômé d\'Al-Azhar', 'Report flexible 24h', 'Soutien du coordinateur'],
         },
         {
           id: 'optimal' as const,
-          name: 'Plan Optimal (Recommandé)',
-          desc: 'Le rythme idéal pour consolider la mémorisation, maîtriser la grammaire arabe et structurer vos études religieuses.',
-          frequency: '2 séances par semaine',
-          features: ['8 séances privées / mois', 'Tuteur diplômé d\'Al-Azhar', 'Politique de report flexible', 'Soutien complet du coordinateur', 'Sélection prioritaire des horaires'],
+          name: 'Plan Optimal',
+          desc: 'Rythme idéal pour Coran, arabe et Fiqh.',
+          frequency: '2 séances / semaine',
+          features: ['8 séances privées / mois', 'Tuteur diplômé d\'Al-Azhar', 'Report flexible 24h', 'Priorité des horaires'],
           featured: true,
         },
         {
           id: 'intensive' as const,
-          name: 'Plan Intensif (Élite)',
-          desc: 'Conçu pour les étudiants dévoués visant à accélérer la mémorisation ou obtenir des Ijazat.',
-          frequency: '3 séances par semaine',
-          features: ['12 séances privées / mois', 'Tuteur diplômé d\'Al-Azhar', 'Politique de report flexible', 'Soutien complet du coordinateur', 'Sélection prioritaire des horaires', 'Rapports mensuels de progression détaillés'],
-        }
+          name: 'Plan Intensif',
+          desc: 'Étude accélérée pour Hifz et Ijaza.',
+          frequency: '3 séances / semaine',
+          features: ['12 séances privées / mois', 'Tuteur diplômé d\'Al-Azhar', 'Rapports mensuels', 'Priorité des horaires'],
+        },
       ],
       custom: {
-        title: 'Besoin d\'un horaire sur mesure ou d\'un plan familial ?',
-        desc: 'Nous offrons une réduction permanente de 10% à partir du deuxième membre inscrit de la même famille. Nous pouvons également adapter la durée des leçons (par exemple, 30 minutes pour les enfants) ou le nombre de cours hebdomadaires.',
-        btn: 'Demander un devis personnalisé',
+        title: 'Horaire ou Plan Familial ?',
+        desc: 'Profitez de 10% de réduction permanente dès le deuxième membre inscrit de la même famille et d\'horaires personnalisés.',
+        btn: 'Demander un Devis',
       },
       policies: {
-        title: 'Politiques de Garantie Académique',
-        subtitle: 'Nous protégeons pleinement les droits des étudiants pour offrir un environnement d\'apprentissage serein.',
+        tag: 'DROITS GARANTIS',
+        title: 'Garanties Académiques',
+        subtitle: 'Nous protégeons pleinement les droits des étudiants pour un apprentissage serein.',
         items: [
-          {
-            title: 'Gel Flexible',
-            desc: 'Suspendez votre abonnement jusqu\'à 30 jours par an en cas de voyage ou d\'examens sans perdre vos horaires réservés ni votre tuteur.',
-          },
-          {
-            title: 'Cours de Rattrapage',
-            desc: 'Repoussez gratuitement tout cours privé avec un préavis minimum de 24 heures. Nous garantissons le rattrapage du cours.',
-          },
-          {
-            title: 'Remboursement de Satisfaction',
-            desc: 'Votre premier cours est un essai gratuit. Par la suite, si vous n\'êtes pas pleinement satisfait lors du premier mois payé, nous remboursons les frais.',
-          }
-        ]
+          { title: 'Gel Flexible', desc: 'Suspendez jusqu\'à 30 jours par an sans perte.' },
+          { title: 'Rattrapage 24h', desc: 'Reportez gratuitement 24h à l\'avance.' },
+          { title: 'Garantie Satisfait', desc: 'Essai gratuit et remboursement garanti.' },
+        ],
       },
       faq: {
-        title: 'Questions Fréquemment Posées',
+        title: 'Questions Fréquentes',
         subtitle: 'Des réponses claires et précises à vos questions financières et académiques.',
         items: [
           {
-            q: 'Comment les paiements sont-ils traités et mes données sont-elles sécurisées ?',
-            a: 'Toutes les transactions sont traitées de manière 100% sécurisée et cryptée via des passerelles de paiement de renommée mondiale (Stripe, PayPal ou cartes bancaires). L\'académie ne stocke jamais vos numéros de carte.',
+            q: 'Sécurité des paiements ?',
+            a: 'Toutes les transactions sont chiffrées via Stripe et PayPal. L\'académie ne stocke jamais vos numéros de carte bancaire.',
           },
           {
-            q: 'Puis-je modifier ou annuler mon abonnement plus tard ?',
-            a: 'Oui, absolument. Vous pouvez augmenter, réduire ou résilier votre abonnement à tout moment sans frais ni engagement. Les modifications prennent effet au cycle suivant.',
+            q: 'Modifier ou annuler ?',
+            a: 'Oui, vous pouvez ajuster ou résilier votre formule à tout moment sans frais pour le cycle suivant.',
           },
           {
-            q: 'Que se passe-t-il si l\'enseignant annule un cours ?',
-            a: 'Dans le cas rare où l\'enseignant annule, le cours est intégralement crédité à votre compte et un rattrapage est planifié selon vos convenances.',
+            q: 'Si le professeur annule ?',
+            a: 'Le cours est intégralement crédité et reprogrammé selon vos disponibilités.',
           },
           {
-            q: 'Y a-t-il des réductions pour les familles ou frères et sœurs ?',
-            a: 'Oui ! Nous encourageons l\'apprentissage familial avec une réduction permanente de 10% pour tout membre supplémentaire de la famille inscrit sur la plateforme.',
+            q: 'Réduction familiale ?',
+            a: 'Oui, nous offrons 10% de réduction permanente pour tout membre supplémentaire de la même famille.',
           },
           {
-            q: 'Comment fonctionne le rattrapage en cas d\'absence de l\'élève ?',
-            a: 'Si vous nous informez au moins 24 heures à l\'avance, le cours est conservé et reporté. Les cours manqués sans préavis ne sont pas compensés pour respecter le créneau bloqué du tuteur.',
-          }
-        ]
+            q: 'Politique de rattrapage ?',
+            a: 'Tout cours annulé au moins 24 heures à l\'avance est conservé et reporté gratuitement.',
+          },
+        ],
       },
       cta: {
-        title: 'Réservez Votre Évaluation Gratuite Aujourd\'hui',
-        subtitle: 'Démarrez par un entretien Zoom gratuit pour évaluer votre niveau, choisir votre formule et planifier votre programme personnalisé.',
-        btn: 'Planifier Mon Évaluation',
-        btnCourses: 'Découvrir Nos Programmes',
-      }
-    }
+        tag: 'COMMENCER',
+        title: 'Réservez Votre Évaluation',
+        subtitle: 'Démarrez par un entretien Zoom gratuit pour évaluer votre niveau et planifier votre programme.',
+        btn: 'Essai Gratuit',
+        btnCourses: 'Programmes',
+      },
+    },
   };
 
   const activeContent = content[locale as keyof typeof content] || content.en;
 
-  const packages = [
-    {
-      id: 'starter' as const,
-      name: getSettingText('pricing_plan1_name', activeContent.packages[0].name),
-      desc: getSettingText('pricing_plan1_desc', activeContent.packages[0].desc),
-      frequency: activeContent.packages[0].frequency,
-      features: [
-        getSettingText('pricing_plan1_feat1', activeContent.packages[0].features[0]),
-        getSettingText('pricing_plan1_feat2', activeContent.packages[0].features[1]),
-        getSettingText('pricing_plan1_feat3', activeContent.packages[0].features[2]),
-        getSettingText('pricing_plan1_feat4', activeContent.packages[0].features[3]),
-      ].filter(Boolean),
-      featured: false,
-    },
-    {
-      id: 'optimal' as const,
-      name: getSettingText('pricing_plan2_name', activeContent.packages[1].name),
-      desc: getSettingText('pricing_plan2_desc', activeContent.packages[1].desc),
-      frequency: activeContent.packages[1].frequency,
-      features: [
-        getSettingText('pricing_plan2_feat1', activeContent.packages[1].features[0]),
-        getSettingText('pricing_plan2_feat2', activeContent.packages[1].features[1]),
-        getSettingText('pricing_plan2_feat3', activeContent.packages[1].features[2]),
-        getSettingText('pricing_plan2_feat4', activeContent.packages[1].features[3]),
-      ].filter(Boolean),
-      featured: true,
-    },
-    {
-      id: 'intensive' as const,
-      name: getSettingText('pricing_plan3_name', activeContent.packages[2].name),
-      desc: getSettingText('pricing_plan3_desc', activeContent.packages[2].desc),
-      frequency: activeContent.packages[2].frequency,
-      features: [
-        getSettingText('pricing_plan3_feat1', activeContent.packages[2].features[0]),
-        getSettingText('pricing_plan3_feat2', activeContent.packages[2].features[1]),
-        getSettingText('pricing_plan3_feat3', activeContent.packages[2].features[2]),
-        getSettingText('pricing_plan3_feat4', activeContent.packages[2].features[3]),
-      ].filter(Boolean),
-      featured: false,
-    },
-  ];
+  const packages = activeContent.packages.map((p, i) => ({
+    ...p,
+    name: getSettingText(`pricing_plan${i + 1}_name`, p.name),
+  }));
 
   const getPackagePrice = (pkgId: 'starter' | 'optimal' | 'intensive') => {
     const sessionsPerMonth = pkgId === 'starter' ? 4 : pkgId === 'optimal' ? 8 : 12;
-
     const priceKey = `pricing_${pkgId === 'starter' ? 'plan1' : pkgId === 'optimal' ? 'plan2' : 'plan3'}_price_${classDuration}`;
     const priceSetting = getSetting(priceKey);
 
@@ -431,103 +373,89 @@ export default function PricingClient({ settings, locale }: PricingClientProps) 
 
     if (billingCycle === 'monthly') {
       const rate = (finalMonthlyPrice / sessionsPerMonth).toFixed(2);
-      return {
-        amount: `$${finalMonthlyPrice.toFixed(0)}`,
-        perSession: `$${rate}`,
-        savings: null
-      };
-    } else {
-      const rate = (finalQuarterlyPrice / (sessionsPerMonth * 3)).toFixed(2);
-      const perMonthEquiv = (finalQuarterlyPrice / 3).toFixed(0);
-      const originalQuarterly = finalMonthlyPrice * 3;
-      const savings = originalQuarterly - finalQuarterlyPrice;
-      return {
-        amount: `$${finalQuarterlyPrice.toFixed(0)}`,
-        perSession: `$${rate}`,
-        savings: `${activeContent.billing.equivalent} $${perMonthEquiv}/${activeContent.billing.perMonth} (${activeContent.billing.save} $${savings.toFixed(0)})`
-      };
+      return { amount: `$${finalMonthlyPrice.toFixed(0)}`, perSession: `$${rate}`, savings: null };
     }
+    const rate = (finalQuarterlyPrice / (sessionsPerMonth * 3)).toFixed(2);
+    const perMonthEquiv = (finalQuarterlyPrice / 3).toFixed(0);
+    const savings = finalMonthlyPrice * 3 - finalQuarterlyPrice;
+    return {
+      amount: `$${finalQuarterlyPrice.toFixed(0)}`,
+      perSession: `$${rate}`,
+      savings: `${activeContent.billing.equivalent} $${perMonthEquiv}/${activeContent.billing.perMonth} (${activeContent.billing.save} $${savings.toFixed(0)})`,
+    };
   };
 
-  const refundTitle = getSetting('pricing_teaser_trial_refund_policy_title');
-  const refundDesc = getSetting('pricing_teaser_trial_refund_policy_desc');
-
   return (
-    <article className="relative min-h-screen bg-ivory text-ink overflow-x-hidden">
-
-      {/* ── SECTION 1: HERO HEADER (DARK - 100vh / min-h-screen) ── */}
-      <section className="relative min-h-screen flex flex-col justify-center pt-36 pb-20 overflow-hidden">
-        {/* Parallax Background */}
+    <article className="relative min-h-screen bg-ivory text-ink overflow-x-clip">
+      {/* ── SECTION 1: HERO HEADER (DARK WITH PARALLAX PHOTOGRAPHY & MOTION) ── */}
+      <section className="relative min-h-[82vh] bg-[#091521] flex flex-col justify-center pt-32 pb-20 overflow-hidden">
         <ParallaxBackground src="/images/about-us-bg.webp" className="md:bg-[length:100%_100%]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-midnight/82 via-midnight/68 to-[#091521]/95 pointer-events-none z-0" aria-hidden="true" />
+        <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:120px_120px] opacity-[0.04] filter invert pointer-events-none z-0" aria-hidden="true" />
+        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[420px] h-[280px] rounded-full bg-[#D4A843]/[0.09] blur-[120px] animate-soft-pulse pointer-events-none z-0" aria-hidden="true" />
 
-        {/* Premium Gradient Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-b from-midnight/85 via-midnight/65 to-[#091521] pointer-events-none z-0" />
-
-        {/* Stars decoration */}
-        <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:120px_120px] opacity-[0.035] filter invert pointer-events-none z-0" />
-
-        <motion.div 
-          className="max-w-6xl mx-auto px-6 w-full relative z-10 text-center"
+        <motion.div
+          className="pf-wrap relative z-10 text-center"
           variants={staggerContainer}
           initial="hidden"
           animate="visible"
         >
-          <motion.span 
-            className={`inline-block text-xs uppercase tracking-[0.25em] text-gold-champagne font-bold mb-4 ${isRtl ? 'font-cairo' : 'font-dm'}`}
-            variants={fadeInUp}
-          >
-            {getSettingText('pricing_teaser_title', activeContent.hero.tag)}
+          <motion.span variants={fadeInUp} className={`inline-block pf-type-micro uppercase tracking-[0.2em] text-[#D4A843] font-bold mb-4 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+            {activeContent.hero.tag}
           </motion.span>
-          <motion.h1 
-            className={`text-hero text-parchment leading-tight max-w-4xl mx-auto mb-6 ${isRtl ? 'font-amiri font-bold' : 'font-cormorant font-bold'}`}
-            variants={fadeInUp}
-          >
+          <motion.h1 variants={fadeInUp} className={`pf-type-h1 text-parchment max-w-3xl mx-auto mb-5 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
             {activeContent.hero.title}
           </motion.h1>
-          <motion.p 
-            className={`text-sm md:text-base text-parchment/80 leading-relaxed max-w-2xl mx-auto ${isRtl ? 'font-noto' : 'font-lora'}`}
-            variants={fadeInUp}
-          >
-            {getSettingText('pricing_teaser_subtitle', activeContent.hero.subtitle)}
+          <motion.p variants={fadeInUp} className={`text-[15px] md:text-[16px] leading-relaxed max-w-2xl mx-auto text-parchment/90 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+            {activeContent.hero.subtitle}
           </motion.p>
         </motion.div>
 
-        {/* Bottom luxury divider */}
-        <div className="absolute bottom-0 left-0 right-0 h-[2.5px] overflow-hidden pointer-events-none">
+        <div className="absolute bottom-0 left-0 right-0 h-[2.5px] overflow-hidden pointer-events-none" aria-hidden="true">
           <div className="w-full h-full bg-gradient-to-r from-transparent via-gold-hi/55 via-white/80 via-parchment/65 via-gold-hi/55 to-transparent bg-[length:200%_100%] animate-gold-shimmer" />
         </div>
       </section>
 
-      {/* ── SECTION 2: BILLING & DURATION SWITCHERS + CARDS GRID (LIGHT) ── */}
-      <section className="bg-ivory py-24 relative z-10 border-b border-gold-muted/15">
-        <div className="max-w-6xl mx-auto px-6">
-
-          {/* Swaps & Toggles */}
-          <motion.div 
-            className="flex flex-col md:flex-row gap-6 justify-center items-center mb-16 relative z-20"
+      {/* ── SECTION 2: BILLING & DURATION SWITCHERS + CARDS GRID ── */}
+      <section className="bg-ivory py-16 lg:py-20 relative z-10 border-b border-gold-muted/15">
+        <div className="pf-wrap">
+          <motion.h2
             variants={fadeInUp}
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
+            viewport={{ once: true, margin: '-40px' }}
+            className={`pf-type-h2 text-midnight font-bold text-center mb-10 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}
           >
-            {/* Duration Switcher */}
+            {activeContent.plansHeading}
+          </motion.h2>
+
+          {/* Swaps & Toggles */}
+          <motion.div
+            variants={fadeInUp}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: '-40px' }}
+            className="flex flex-col md:flex-row gap-6 justify-center items-center mb-12 relative z-20"
+          >
             <div className="flex flex-col items-center md:items-start gap-2">
-              <span className={`text-[10px] uppercase tracking-wider text-stone font-bold ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                {isRtl ? 'مدة الحصة الفردية' : 'Class Duration'}
+              <span className={`pf-type-micro uppercase tracking-wider text-[#4A4035] font-bold ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                {isRtl ? 'مدة الحصة الفردية' : locale === 'fr' ? 'Durée du cours' : 'Class Duration'}
               </span>
-              <div className="bg-[#FDFAF3] border border-gold-muted/20 p-1.5 rounded-full flex gap-1 shadow-md shadow-midnight/3">
-                {[
+              <div className="bg-[#FDFAF3] border border-gold-muted/25 p-1 rounded-full flex flex-wrap justify-center gap-1 shadow-sm">
+                {([
                   { value: '30', label: isRtl ? '30 دقيقة' : '30 Mins' },
                   { value: '45', label: isRtl ? '45 دقيقة' : '45 Mins' },
-                  { value: '60', label: isRtl ? '60 دقيقة' : '60 Mins' }
-                ].map((dur) => (
+                  { value: '60', label: isRtl ? '60 دقيقة' : '60 Mins' },
+                ] as const).map((dur) => (
                   <button
                     key={dur.value}
-                    onClick={() => setClassDuration(dur.value as any)}
-                    className={`px-5 py-2.5 rounded-full text-xs font-semibold transition-all duration-300 cursor-pointer ${classDuration === dur.value
-                        ? 'bg-gradient-to-r from-gold via-gold-hi to-gold text-navy-brand shadow-sm font-bold'
-                        : 'text-navy-brand/70 hover:text-gold'
-                      } ${isRtl ? 'font-cairo' : 'font-dm'}`}
+                    type="button"
+                    onClick={() => setClassDuration(dur.value)}
+                    className={`pf-control rounded-full transition-all duration-300 cursor-pointer ${
+                      classDuration === dur.value
+                        ? 'btn-gold shadow-sm font-bold'
+                        : 'bg-transparent text-[#091521] hover:text-[#7A5C12]'
+                    } ${isRtl ? 'font-cairo' : 'font-dm'}`}
                   >
                     {dur.label}
                   </button>
@@ -535,33 +463,35 @@ export default function PricingClient({ settings, locale }: PricingClientProps) 
               </div>
             </div>
 
-            {/* Vertical Divider on Desktop */}
-            <div className="hidden md:block w-[1px] h-12 bg-gold-muted/20 self-end mb-1" />
+            <div className="hidden md:block w-[1px] h-12 bg-gold-muted/20 self-end mb-1" aria-hidden="true" />
 
-            {/* Billing Cycle Switcher */}
             <div className="flex flex-col items-center md:items-start gap-2">
-              <span className={`text-[10px] uppercase tracking-wider text-stone font-bold ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                {isRtl ? 'خطة الدفع والفوترة' : 'Billing Cycle'}
+              <span className={`pf-type-micro uppercase tracking-wider text-[#4A4035] font-bold ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                {isRtl ? 'خطة الفوترة' : locale === 'fr' ? 'Périodicité' : 'Billing Cycle'}
               </span>
-              <div className="bg-[#FDFAF3] border border-gold-muted/20 p-1.5 rounded-full flex gap-1 shadow-md shadow-midnight/3">
+              <div className="bg-[#FDFAF3] border border-gold-muted/25 p-1 rounded-full flex flex-wrap justify-center gap-1 shadow-sm">
                 <button
+                  type="button"
                   onClick={() => setBillingCycle('monthly')}
-                  className={`px-6 py-2.5 rounded-full text-xs font-semibold transition-all duration-300 cursor-pointer ${billingCycle === 'monthly'
-                      ? 'bg-gradient-to-r from-gold via-gold-hi to-gold text-navy-brand shadow-sm font-bold'
-                      : 'text-navy-brand/70 hover:text-gold'
-                    } ${isRtl ? 'font-cairo' : 'font-dm'}`}
+                  className={`pf-control rounded-full transition-all duration-300 cursor-pointer ${
+                    billingCycle === 'monthly'
+                      ? 'btn-gold shadow-sm font-bold'
+                      : 'bg-transparent text-[#091521] hover:text-[#7A5C12]'
+                  } ${isRtl ? 'font-cairo' : 'font-dm'}`}
                 >
                   {activeContent.billing.monthly}
                 </button>
                 <button
+                  type="button"
                   onClick={() => setBillingCycle('quarterly')}
-                  className={`px-6 py-2.5 rounded-full text-xs font-semibold transition-all duration-300 cursor-pointer flex items-center gap-1.5 ${billingCycle === 'quarterly'
-                      ? 'bg-gradient-to-r from-gold via-gold-hi to-gold text-navy-brand shadow-sm font-bold'
-                      : 'text-navy-brand/70 hover:text-gold'
-                    } ${isRtl ? 'font-cairo' : 'font-dm'}`}
+                  className={`pf-control rounded-full transition-all duration-300 cursor-pointer ${
+                    billingCycle === 'quarterly'
+                      ? 'btn-gold shadow-sm font-bold'
+                      : 'bg-transparent text-[#091521] hover:text-[#7A5C12]'
+                  } ${isRtl ? 'font-cairo' : 'font-dm'}`}
                 >
                   <span>{activeContent.billing.quarterly}</span>
-                  <span className="bg-emerald-500 text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded-full animate-pulse">
+                  <span className="bg-[#065F46] text-[#FFFFFF] pf-type-label font-bold px-2 py-0 rounded-full">
                     -10%
                   </span>
                 </button>
@@ -569,100 +499,92 @@ export default function PricingClient({ settings, locale }: PricingClientProps) 
             </div>
           </motion.div>
 
-          {/* Pricing Grid */}
-          <motion.div 
-            className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch mb-24"
+          {/* Pricing Grid — preserved 3-column luxury architecture with motion */}
+          <motion.div
             variants={staggerContainer}
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
+            viewport={{ once: true, margin: '-40px' }}
+            className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch mb-16"
           >
-            {packages.map((pkg, index) => {
+            {packages.map((pkg) => {
               const pricing = getPackagePrice(pkg.id);
               return (
                 <motion.div
                   key={pkg.id}
-                  className={`rounded-[2rem] p-8 md:p-10 border flex flex-col justify-between relative overflow-hidden transition-all duration-500 group text-start ${pkg.featured
-                      ? 'bg-gradient-to-br from-[#162742] via-[#122038] to-[#091521] border-gold-hi/35 shadow-2xl text-parchment'
-                      : 'bg-gradient-to-br from-white to-[#FDFAF3]/60 border-gold-muted/15 text-midnight'
-                    }`}
                   variants={fadeInUp}
-                  whileHover={{ 
-                    y: pkg.featured ? -12 : -6, 
-                    scale: 1.015,
-                    boxShadow: pkg.featured 
-                      ? "0 25px 60px rgba(26,43,71,0.35)" 
-                      : "0 20px 50px rgba(139,115,85,0.1)"
-                  }}
-                  transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+                  className={`rounded-[1.75rem] p-5 lg:p-6 border flex flex-col justify-between relative overflow-hidden transition-all duration-500 group text-start ${
+                    pkg.featured
+                      ? 'bg-[#091521] border-gold-hi/40 shadow-2xl text-parchment hover:-translate-y-2'
+                      : 'bg-white border-gold-muted/20 text-midnight hover:border-gold hover:-translate-y-2 hover:shadow-xl'
+                  }`}
                 >
-                  {/* Decorative gold accent header line */}
-                  <div className={`absolute top-0 left-0 right-0 h-[3.5px] z-20 ${pkg.featured
-                      ? 'bg-gradient-to-r from-gold via-gold-hi to-gold'
-                      : 'bg-gradient-to-r from-gold-muted/20 via-gold-hi to-gold-muted/20 opacity-70 group-hover:opacity-100 transition-opacity duration-300'
-                    }`} />
+                  {pkg.featured && (
+                    <div className="absolute inset-0 bg-gradient-to-br from-[#162742] via-[#122038] to-[#091521] pointer-events-none" aria-hidden="true" />
+                  )}
+                  <div
+                    aria-hidden="true"
+                    className={`absolute top-0 left-0 right-0 h-[3.5px] z-20 ${
+                      pkg.featured
+                        ? 'bg-gradient-to-r from-gold via-gold-hi to-gold'
+                        : 'bg-gradient-to-r from-gold-muted/20 via-gold-hi to-gold-muted/20 opacity-80 group-hover:opacity-100'
+                    }`}
+                  />
 
                   {pkg.featured && (
-                    <div className="absolute top-0 right-0 bg-gold text-[#122038] text-[9px] uppercase tracking-widest font-extrabold py-1.5 px-4 rounded-bl-xl z-20">
-                      {isRtl ? 'موصى به' : (locale === 'fr' ? 'Recommandé' : 'Recommended')}
+                    <div className="absolute top-0 right-0 bg-[#D4A843] text-[#091521] pf-type-micro uppercase tracking-wider font-bold py-1 px-4 rounded-bl-xl z-20">
+                      {isRtl ? 'موصى به' : locale === 'fr' ? 'Recommandé' : 'Recommended'}
                     </div>
                   )}
 
-                  {/* Watermark Logo */}
-                  <div className={`absolute right-6 bottom-6 w-24 h-24 bg-[url('/logo-new.webp')] bg-contain bg-no-repeat transition-all duration-700 pointer-events-none z-0 ${pkg.featured
-                      ? 'opacity-[0.04] group-hover:opacity-[0.09] filter invert brightness-200'
-                      : 'opacity-[0.05] group-hover:opacity-[0.1]'
-                    }`} />
+                  <div
+                    aria-hidden="true"
+                    className={`absolute right-6 bottom-6 w-24 h-24 bg-[url('/logo-new.webp')] bg-contain bg-no-repeat transition-all duration-700 pointer-events-none z-0 ${
+                      pkg.featured ? 'opacity-[0.04] filter invert brightness-200' : 'opacity-[0.05]'
+                    }`}
+                  />
 
                   <div className="relative z-10 flex flex-col justify-between h-full">
                     <div>
-                      {/* Package Title */}
-                      <h3 className={`text-sm font-bold mb-4 uppercase tracking-widest ${pkg.featured ? 'text-gold-champagne' : 'text-gold'
-                        } ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                      <h3 className={`pf-type-h3 font-bold mb-4 ${pkg.featured ? 'text-[#D4A843]' : 'text-[#7A5C12]'} ${isRtl ? 'font-cairo' : 'font-dm'}`}>
                         {pkg.name}
                       </h3>
 
-                      {/* Pricing Amount */}
                       <div className="flex items-baseline gap-2 mb-2">
-                        <span className={`text-4xl lg:text-5xl font-bold font-cormorant ${pkg.featured ? 'text-parchment' : 'text-midnight'}`}>
+                        <span className={`pf-type-h1 font-bold font-cormorant ${pkg.featured ? 'text-parchment' : 'text-midnight'}`}>
                           {pricing.amount}
                         </span>
-                        <span className={`text-xs ${pkg.featured ? 'text-parchment/60' : 'text-stone'} ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                        <span className={`pf-type-caption ${pkg.featured ? 'text-parchment' : 'text-[#4A4035]'} ${isRtl ? 'font-cairo' : 'font-dm'}`}>
                           / {billingCycle === 'monthly' ? activeContent.billing.perMonth : activeContent.billing.cycle}
                         </span>
                       </div>
 
-                      {/* Savings Label */}
-                      <div className="min-h-[20px] mb-6">
+                      <div className="min-h-6 mb-4">
                         {pricing.savings && (
-                          <span className={`text-[10px] bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 px-2 py-0.5 rounded-full font-semibold ${isRtl ? 'font-cairo' : 'font-dm'
-                            }`}>
+                          <span className={`inline-block pf-type-micro px-3 py-1 rounded-full font-semibold ${pkg.featured ? 'bg-[#065F46] text-[#FFFFFF]' : 'bg-[#ECFDF5] text-[#065F46] border border-[#065F46]/25'} ${isRtl ? 'font-cairo' : 'font-dm'}`}>
                             {pricing.savings}
                           </span>
                         )}
                       </div>
 
-                      {/* Subtitle details */}
-                      <div className={`text-xs mb-6 pb-6 border-b border-gold-muted/10 ${pkg.featured ? 'text-parchment/75' : 'text-stone'} ${isRtl ? 'font-noto' : 'font-lora'}`}>
+                      <div className={`pf-type-caption mb-4 pb-3.5 border-b border-gold-muted/20 ${pkg.featured ? 'text-parchment' : 'text-[#3A332A]'} ${isRtl ? 'font-noto' : 'font-lora'}`}>
                         <p className="font-bold mb-1">
-                          {pkg.frequency} • {classDuration === '30' ? (isRtl ? '30 دقيقة' : (locale === 'fr' ? '30 min' : '30 mins')) : classDuration === '45' ? (isRtl ? '45 دقيقة' : (locale === 'fr' ? '45 min' : '45 mins')) : (isRtl ? '60 دقيقة' : (locale === 'fr' ? '60 min' : '60 mins'))}
+                          {pkg.frequency} • {classDuration} {isRtl ? 'دقيقة' : locale === 'fr' ? 'min' : 'mins'}
                         </p>
-                        <p className="opacity-80">
-                          ({pricing.perSession}/{isRtl ? 'الحصة' : (locale === 'fr' ? 'séance' : 'class')})
+                        <p className={pkg.featured ? 'text-[#D4A843]' : 'text-[#4A4035]'}>
+                          {pricing.perSession}/{isRtl ? 'الحصة' : locale === 'fr' ? 'séance' : 'class'}
                         </p>
                       </div>
 
-                      {/* Paragraph info */}
-                      <p className={`text-xs mb-8 leading-relaxed min-h-[48px] ${pkg.featured ? 'text-parchment/70' : 'text-stone'} ${isRtl ? 'font-noto' : 'font-lora'}`}>
+                      <p className={`pf-type-caption mb-4 ${pkg.featured ? 'text-parchment/90' : 'text-[#3A332A]'} ${isRtl ? 'font-noto' : 'font-lora'}`}>
                         {pkg.desc}
                       </p>
 
-                      {/* Features */}
-                      <ul className="space-y-4 mb-8">
+                      <ul className="space-y-2.5 mb-6">
                         {pkg.features.map((feat, i) => (
-                          <li key={i} className="flex items-start gap-3 text-xs leading-normal">
-                            <Check size={14} className={`shrink-0 mt-0.5 ${pkg.featured ? 'text-gold-champagne' : 'text-gold'}`} />
-                            <span className={pkg.featured ? 'text-parchment/80' : 'text-stone/90'}>
+                          <li key={i} className="flex items-start gap-2.5 pf-type-caption">
+                            <Check size={15} className={`shrink-0 mt-0.5 ${pkg.featured ? 'text-[#D4A843]' : 'text-[#7A5C12]'}`} aria-hidden="true" />
+                            <span className={pkg.featured ? 'text-parchment/95' : 'text-[#1C1C1E]'}>
                               {feat}
                             </span>
                           </li>
@@ -670,18 +592,16 @@ export default function PricingClient({ settings, locale }: PricingClientProps) 
                       </ul>
                     </div>
 
-                    {/* Booking Link wrapper for micro-scale */}
-                    <motion.div whileHover={{ scale: 1.025 }} whileTap={{ scale: 0.975 }} className="w-full">
-                      <Link
-                        href={`/${locale}/book`}
-                        className={`w-full text-center py-4 rounded-full text-xs uppercase tracking-wider font-bold transition-all duration-300 block z-20 relative ${pkg.featured
-                            ? 'btn-gold shadow-md shadow-midnight/5'
-                            : 'border border-gold text-gold hover:bg-navy-brand hover:text-parchment hover:border-navy-brand shadow-sm'
-                          } ${isRtl ? 'font-cairo' : 'font-dm'}`}
-                      >
-                        {isRtl ? 'احجز حصة تقييم مجانية' : (locale === 'fr' ? 'Essai Gratuit' : 'Book Free Trial')}
-                      </Link>
-                    </motion.div>
+                    <Link
+                      href={localePath(locale, '/book')}
+                      className={`w-full pf-control whitespace-nowrap rounded-full uppercase tracking-wider font-bold transition-all duration-300 hover:scale-[1.02] ${
+                        pkg.featured
+                          ? 'btn-gold shadow-md'
+                          : 'border border-[#7A5C12] bg-white text-[#7A5C12] hover:bg-[#091521] hover:text-parchment hover:border-[#091521] shadow-sm'
+                      } ${isRtl ? 'font-cairo' : 'font-dm'}`}
+                    >
+                      {isRtl ? 'احجز حصة مجانية' : locale === 'fr' ? 'Essai Gratuit' : 'Book Free Trial'}
+                    </Link>
                   </div>
                 </motion.div>
               );
@@ -689,293 +609,221 @@ export default function PricingClient({ settings, locale }: PricingClientProps) 
           </motion.div>
 
           {/* Custom Plan request panel */}
-          <motion.div 
-            className="bg-gradient-to-br from-white to-[#FDFAF3]/70 border border-gold-muted/20 rounded-3xl p-8 md:p-10 shadow-lg text-start flex flex-col md:flex-row items-center justify-between gap-8 relative overflow-hidden group"
-            variants={scaleIn}
+          <motion.div
+            variants={fadeInUp}
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-            whileHover={{ y: -4, scale: 1.01 }}
-            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            viewport={{ once: true, margin: '-40px' }}
+            className="bg-white border border-gold-muted/25 rounded-3xl p-6 lg:p-8 shadow-lg text-start flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden"
           >
-            {/* Shimmer top border */}
-            <div className="absolute top-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-transparent via-gold/30 to-transparent" />
+            <div className="absolute top-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-transparent via-gold/40 to-transparent" aria-hidden="true" />
 
-            <div className="space-y-3 max-w-3xl">
-              <h3 className={`text-lg md:text-xl font-bold text-midnight flex items-center gap-2.5 ${isRtl ? 'font-amiri' : 'font-cormorant font-semibold'}`}>
-                <CheckCircle2 size={20} className="text-gold shrink-0" />
-                {activeContent.custom.title}
-              </h3>
-              <p className={`text-xs md:text-sm text-stone leading-relaxed ${isRtl ? 'font-noto' : 'font-lora'}`}>
+            <div className="space-y-2">
+              <div className="flex items-center gap-3">
+                <CheckCircle2 size={20} className="text-[#7A5C12] shrink-0" aria-hidden="true" />
+                <h3 className={`pf-type-h3 font-bold text-midnight ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
+                  {activeContent.custom.title}
+                </h3>
+              </div>
+              <p className={`pf-type-caption md:text-[15px] pf-measure text-[#3A332A] ${isRtl ? 'font-noto' : 'font-lora'}`}>
                 {activeContent.custom.desc}
               </p>
             </div>
-            <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} className="w-full md:w-auto shrink-0">
-              <Link
-                href={`/${locale}/contact`}
-                className={`btn-gold py-3 px-8 rounded-full text-xs uppercase tracking-wider font-bold block text-center ${isRtl ? 'font-cairo' : 'font-dm'
-                  }`}
-              >
-                {activeContent.custom.btn}
-              </Link>
-            </motion.div>
-          </motion.div>
 
+            <Link
+              href={localePath(locale, '/contact')}
+              className={`btn-gold pf-control rounded-full uppercase tracking-wider font-bold shrink-0 w-full md:w-auto hover:scale-[1.03] transition-transform ${isRtl ? 'font-cairo' : 'font-dm'}`}
+            >
+              {activeContent.custom.btn}
+            </Link>
+          </motion.div>
         </div>
       </section>
 
-      {/* ── SECTION 3: PROTECTION POLICIES (LIGHT) ── */}
-      <section className="bg-[#FDFAF3] py-24 relative z-10 border-b border-gold-muted/15">
-        <div className="max-w-6xl mx-auto px-6 text-center">
+      {/* ── SECTION 3: PROTECTION POLICIES ── */}
+      <section className="bg-[#FDFAF3] py-16 lg:py-20 relative z-10 border-b border-gold-muted/15">
+        <motion.div
+          className="pf-wrap text-center"
+          variants={staggerContainer}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: '-40px' }}
+        >
+          <motion.span variants={fadeInUp} className={`inline-block pf-type-micro uppercase tracking-[0.2em] text-[#7A5C12] font-bold mb-3 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+            {activeContent.policies.tag}
+          </motion.span>
+          <motion.h2 variants={fadeInUp} className={`pf-type-h2 text-midnight font-bold mb-4 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
+            {activeContent.policies.title}
+          </motion.h2>
+          <motion.p variants={fadeInUp} className={`pf-type-caption md:text-[15px] pf-measure mx-auto text-[#3A332A] mb-12 ${isRtl ? 'font-noto' : 'font-lora'}`}>
+            {activeContent.policies.subtitle}
+          </motion.p>
 
-          <motion.div 
-            variants={staggerContainer}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-          >
-            <motion.span 
-              className={`inline-block text-xs uppercase tracking-[0.2em] text-gold font-bold mb-3 ${isRtl ? 'font-cairo' : 'font-dm'}`}
-              variants={fadeInUp}
-            >
-              {isRtl ? 'حماية حقوق الطالب' : (locale === 'fr' ? 'DROITS GARANTIS' : 'GUARANTEED RIGHTS')}
-            </motion.span>
-            <motion.h2 
-              className={`text-title text-midnight font-bold mb-4 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}
-              variants={fadeInUp}
-            >
-              {getSettingText('pricing_teaser_trial_refund_policy_title', activeContent.policies.title)}
-            </motion.h2>
-            <motion.p 
-              className={`text-sm text-stone max-w-xl mx-auto mb-16 leading-relaxed ${isRtl ? 'font-noto' : 'font-lora'}`}
-              variants={fadeInUp}
-            >
-              {getSettingText('pricing_teaser_trial_refund_policy_desc', activeContent.policies.subtitle)}
-            </motion.p>
-          </motion.div>
-
-          <motion.div 
-            className="grid grid-cols-1 md:grid-cols-3 gap-8 text-start"
-            variants={staggerContainer}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-          >
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 text-start">
             {activeContent.policies.items.map((policy, idx) => {
               const IconComponent = idx === 0 ? Calendar : idx === 1 ? RotateCcw : ShieldCheck;
               return (
                 <motion.div
                   key={idx}
-                  className="bg-gradient-to-br from-[#162742] via-[#122038] to-[#091521] border border-gold-hi/15 rounded-3xl p-8 text-parchment shadow-xl relative overflow-hidden group hover:border-gold-hi/30 transition-all duration-300"
                   variants={fadeInUp}
-                  whileHover={{ y: -8, scale: 1.02, borderColor: 'rgba(197, 160, 89, 0.45)' }}
+                  className="bg-[#091521] border border-gold-hi/25 rounded-2xl p-5 lg:p-6 text-parchment shadow-xl relative overflow-hidden hover:border-gold-hi/60 hover:-translate-y-1.5 transition-all duration-300 group"
                 >
-                  {/* Watermark icons */}
-                  <div className="absolute right-4 bottom-4 text-parchment/[0.02] text-8xl pointer-events-none select-none">
-                    <IconComponent className="w-24 h-24" />
-                  </div>
+                  <div className="absolute inset-0 bg-gradient-to-br from-[#162742] via-[#122038] to-[#091521] pointer-events-none" aria-hidden="true" />
+                  <div className="absolute -top-10 -right-10 w-28 h-28 rounded-full bg-[#D4A843]/10 blur-2xl pointer-events-none" aria-hidden="true" />
+                  <div className="relative z-10">
+                    <div className="p-2.5 bg-white/[0.06] backdrop-blur-md border border-gold-hi/30 text-[#D4A843] rounded-xl w-fit mb-4 transition-transform duration-300 group-hover:scale-110">
+                      <IconComponent size={18} aria-hidden="true" />
+                    </div>
 
-                  <div className="p-3 bg-gold-hi/10 border border-gold-hi/25 text-gold-champagne rounded-xl w-fit mb-6">
-                    <IconComponent size={20} />
+                    <h3 className={`pf-type-h3 text-parchment font-bold mb-2 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
+                      {policy.title}
+                    </h3>
+                    <p className={`pf-type-caption text-parchment/90 ${isRtl ? 'font-noto' : 'font-lora'}`}>
+                      {policy.desc}
+                    </p>
                   </div>
-
-                  <h3 className={`text-heading text-parchment font-bold mb-3 ${isRtl ? 'font-amiri' : 'font-cormorant font-semibold'}`}>
-                    {policy.title}
-                  </h3>
-                  <p className={`text-parchment/75 text-xs leading-relaxed ${isRtl ? 'font-noto' : 'font-lora'}`}>
-                    {policy.desc}
-                  </p>
                 </motion.div>
               );
             })}
-          </motion.div>
-
-        </div>
+          </div>
+        </motion.div>
       </section>
 
-      {/* ── SECTION 4: FAQ ACCORDION (LIGHT) ── */}
-      <section className="bg-ivory py-24 relative z-10 border-b border-gold-muted/15 text-start">
-        <div className="max-w-4xl mx-auto px-6">
-
-          <motion.div 
-            className="text-center mb-16"
+      {/* ── SECTION 4: FAQ ACCORDION ── */}
+      <section className="bg-ivory py-16 lg:py-20 relative z-10 border-b border-gold-muted/15 text-start">
+        <div className="pf-wrap">
+          <motion.div
+            className="max-w-3xl mx-auto"
             variants={staggerContainer}
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
+            viewport={{ once: true, margin: '-40px' }}
           >
-            <motion.span 
-              className={`inline-block text-xs uppercase tracking-[0.2em] text-gold font-bold mb-3 ${isRtl ? 'font-cairo' : 'font-dm'}`}
-              variants={fadeInUp}
-            >
-              FAQ
-            </motion.span>
-            <motion.h2 
-              className={`text-title text-midnight font-bold mb-4 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}
-              variants={fadeInUp}
-            >
-              {activeContent.faq.title}
-            </motion.h2>
-            <motion.p 
-              className={`text-sm text-stone max-w-xl mx-auto leading-relaxed ${isRtl ? 'font-noto' : 'font-lora'}`}
-              variants={fadeInUp}
-            >
-              {activeContent.faq.subtitle}
-            </motion.p>
-          </motion.div>
+            <div className="text-center mb-12">
+              <motion.span variants={fadeInUp} className={`inline-block pf-type-micro uppercase tracking-[0.2em] text-[#7A5C12] font-bold mb-3 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                FAQ
+              </motion.span>
+              <motion.h2 variants={fadeInUp} className={`pf-type-h2 text-midnight font-bold mb-4 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
+                {activeContent.faq.title}
+              </motion.h2>
+              <motion.p variants={fadeInUp} className={`pf-type-caption md:text-[15px] pf-measure mx-auto text-[#3A332A] ${isRtl ? 'font-noto' : 'font-lora'}`}>
+                {activeContent.faq.subtitle}
+              </motion.p>
+            </div>
 
-          <motion.div 
-            className="space-y-4"
-            variants={staggerContainer}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-          >
-            {activeContent.faq.items.map((faq, idx) => {
-              const isOpen = openFaqIndex === idx;
-              return (
-                <motion.div
-                  key={idx}
-                  className="bg-white border border-gold-muted/15 rounded-2xl shadow-sm hover:border-gold/35 transition-all duration-300 overflow-hidden"
-                  variants={fadeInUp}
-                  whileHover={{ scale: 1.008, borderColor: 'rgba(197, 160, 89, 0.3)' }}
-                >
-                  <button
-                    onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                    className="w-full px-6 py-5 flex items-center justify-between gap-4 text-start focus:outline-none cursor-pointer"
+            <div className="space-y-3.5">
+              {activeContent.faq.items.map((faq, idx) => {
+                const isOpen = openFaqIndex === idx;
+                return (
+                  <motion.div
+                    key={idx}
+                    variants={fadeInUp}
+                    className="bg-white border border-gold-muted/20 rounded-2xl shadow-sm hover:border-gold/45 transition-all duration-300 overflow-hidden"
                   >
-                    <span className={`text-sm font-bold text-midnight flex items-center gap-3 ${isRtl ? 'font-cairo' : 'font-dm'
-                      }`}>
-                      <HelpCircle size={15} className="text-gold shrink-0" />
-                      {faq.q}
-                    </span>
-                    <ChevronDown
-                      size={16}
-                      className={`text-gold shrink-0 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''
-                        }`}
-                    />
-                  </button>
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                      className="w-full pf-control justify-between text-start cursor-pointer bg-white text-midnight hover:text-[#7A5C12]"
+                    >
+                      <span className={`pf-type-label font-bold flex items-center gap-3 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                        <HelpCircle size={16} className="text-[#7A5C12] shrink-0" aria-hidden="true" />
+                        <span>{faq.q}</span>
+                      </span>
+                      <ChevronDown
+                        size={16}
+                        className={`text-[#7A5C12] shrink-0 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`}
+                        aria-hidden="true"
+                      />
+                    </button>
 
-                  <AnimatePresence initial={false}>
                     {isOpen && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.3 }}
-                      >
-                        <div className="px-6 pb-5 border-t border-gold-muted/10 pt-4 bg-ivory/[0.15]">
-                          <p className={`text-stone text-xs md:text-sm leading-relaxed ${isRtl ? 'font-noto' : 'font-lora'
-                            }`}>
-                            {faq.a}
-                          </p>
-                        </div>
-                      </motion.div>
+                      <div className="px-6 pb-5 border-t border-gold-muted/15 pt-4 bg-[#FDFAF3]">
+                        <p className={`pf-type-caption pf-measure text-[#3A332A] ${isRtl ? 'font-noto' : 'font-lora'}`}>
+                          {faq.a}
+                        </p>
+                      </div>
                     )}
-                  </AnimatePresence>
-                </motion.div>
-              );
-            })}
+                  </motion.div>
+                );
+              })}
+            </div>
           </motion.div>
-
         </div>
       </section>
 
       {/* ── SECTION 5: TRUST BADGES & FINAL CTA ── */}
-      <section className="bg-[#FDFAF3] py-24 relative z-10 text-center">
-        <div className="max-w-4xl mx-auto px-6">
-
-          {/* Trust Seals strip */}
-          <motion.div 
-            className="flex flex-wrap items-center justify-center gap-8 mb-12 opacity-80"
+      <section className="bg-[#FDFAF3] py-16 lg:py-20 relative z-10 text-center">
+        <div className="pf-wrap">
+          <motion.div
             variants={fadeInUp}
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true }}
+            viewport={{ once: true, margin: '-40px' }}
+            className="flex flex-wrap items-center justify-center gap-6 mb-10"
           >
-            <div className="flex items-center gap-2 text-stone text-xs font-semibold font-dm">
-              <Lock size={14} className="text-gold" />
+            <div className="flex items-center gap-2 text-[#3A332A] pf-type-caption font-semibold font-dm">
+              <Lock size={16} className="text-[#7A5C12]" aria-hidden="true" />
               <span>SSL Secure Checkout</span>
             </div>
-            <div className="w-1.5 h-1.5 rounded-full bg-gold-muted/40" />
-            <div className="flex items-center gap-2 text-stone text-xs font-semibold font-dm">
-              <ShieldCheck size={14} className="text-gold" />
+            <div className="flex items-center gap-2 text-[#3A332A] pf-type-caption font-semibold font-dm">
+              <ShieldCheck size={16} className="text-[#7A5C12]" aria-hidden="true" />
               <span>Azhari Certified Board</span>
             </div>
-            <div className="w-1.5 h-1.5 rounded-full bg-gold-muted/40" />
-            <div className="flex items-center gap-2 text-stone text-xs font-semibold font-dm">
-              <RotateCcw size={14} className="text-gold" />
+            <div className="flex items-center gap-2 text-[#3A332A] pf-type-caption font-semibold font-dm">
+              <RotateCcw size={16} className="text-[#7A5C12]" aria-hidden="true" />
               <span>Satisfaction Guarantee</span>
             </div>
           </motion.div>
 
-          {/* CTA Card Container */}
-          <motion.div 
-            className="bg-gradient-to-br from-[#162742] via-[#22314b] to-[#122038] border border-gold-hi/25 rounded-[2.5rem] p-10 md:p-16 shadow-2xl relative overflow-hidden group transition-all duration-500 hover:shadow-[0_20px_50px_rgba(26,43,71,0.25)]"
+          <motion.div
             variants={scaleIn}
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
+            viewport={{ once: true, margin: '-40px' }}
+            className="bg-[#091521] border border-gold-hi/35 rounded-[2rem] p-8 lg:p-12 shadow-2xl relative overflow-hidden"
           >
-
-            {/* Top shimmer bar */}
-            <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-gold-muted via-gold-hi to-gold-muted opacity-80" />
-
-            {/* Pattern watermarks */}
-            <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:90px_90px] opacity-[0.025] filter invert pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-br from-[#162742] via-[#22314b] to-[#122038] pointer-events-none" aria-hidden="true" />
+            <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-gold-muted via-gold-hi to-gold-muted opacity-85" aria-hidden="true" />
+            <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:90px_90px] opacity-[0.04] filter invert pointer-events-none" aria-hidden="true" />
+            <div className="absolute -top-20 left-1/3 w-72 h-72 rounded-full bg-[#D4A843]/12 blur-[90px] animate-soft-pulse pointer-events-none" aria-hidden="true" />
 
             <div className="relative z-10">
-              <span className={`inline-block text-xs uppercase tracking-[0.2em] text-gold-champagne font-bold mb-4 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                {isRtl ? 'صرح تبيان الأكاديمي' : 'TEBYAN ACADEMY'}
+              <span className={`inline-block pf-type-micro uppercase tracking-[0.2em] text-[#D4A843] font-bold mb-4 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                {activeContent.cta.tag}
               </span>
 
-              <h2 className={`text-title lg:text-3xl text-parchment font-bold mb-4 max-w-2xl mx-auto leading-tight ${isRtl ? 'font-amiri font-bold' : 'font-cormorant font-semibold'}`}>
+              <h2 className={`pf-type-h2 text-parchment font-bold mb-4 max-w-2xl mx-auto ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
                 {activeContent.cta.title}
               </h2>
 
-              <p className={`text-xs md:text-sm text-parchment/75 max-w-xl mx-auto mb-10 leading-relaxed ${isRtl ? 'font-noto' : 'font-lora'}`}>
+              <p className={`pf-type-caption md:text-[15px] pf-measure mx-auto text-parchment/90 mb-8 ${isRtl ? 'font-noto' : 'font-lora'}`}>
                 {activeContent.cta.subtitle}
               </p>
 
               <div className={`flex flex-col sm:flex-row gap-4 justify-center items-center ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                {/* Primary CTA (Assessment) */}
-                <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} className="w-full sm:w-auto">
-                  <Link
-                    href={`/${locale}/book`}
-                    className="btn-gold py-4 px-10 rounded-full text-xs uppercase tracking-wider font-bold inline-flex items-center justify-center gap-2.5 transition-all duration-300 w-full sm:w-auto group"
-                  >
-                    <Sparkles className="w-4 h-4 text-[#22314b] shrink-0" />
-                    <span className="whitespace-nowrap">{activeContent.cta.btn}</span>
-                    {isRtl ? (
-                      <ArrowLeft className="w-3.5 h-3.5 text-[#22314b] shrink-0 transition-transform duration-300 group-hover:-translate-x-1" />
-                    ) : (
-                      <ArrowRight className="w-3.5 h-3.5 text-[#22314b] shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
-                    )}
-                  </Link>
-                </motion.div>
+                <Link
+                  href={localePath(locale, '/book')}
+                  className="btn-gold pf-control whitespace-nowrap rounded-full font-bold transition-all duration-300 hover:scale-[1.03] active:scale-[0.97] w-full sm:w-auto"
+                >
+                  <CalendarCheckSvg className="w-4 h-4 text-[#091521] shrink-0" />
+                  <span>{activeContent.cta.btn}</span>
+                  {isRtl ? <ArrowLeft className="w-4 h-4 text-[#091521]" aria-hidden="true" /> : <ArrowRight className="w-4 h-4 text-[#091521]" aria-hidden="true" />}
+                </Link>
 
-                {/* Secondary CTA (Programs) */}
-                <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} className="w-full sm:w-auto">
-                  <Link
-                    href={`/${locale}/programs`}
-                    className="border border-gold-hi/35 text-gold-champagne hover:bg-gold-hi/[0.08] hover:border-gold-hi/70 py-4 px-10 rounded-full text-xs uppercase tracking-wider font-bold inline-flex items-center justify-center gap-2.5 transition-all duration-300 w-full sm:w-auto group"
-                  >
-                    <BookOpen className="w-4 h-4 text-gold-champagne shrink-0" />
-                    <span className="whitespace-nowrap">{activeContent.cta.btnCourses}</span>
-                    {isRtl ? (
-                      <ArrowLeft className="w-3.5 h-3.5 text-gold-champagne shrink-0 transition-transform duration-300 group-hover:-translate-x-1" />
-                    ) : (
-                      <ArrowRight className="w-3.5 h-3.5 text-gold-champagne shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
-                    )}
-                  </Link>
-                </motion.div>
+                <Link
+                  href={localePath(locale, '/programs')}
+                  className="pf-control whitespace-nowrap rounded-full border border-gold-hi/55 bg-white/[0.06] backdrop-blur-md text-[#D4A843] hover:bg-gold-hi/15 font-bold transition-all duration-300 hover:scale-[1.03] active:scale-[0.97] w-full sm:w-auto"
+                >
+                  <BookOpen className="w-4 h-4 text-[#D4A843] shrink-0" aria-hidden="true" />
+                  <span>{activeContent.cta.btnCourses}</span>
+                  {isRtl ? <ArrowLeft className="w-4 h-4 text-[#D4A843]" aria-hidden="true" /> : <ArrowRight className="w-4 h-4 text-[#D4A843]" aria-hidden="true" />}
+                </Link>
               </div>
             </div>
-
           </motion.div>
         </div>
       </section>
-
     </article>
   );
 }

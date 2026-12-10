@@ -1,22 +1,31 @@
 import React from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
 import { createStaticClient } from '@/lib/supabase/server';
-import { 
-  BookOpen, Award, CheckCircle2, ChevronRight, ChevronLeft,
-  ArrowRight, ArrowLeft, Users, Calendar, Clock, Star,
-  Compass, Scale, Shield, Feather, Sparkles, Check, ShieldCheck
+import {
+  BookOpen,
+  Award,
+  ChevronRight,
+  ChevronLeft,
+  ArrowRight,
+  ArrowLeft,
+  Compass,
+  Feather,
+  Check,
 } from 'lucide-react';
+import { CalendarCheckSvg, ManuscriptOpenSvg } from '@/components/ui/AcademyIcons';
+import { MotionReveal, MotionStagger, MotionItem } from '@/components/ui/MotionReveal';
+import { resolveOptimizedImage } from '@/lib/images';
+import { buildPageMetadata, localePath, normalizeLocale } from '@/lib/seo';
 
 import {
   CourseDbItem,
-  OutcomeItem,
-  StudyPlanItem,
   COURSES_DATABASE,
   CourseDetailProps,
-  getStaticSlug
+  getStaticSlug,
 } from '../data';
 
 export const revalidate = 600;
@@ -35,16 +44,14 @@ export async function generateStaticParams() {
     'islamic-fiqh',
     'islamic-creed',
     'islamic-logic',
-    'principles-of-fiqh'
+    'principles-of-fiqh',
   ];
 
   try {
     const supabase = createStaticClient();
-    const { data: courses } = await supabase
-      .from('courses')
-      .select('slug');
-    
-    const dbSlugs = courses?.map(c => c.slug) || [];
+    const { data: courses } = await supabase.from('courses').select('slug');
+
+    const dbSlugs = courses?.map((c) => c.slug) || [];
     const allSlugs = Array.from(new Set([...staticSlugs, ...dbSlugs]));
     const locales = ['en', 'fr', 'ar'];
     const params: { locale: string; slug: string }[] = [];
@@ -69,26 +76,85 @@ export async function generateStaticParams() {
   }
 }
 
+export async function generateMetadata({ params }: CourseDetailProps): Promise<Metadata> {
+  const { locale, slug } = await params;
+  const loc = normalizeLocale(locale);
+  const staticSlug = getStaticSlug(slug);
+  const staticCourse = COURSES_DATABASE[loc]?.[staticSlug] || COURSES_DATABASE.en?.[staticSlug];
+
+  if (!staticCourse) {
+    return buildPageMetadata({
+      locale: loc,
+      route: `/programs/${slug}`,
+      title: loc === 'ar' ? 'تفاصيل المقرر الدراسي' : loc === 'fr' ? 'Détails du Programme' : 'Course Details',
+      description:
+        loc === 'ar'
+          ? 'دراسة فردية مباشرة عبر الإنترنت مع نخبة من علماء الأزهر المجازين.'
+          : 'Private 1-on-1 live online instruction with certified Al-Azhar scholars.',
+    });
+  }
+
+  return buildPageMetadata({
+    locale: loc,
+    route: `/programs/${slug}`,
+    title: staticCourse.title,
+    description: staticCourse.tagline,
+  });
+}
+
 const getCourseIcon = (path: string) => {
   const p = path.toLowerCase();
-  if (p.includes('قرآن') || p.includes('quran')) {
-    return <Award className="w-5 h-5 text-gold-hi" />;
-  } else if (p.includes('عرب') || p.includes('arabic') || p.includes('لغة') || p.includes('لسان') || p.includes('أدب') || p.includes('نحو') || p.includes('صرف') || p.includes('gramm') || p.includes('liter')) {
-    return <Feather className="w-5 h-5 text-gold-hi" />;
-  } else {
-    return <Compass className="w-5 h-5 text-gold-hi" />;
+  if (p.includes('قرآن') || p.includes('quran') || p.includes('coran')) {
+    return <Award className="w-4 h-4 text-[#7A5C12]" aria-hidden="true" />;
   }
+  if (
+    p.includes('عرب') ||
+    p.includes('arabic') ||
+    p.includes('لغة') ||
+    p.includes('لسان') ||
+    p.includes('أدب') ||
+    p.includes('نحو') ||
+    p.includes('صرف') ||
+    p.includes('gramm') ||
+    p.includes('liter') ||
+    p.includes('arabe')
+  ) {
+    return <Feather className="w-4 h-4 text-[#7A5C12]" aria-hidden="true" />;
+  }
+  return <Compass className="w-4 h-4 text-[#7A5C12]" aria-hidden="true" />;
 };
 
 const getTrackFromSlug = (slug: string): string => {
   const s = slug.toLowerCase();
-  if (['quran-tajweed', '10-qiraat', 'shatibiyyah-durrah', 'mushaf-script', 'quranic-sciences-tafsir', 'waqf-ibtida'].includes(s) || s.includes('quran') || s.includes('tajweed') || s.includes('qiraat') || s.includes('recitation')) {
+  if (
+    ['quran-tajweed', '10-qiraat', 'shatibiyyah-durrah', 'mushaf-script', 'quranic-sciences-tafsir', 'waqf-ibtida'].includes(s) ||
+    s.includes('quran') ||
+    s.includes('tajweed') ||
+    s.includes('qiraat') ||
+    s.includes('recitation')
+  ) {
     return 'quran';
   }
-  if (['arabic-grammar', 'arabic-literature', 'alfiya-ibn-malik', 'arabic-philology', 'arabic-metrics', 'creative-writing'].includes(s) || s.includes('arabic') || s.includes('grammar') || s.includes('nahw') || s.includes('linguistics')) {
+  if (
+    ['arabic-grammar', 'arabic-literature', 'alfiya-ibn-malik', 'arabic-philology', 'arabic-metrics', 'creative-writing'].includes(s) ||
+    s.includes('arabic') ||
+    s.includes('grammar') ||
+    s.includes('nahw') ||
+    s.includes('linguistics')
+  ) {
     return 'arabic';
   }
-  if (['islamic-fiqh', 'islamic-creed', 'principles-of-fiqh', 'hadith-sciences', 'seerah', 'islamic-logic'].includes(s) || s.includes('islamic') || s.includes('fiqh') || s.includes('creed') || s.includes('hadith') || s.includes('shariah') || s.includes('aqidah') || s.includes('logic') || s.includes('seerah')) {
+  if (
+    ['islamic-fiqh', 'islamic-creed', 'principles-of-fiqh', 'hadith-sciences', 'seerah', 'islamic-logic'].includes(s) ||
+    s.includes('islamic') ||
+    s.includes('fiqh') ||
+    s.includes('creed') ||
+    s.includes('hadith') ||
+    s.includes('shariah') ||
+    s.includes('aqidah') ||
+    s.includes('logic') ||
+    s.includes('seerah')
+  ) {
     return 'islamic';
   }
   return 'kids';
@@ -100,22 +166,131 @@ const getTrackTitle = (track: string, locale: string): string => {
     if (track === 'arabic') return 'مسار اللغة العربية';
     if (track === 'islamic') return 'مسار العلوم الشرعية';
     return 'مسار النشء والشباب';
-  } else if (locale === 'fr') {
+  }
+  if (locale === 'fr') {
     if (track === 'quran') return 'Parcours Coran';
     if (track === 'arabic') return 'Langue Arabe';
     if (track === 'islamic') return 'Sciences Islamiques';
     return 'Parcours Jeunesse';
-  } else {
-    if (track === 'quran') return 'Quranic Sciences Path';
-    if (track === 'arabic') return 'Classical Arabic Path';
-    if (track === 'islamic') return 'Shariah Path';
-    return 'Youth Path';
   }
+  if (track === 'quran') return 'Quranic Sciences Path';
+  if (track === 'arabic') return 'Classical Arabic Path';
+  if (track === 'islamic') return 'Shariah Path';
+  return 'Youth Path';
+};
+
+interface CourseLabels {
+  back: string;
+  duration: string;
+  level: string;
+  syllabus: string;
+  delivery: string;
+  deliveryVal: string;
+  importance: string;
+  learnTitle: string;
+  outcomesTitle: string;
+  howItWorks: string;
+  ctaTitle: string;
+  ctaDesc: string;
+  ctaBtn: string;
+  heroCta: string;
+  contactBtn: string;
+  relatedTitle: string;
+  relatedDesc: string;
+  relatedBtn: string;
+  studyPlanTitle: string;
+  studyPlanDesc: string;
+  milestone: string;
+  certificateTitle: string;
+  certificateDesc: string;
+  certificationBadge: string;
+}
+
+const LABELS_BY_LOCALE: Record<'ar' | 'en' | 'fr', CourseLabels> = {
+  ar: {
+    back: 'العودة لجميع البرامج الدراسية',
+    duration: 'مدة المقرر',
+    level: 'المستوى الأكاديمي',
+    syllabus: 'الكتاب المنهجي',
+    delivery: 'نظام التعليم',
+    deliveryVal: 'حصة فردية مباشرة (معلم لطالب)',
+    importance: 'أهمية المقرر وأبعاده العلمية',
+    learnTitle: 'المحاور العلمية في هذا المسار',
+    outcomesTitle: 'مخرجات التعلم والملكات المكتسبة',
+    howItWorks: 'منهجية التلقي ونظام الدراسة',
+    ctaTitle: 'ابدأ تحصيلك العلمي بجلسة تقييم مجانية',
+    ctaDesc: 'سجل الآن للقاء أحد شيوخنا ومنسقينا الأكاديميين لتحديد مستواك الحالي وتصميم خطتك الدراسية المخصصة.',
+    ctaBtn: 'احجز جلسة التقييم المجانية',
+    heroCta: 'احجز تقييمك المجاني',
+    contactBtn: 'تواصل مع الدعم الأكاديمي',
+    relatedTitle: 'مقررات تراثية متممة ذات صلة',
+    relatedDesc: 'علوم ومتون شقيقة تدعم حصيلتك وتوسع آفاق الفهم الأصولي واللغوي لديك.',
+    relatedBtn: 'تفاصيل المقرر',
+    studyPlanTitle: 'خريطة المنهج والترقي العلمي',
+    studyPlanDesc: 'تفصيل مراحل التحصيل والمسائل المقررة في هذا المسار الدراسي لتأصيل الفهم المتكامل.',
+    milestone: 'المرحلة',
+    certificateTitle: 'الإجازة الأكاديمية والشهادة المعتمدة',
+    certificateDesc: 'بعد إتمام دراسة المقرر واجتياز الاختبار الشفهي النهائي، يمنح الطالب سنداً متصلاً أو شهادة تخرج معتمدة من شيوخنا الأزهريين.',
+    certificationBadge: 'إسناد متصل وإجازة معتمدة',
+  },
+  en: {
+    back: 'Back to Academic Programs',
+    duration: 'Course Duration',
+    level: 'Academic Level',
+    syllabus: 'Core Manual',
+    delivery: 'Delivery Method',
+    deliveryVal: '1-on-1 Private Live Tuition',
+    importance: 'Scholarly Importance of this Course',
+    learnTitle: 'Core Curriculum Breakdown',
+    outcomesTitle: 'Key Learning Outcomes',
+    howItWorks: 'Our Pedagogy & Traditional Reception',
+    ctaTitle: 'Begin Your Scholarly Journey with a Free Assessment',
+    ctaDesc: 'Meet with one of our academic coordinators to evaluate your current level, tailor your syllabus, and schedule weekly live classes.',
+    ctaBtn: 'Schedule Free Assessment',
+    heroCta: 'Book Free Trial',
+    contactBtn: 'Contact Academic Office',
+    relatedTitle: 'Complementary Scholarly Courses',
+    relatedDesc: 'Sciences and classical treatises that reinforce your core curriculum and broaden your mastery.',
+    relatedBtn: 'Course Details',
+    studyPlanTitle: 'Academic Curriculum Roadmap',
+    studyPlanDesc: 'A structured breakdown of the modules and milestones guiding your progress through this course.',
+    milestone: 'Module',
+    certificateTitle: 'Academic Certification & Isnad',
+    certificateDesc: 'Upon completing the syllabus and passing the oral examination, students receive a traditional connected Isnad (Ijaza) or verified certificate.',
+    certificationBadge: 'Verified Traditional Ijaza',
+  },
+  fr: {
+    back: 'Retour aux Programmes Académiques',
+    duration: 'Durée du Cours',
+    level: 'Niveau Académique',
+    syllabus: "Manuel d'Étude",
+    delivery: 'Format du Cours',
+    deliveryVal: 'Cours Particulier Direct 1-à-1',
+    importance: 'Importance Académique de ce Cours',
+    learnTitle: 'Ce Que Vous Allez Maîtriser',
+    outcomesTitle: 'Compétences & Objectifs Atteints',
+    howItWorks: 'Notre Méthodologie & Transmission',
+    ctaTitle: 'Commencez par une Évaluation Gratuite',
+    ctaDesc: "Rencontrez l'un de nos coordinateurs académiques pour évaluer votre niveau, personnaliser votre programme et fixer vos horaires.",
+    ctaBtn: 'Réserver Votre Évaluation',
+    heroCta: 'Essai Gratuit',
+    contactBtn: 'Contacter le Bureau Académique',
+    relatedTitle: 'Cours Académiques Complémentaires',
+    relatedDesc: 'Sciences et traités classiques pour approfondir votre cursus et élargir vos horizons.',
+    relatedBtn: 'Détails du Cours',
+    studyPlanTitle: "Plan d'Études & Progression",
+    studyPlanDesc: "Détails des étapes de progression et critères d'évaluation pour maîtriser ce programme.",
+    milestone: 'Étape',
+    certificateTitle: 'Certification Académique & Isnad',
+    certificateDesc: "Après avoir terminé le texte et réussi l'examen oral final, l'étudiant reçoit une Ijaza traditionnelle avec Isnad ou un certificat validé.",
+    certificationBadge: 'Ijaza Académique Vérifiée',
+  },
 };
 
 export default async function CourseDetailPage({ params }: CourseDetailProps) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
+  const loc = normalizeLocale(locale);
 
   // 1. Fetch course from Supabase
   const supabase = createStaticClient();
@@ -127,46 +302,46 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
 
   // 2. Fetch static fallback course
   const staticSlug = getStaticSlug(slug);
-  const staticCourse = COURSES_DATABASE[locale]?.[staticSlug] || COURSES_DATABASE.en?.[staticSlug];
+  const staticCourse = COURSES_DATABASE[loc]?.[staticSlug] || COURSES_DATABASE.en?.[staticSlug];
 
   let course: CourseDbItem | null = null;
 
   if (staticCourse) {
-    const dbWhatYouLearn = dbCourse?.what_you_learn?.[locale] || dbCourse?.what_you_learn?.en;
-    const dbOutcomes = dbCourse?.outcomes?.[locale] || dbCourse?.outcomes?.en;
-    const dbStudyPlan = dbCourse?.study_plan?.[locale] || dbCourse?.study_plan?.en;
+    const dbWhatYouLearn = dbCourse?.what_you_learn?.[loc] || dbCourse?.what_you_learn?.en;
+    const dbOutcomes = dbCourse?.outcomes?.[loc] || dbCourse?.outcomes?.en;
+    const dbStudyPlan = dbCourse?.study_plan?.[loc] || dbCourse?.study_plan?.en;
 
     course = {
       ...staticCourse,
-      title: dbCourse ? (dbCourse.title?.[locale] || dbCourse.title?.en || staticCourse.title) : staticCourse.title,
-      tagline: dbCourse ? (dbCourse.short_description?.[locale] || dbCourse.short_description?.en || staticCourse.tagline) : staticCourse.tagline,
+      title: dbCourse ? (dbCourse.title?.[loc] || dbCourse.title?.en || staticCourse.title) : staticCourse.title,
+      tagline: dbCourse ? (dbCourse.short_description?.[loc] || dbCourse.short_description?.en || staticCourse.tagline) : staticCourse.tagline,
       image: dbCourse ? (dbCourse.image_url || staticCourse.image) : staticCourse.image,
-      duration: dbCourse ? (dbCourse.duration?.[locale] || dbCourse.duration?.en || staticCourse.duration) : staticCourse.duration,
-      importance: dbCourse ? (dbCourse.full_description?.[locale] || dbCourse.full_description?.en || staticCourse.importance) : staticCourse.importance,
-      syllabus: dbCourse ? (dbCourse.instructor?.[locale] || dbCourse.instructor?.en || staticCourse.syllabus) : staticCourse.syllabus,
-      whatYouLearn: (dbWhatYouLearn && dbWhatYouLearn.length > 0) ? dbWhatYouLearn : staticCourse.whatYouLearn,
-      outcomes: (dbOutcomes && dbOutcomes.length > 0) ? dbOutcomes : staticCourse.outcomes,
-      studyPlan: (dbStudyPlan && dbStudyPlan.length > 0) ? dbStudyPlan : staticCourse.studyPlan,
+      duration: dbCourse ? (dbCourse.duration?.[loc] || dbCourse.duration?.en || staticCourse.duration) : staticCourse.duration,
+      importance: dbCourse ? (dbCourse.full_description?.[loc] || dbCourse.full_description?.en || staticCourse.importance) : staticCourse.importance,
+      syllabus: dbCourse ? (dbCourse.instructor?.[loc] || dbCourse.instructor?.en || staticCourse.syllabus) : staticCourse.syllabus,
+      whatYouLearn: dbWhatYouLearn && dbWhatYouLearn.length > 0 ? dbWhatYouLearn : staticCourse.whatYouLearn,
+      outcomes: dbOutcomes && dbOutcomes.length > 0 ? dbOutcomes : staticCourse.outcomes,
+      studyPlan: dbStudyPlan && dbStudyPlan.length > 0 ? dbStudyPlan : staticCourse.studyPlan,
     };
   } else if (dbCourse) {
     const track = getTrackFromSlug(dbCourse.slug);
-    const dbWhatYouLearn = dbCourse.what_you_learn?.[locale] || dbCourse.what_you_learn?.en || [];
-    const dbOutcomes = dbCourse.outcomes?.[locale] || dbCourse.outcomes?.en || [];
-    const dbStudyPlan = dbCourse.study_plan?.[locale] || dbCourse.study_plan?.en || [];
+    const dbWhatYouLearn = dbCourse.what_you_learn?.[loc] || dbCourse.what_you_learn?.en || [];
+    const dbOutcomes = dbCourse.outcomes?.[loc] || dbCourse.outcomes?.en || [];
+    const dbStudyPlan = dbCourse.study_plan?.[loc] || dbCourse.study_plan?.en || [];
 
     course = {
-      title: dbCourse.title?.[locale] || dbCourse.title?.en || '',
-      tagline: dbCourse.short_description?.[locale] || dbCourse.short_description?.en || '',
-      path: getTrackTitle(track, locale),
-      image: dbCourse.image_url || '/images/course_default.png',
-      duration: dbCourse.duration?.[locale] || dbCourse.duration?.en || '',
-      level: locale === 'ar' ? 'تأصيلي' : (locale === 'fr' ? 'Fondations' : 'Core'),
-      syllabus: dbCourse.instructor?.[locale] || dbCourse.instructor?.en || '',
-      importance: dbCourse.full_description?.[locale] || dbCourse.full_description?.en || '',
+      title: dbCourse.title?.[loc] || dbCourse.title?.en || '',
+      tagline: dbCourse.short_description?.[loc] || dbCourse.short_description?.en || '',
+      path: getTrackTitle(track, loc),
+      image: dbCourse.image_url || '/images/course_quran.webp',
+      duration: dbCourse.duration?.[loc] || dbCourse.duration?.en || '',
+      level: loc === 'ar' ? 'تأصيلي' : loc === 'fr' ? 'Fondations' : 'Core',
+      syllabus: dbCourse.instructor?.[loc] || dbCourse.instructor?.en || '',
+      importance: dbCourse.full_description?.[loc] || dbCourse.full_description?.en || '',
       whatYouLearn: dbWhatYouLearn,
       outcomes: dbOutcomes,
       relatedSlugs: [],
-      studyPlan: dbStudyPlan
+      studyPlan: dbStudyPlan,
     };
   }
 
@@ -174,724 +349,650 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
     notFound();
   }
 
-  const isRtl = locale === 'ar';
-
-  const labelsByLocale: Record<string, any> = {
-    ar: {
-      back: '← العودة لجميع البرامج الدراسية',
-      duration: 'مدة المقرر',
-      level: 'المستوى الأكاديمي',
-      syllabus: 'الكتاب المنهجي',
-      delivery: 'نظام التعليم',
-      deliveryVal: 'تعليم فردي مباشر 1-on-1',
-      importance: 'أهمية هذا المقرر وأبعاده العلمية',
-      learnTitle: 'ماذا سيتعلم طالب العلم في هذا المسار؟',
-      outcomesTitle: 'مخرجات التعلم والملكات المكتسبة',
-      howItWorks: 'منهجية التلقي ونظام الدراسة بالأكاديمية',
-      ctaTitle: 'ابدأ تحصيلك العلمي بجلسة تقييم مجانية بالكامل',
-      ctaDesc: 'سجل الآن للقاء أحد شيوخنا ومنسقينا الأكاديميين لتحديد مستواك الحالي وتصميم خطتك الدراسية المخصصة وتنسيق مواعيد حصصك الأسبوعية.',
-      ctaBtn: 'احجز جلسة التقييم المجانية الآن',
-      contactBtn: 'تواصل مع الدعم الأكاديمي',
-      relatedTitle: 'مقررات تراثية متممة ذات صلة',
-      relatedDesc: 'علوم ومتون شقيقة تدعم حصيلتك وتوسع آفاق الفهم الأصولي واللغوي لديك.',
-      relatedBtn: 'تفاصيل المقرر',
-      studyPlanTitle: 'المنهج الدراسي والترقي العلمي للمقرر',
-      studyPlanDesc: 'تفصيل مراحل التحصيل والمسائل المقررة في هذا المسار الدراسي لتأصيل الفهم المتكامل.',
-      milestone: 'المرحلة',
-      certificateTitle: 'الإجازة الأكاديمية والشهادة المعتمدة',
-      certificateDesc: 'بعد إتمام دراسة المقرر واجتياز الاختبار الشفهي النهائي بنجاح، يمنح الطالب سنداً متصلاً أو شهادة تخرج معتمدة من شيوخنا الأزهريين.',
-      certificationBadge: 'إسناد متصل وإجازة شرعية معتمدة'
-    },
-    en: {
-      back: '← Back to Academic Programs',
-      duration: 'Course Duration',
-      level: 'Academic Level',
-      syllabus: 'Core Manual',
-      delivery: 'Delivery Method',
-      deliveryVal: '1-on-1 Private Live Tuition',
-      importance: 'Scholarly Importance of this Course',
-      learnTitle: 'Core Curriculum Breakdown',
-      outcomesTitle: 'Key Learning Outcomes',
-      howItWorks: 'Our Pedagogy & Traditional Recitation',
-      ctaTitle: 'Begin Your Scholarly Journey with a Free Assessment',
-      ctaDesc: 'Meet with one of our academic coordinators to evaluate your current level, custom-tailor your syllabus, and fix your weekly classes.',
-      ctaBtn: 'Schedule Your Free Assessment Now',
-      contactBtn: 'Contact Academic Office',
-      relatedTitle: 'Complementary Scholarly Courses',
-      relatedDesc: 'Sciences and treatises that support your core curriculum and expand your traditional horizons.',
-      relatedBtn: 'Course Details',
-      studyPlanTitle: 'Academic Curriculum Roadmap',
-      studyPlanDesc: 'A detailed breakdown of the modules and stages required to complete this syllabus.',
-      milestone: 'Module',
-      certificateTitle: 'Academic Certification & Isnad',
-      certificateDesc: 'Upon completing the text and passing the final oral examination, the student receives a traditional Ijaza with a connected chain of transmission (Isnad) or a verified graduation certificate.',
-      certificationBadge: 'Traditional Verified Ijaza'
-    },
-    fr: {
-      back: "← Retour aux Programmes Académiques",
-      duration: "Durée du Cours",
-      level: "Niveau Académique",
-      syllabus: "Manuel d'Étude",
-      delivery: "Format du Cours",
-      deliveryVal: "Cours Particulier Direct 1-à-1",
-      importance: "Importance Académique de ce Cours",
-      learnTitle: "Ce Que Vous Allez Maîtriser",
-      outcomesTitle: "Compétences & Objectifs Atteints",
-      howItWorks: "Notre Méthodologie & Transmission Traditionnelle",
-      ctaTitle: "Commencez par une Évaluation Gratuite",
-      ctaDesc: "Rencontrez l'un de nos coordinateurs académiques pour évaluer votre niveau, personnaliser votre programme et fixer vos horaires.",
-      ctaBtn: "Réserver Votre Évaluation Gratuite",
-      contactBtn: "Contacter le Bureau Académique",
-      relatedTitle: "Cours Académiques Complémentaires",
-      relatedDesc: "Sciences et traités classiques pour élargir vos horizons théologiques et linguistiques.",
-      relatedBtn: "Détails du Cours",
-      studyPlanTitle: "Plan d'Études & Progression",
-      studyPlanDesc: "Détails des étapes de progression et critères d'évaluation pour terminer ce programme.",
-      milestone: "Étape",
-      certificateTitle: "Certification Académique & Isnad",
-      certificateDesc: "Après avoir terminé le texte et réussi l'examen oral final, l'étudiant reçoit une Ijaza traditionnelle avec Isnad ou un certificat de réussite validé.",
-      certificationBadge: "Ijaza Académique Vérifiée"
-    }
-  };
-
-  const labels = labelsByLocale[locale] || labelsByLocale.en;
+  const isRtl = loc === 'ar';
+  const labels = LABELS_BY_LOCALE[loc];
 
   const steps = [
     {
       num: '01',
-      title: isRtl ? 'جلسة تقييم مجانية' : (locale === 'fr' ? 'Évaluation Gratuite' : 'Free Assessment'),
-      desc: isRtl ? 'جلسة تعارف وتقييم مستوى مدتها 30 دقيقة عبر زووم لتحديد منطلق الدراسة.' : (locale === 'fr' ? 'Une séance Zoom de 30 minutes pour évaluer votre niveau et planifier vos objectifs.' : 'A 30-minute Zoom session to evaluate your current level and custom map your targets.')
+      title: isRtl ? 'جلسة تقييم مجانية' : loc === 'fr' ? 'Évaluation Gratuite' : 'Free Assessment',
+      desc: isRtl
+        ? 'جلسة تعارف وتقييم مستوى عبر زووم لتحديد منطلق الدراسة وأهدافك.'
+        : loc === 'fr'
+          ? 'Une séance Zoom de 30 minutes pour évaluer votre niveau et planifier vos objectifs.'
+          : 'A 30-minute Zoom session to evaluate your current level and map your study targets.',
     },
     {
       num: '02',
-      title: isRtl ? 'اختيار المعلم والجدول' : (locale === 'fr' ? 'Tuteur & Horaires' : 'Tutor & Schedule Match'),
-      desc: isRtl ? 'تنسيق كامل للمواعيد واختيار المعلم الأزهري المجاز الأنسب لأهدافك ولغتك.' : (locale === 'fr' ? 'Choisissez vos horaires hebdomadaires et soyez mis en relation avec le tuteur certifié le plus adapté.' : 'Choose your optimal weekly hours and match with the certified scholar best suited for you.')
+      title: isRtl ? 'اختيار المعلم والجدول' : loc === 'fr' ? 'Tuteur & Horaires' : 'Tutor & Schedule Match',
+      desc: isRtl
+        ? 'تنسيق كامل للمواعيد واختيار المعلم الأزهري المجاز الأنسب لأهدافك ولغتك.'
+        : loc === 'fr'
+          ? 'Choisissez vos horaires hebdomadaires et soyez mis en relation avec le tuteur adapté.'
+          : 'Select your ideal weekly hours and match with the certified Azhari scholar suited to you.',
     },
     {
       num: '03',
-      title: isRtl ? 'حصص فردية مباشرة' : (locale === 'fr' ? 'Classes Privées en Direct' : 'Private Live Classes'),
-      desc: isRtl ? 'تلقٍ مباشر وصيانة للسند عبر غرف زووم خاصة، مع مرونة تامة في التعديل والتعويض.' : (locale === 'fr' ? 'Transmission directe et interactive via Zoom avec une flexibilité totale de planification.' : 'Direct traditional transmission in private online sessions with full scheduling flexibility.')
+      title: isRtl ? 'حصص فردية مباشرة' : loc === 'fr' ? 'Classes Privées en Direct' : 'Private Live Classes',
+      desc: isRtl
+        ? 'تلقٍ مباشر وصيانة للسند عبر غرف زووم خاصة، مع مرونة تامة في التعديل.'
+        : loc === 'fr'
+          ? 'Transmission directe et interactive via Zoom avec une flexibilité totale.'
+          : 'Direct traditional transmission in private 1-on-1 sessions with flexible scheduling.',
     },
     {
       num: '04',
-      title: isRtl ? 'متابعة واختبارات' : (locale === 'fr' ? 'Suivi & Évaluation' : 'Tracking & Evaluation'),
-      desc: isRtl ? 'تقارير أداء دورية واختبارات فقهية أو قرآنية للحصول على الإجازة المعتمدة.' : (locale === 'fr' ? 'Rapports périodiques et examens finaux menant à une certification ou Ijaza reconnue.' : 'Periodic reports, oral reviews, and traditional exams culminating in verified Ijazat.')
-    }
+      title: isRtl ? 'متابعة واختبارات' : loc === 'fr' ? 'Suivi & Évaluation' : 'Tracking & Evaluation',
+      desc: isRtl
+        ? 'تقارير أداء دورية واختبارات شفهية للحصول على الإجازة أو الشهادة المعتمدة.'
+        : loc === 'fr'
+          ? 'Rapports périodiques et examens finaux menant à une certification ou Ijaza.'
+          : 'Periodic reports, oral reviews, and traditional exams culminating in verified Ijazat.',
+    },
   ];
 
   const relatedCourses = (course.relatedSlugs || [])
-    .map(relSlug => {
+    .map((relSlug) => {
       const staticRelSlug = getStaticSlug(relSlug);
       return {
         slug: relSlug,
-        data: COURSES_DATABASE[locale]?.[staticRelSlug] || COURSES_DATABASE.en?.[staticRelSlug]
+        data: COURSES_DATABASE[loc]?.[staticRelSlug] || COURSES_DATABASE.en?.[staticRelSlug],
       };
     })
-    .filter(item => item.data !== undefined);
+    .filter((item) => item.data !== undefined);
+
+  const heroImageSrc = resolveOptimizedImage(course.image, '/images/course_quran.webp');
 
   return (
-    <article className="relative min-h-screen bg-[#FDFCF9] text-midnight overflow-x-hidden selection:bg-gold-hi/30">
-      
-      {/* Background elegant pattern watermark */}
-      <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:110px_110px] opacity-[0.015] pointer-events-none" />
+    <article className="relative min-h-screen bg-[#FDFAF3] text-midnight overflow-x-clip selection:bg-gold-hi/30">
+      {/* ── SECTION 1: COMPACT PRESTIGE HERO (FITS CLEANLY IN ONE SCREEN ON DEEP MIDNIGHT) ── */}
+      <section className="relative pt-24 lg:pt-28 pb-12 lg:pb-16 bg-[#091521] text-parchment border-b border-gold-hi/25 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-[#162742] via-[#101E35] to-[#091521] pointer-events-none" aria-hidden="true" />
+        <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:70px_70px] opacity-[0.05] filter invert pointer-events-none" aria-hidden="true" />
+        <div className="absolute -left-20 top-10 w-80 h-80 bg-[#D4A843]/[0.11] rounded-full blur-[110px] animate-soft-pulse pointer-events-none" aria-hidden="true" />
+        <div className="absolute right-10 -bottom-20 w-80 h-80 bg-[#3A68B8]/[0.16] rounded-full blur-[110px] animate-soft-pulse pointer-events-none" aria-hidden="true" />
 
-      {/* ── SECTION 1: PRESTIGIOUS MANUSCRIPT HERO (DARK BLUE) ── */}
-      <section className="relative pt-44 pb-32 bg-[#22314b] text-white border-b border-gold/20 overflow-hidden">
-        
-        {/* Subtle geometric star grid */}
-        <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:55px_55px] opacity-[0.03] pointer-events-none" />
-        
-        {/* Ambient glows */}
-        <div className="absolute -left-20 -top-20 w-96 h-96 bg-gold-hi/5 rounded-full filter blur-[100px] pointer-events-none animate-pulse-slow" />
-        <div className="absolute right-10 -bottom-20 w-96 h-96 bg-gold/5 rounded-full filter blur-[100px] pointer-events-none" />
-        
-        {/* Thin top gold line */}
-        <div className="absolute top-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-transparent via-gold-hi/40 to-transparent" />
-
-        <div className="max-w-6xl mx-auto px-6 relative z-10 text-start">
-          
-          {/* Back button */}
-          <div className="mb-12">
+        <div className="pf-wrap relative z-10 text-start">
+          {/* Compact Back Navigation */}
+          <MotionReveal immediate className="mb-5">
             <Link
-              href={`/${locale}/programs`}
-              className={`inline-flex items-center gap-3 text-xs font-bold text-gold-champagne hover:text-gold transition-colors duration-200 group ${
-                isRtl ? 'flex-row-reverse' : ''
-              }`}
+              href={localePath(loc, '/programs')}
+              className="inline-flex items-center gap-2 text-[13px] font-semibold text-[#D4A843] hover:text-[#FDFAF3] transition-colors duration-200 group"
             >
-              <span className="p-1.5 rounded-full border border-gold-muted/30 bg-white/5 transition-transform group-hover:scale-110">
-                {isRtl ? <ChevronRight size={14} className="text-gold-hi" /> : <ChevronLeft size={14} className="text-gold-hi" />}
+              <span className="w-7 h-7 rounded-full border border-[#D4A843]/35 bg-white/[0.06] flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
+                {isRtl ? (
+                  <ChevronRight size={14} className="text-[#D4A843]" aria-hidden="true" />
+                ) : (
+                  <ChevronLeft size={14} className="text-[#D4A843]" aria-hidden="true" />
+                )}
               </span>
-              <span className={`tracking-wider ${isRtl ? 'font-cairo' : 'font-dm'}`}>{labels.back}</span>
+              <span className={isRtl ? 'font-cairo' : 'font-dm'}>{labels.back}</span>
             </Link>
-          </div>
+          </MotionReveal>
 
-          {/* Golden Arched Layout Frame Container */}
-          <div className="border border-gold-hi/15 rounded-[2.5rem] bg-white/[0.01] backdrop-blur-sm p-8 md:p-12 relative overflow-hidden shadow-2xl">
-            
+          {/* Frosted Midnight Hero Frame */}
+          <MotionStagger
+            immediate
+            className="glass-dark-card border border-[#D4A843]/30 rounded-[2rem] p-6 lg:p-8 relative overflow-hidden shadow-[0_24px_64px_rgba(0,0,0,0.42)]"
+          >
             {/* Fine ornamental corners */}
-            <div className="absolute top-4 left-4 w-6 h-6 border-t border-l border-gold-hi/30" />
-            <div className="absolute top-4 right-4 w-6 h-6 border-t border-r border-gold-hi/30" />
-            <div className="absolute bottom-4 left-4 w-6 h-6 border-b border-l border-gold-hi/30" />
-            <div className="absolute bottom-4 right-4 w-6 h-6 border-b border-r border-gold-hi/30" />
+            <div className="absolute top-3.5 left-3.5 w-5 h-5 border-t border-l border-[#D4A843]/35 pointer-events-none" aria-hidden="true" />
+            <div className="absolute top-3.5 right-3.5 w-5 h-5 border-t border-r border-[#D4A843]/35 pointer-events-none" aria-hidden="true" />
+            <div className="absolute bottom-3.5 left-3.5 w-5 h-5 border-b border-l border-[#D4A843]/35 pointer-events-none" aria-hidden="true" />
+            <div className="absolute bottom-3.5 right-3.5 w-5 h-5 border-b border-r border-[#D4A843]/35 pointer-events-none" aria-hidden="true" />
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-              
-              {/* Left Column: Title and Details */}
-              <div className="lg:col-span-7 space-y-6">
-                
-                {/* Pathway Tag */}
-                <span className={`inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] font-extrabold px-4 py-2 rounded-full border border-gold-hi/30 bg-gold-hi/10 text-gold-hi ${
-                  isRtl ? 'font-cairo' : 'font-dm'
-                }`}>
-                  <Sparkles size={11} className="animate-pulse" />
-                  <span>{course.path}</span>
-                </span>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-9 items-center">
+              {/* Left Column: Title, Tagline, Full 2×2 Metadata (Zero Clipping) & CTAs */}
+              <div className="lg:col-span-7 space-y-4">
+                <MotionItem>
+                  <span
+                    className={`inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] font-bold px-3.5 py-1.5 rounded-full border border-[#D4A843]/35 bg-[#D4A843]/12 text-[#D4A843] ${
+                      isRtl ? 'font-cairo' : 'font-dm'
+                    }`}
+                  >
+                    <BookOpen size={12} aria-hidden="true" />
+                    <span>{course.path}</span>
+                  </span>
+                </MotionItem>
 
-                {/* Course Main Title */}
-                <h1 className={`text-hero leading-tight bg-gradient-to-r from-white via-gold-champagne to-[#FFE0B2] bg-clip-text text-transparent font-bold tracking-tight ${
-                  isRtl ? 'font-amiri text-5xl md:text-6xl font-bold' : 'font-cormorant text-4xl md:text-5xl font-bold'
-                }`}>
-                  {course.title}
-                </h1>
+                <MotionItem>
+                  <h1
+                    className={`pf-type-h1 text-[#FDFAF3] font-bold leading-tight ${
+                      isRtl ? 'font-amiri' : 'font-cormorant'
+                    }`}
+                  >
+                    {course.title}
+                  </h1>
+                </MotionItem>
 
-                {/* Subtitle / Tagline */}
-                <p className={`text-stone-300 text-sm md:text-base max-w-xl font-normal leading-relaxed ${
-                  isRtl ? 'font-noto' : 'font-lora italic'
-                }`}>
-                  {course.tagline}
-                </p>
+                <MotionItem>
+                  <p
+                    className={`text-[14.5px] md:text-[15px] text-[#F2ECD8]/88 max-w-xl leading-relaxed ${
+                      isRtl ? 'font-cairo' : 'font-dm'
+                    }`}
+                  >
+                    {course.tagline}
+                  </p>
+                </MotionItem>
 
-                {/* stats grid */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-6 max-w-2xl">
-                  
-                  <div className="p-4 border border-white/[0.06] bg-white/[0.02] rounded-2xl space-y-1 group hover:border-gold-hi/25 hover:bg-white/[0.04] transition-all duration-300">
-                    <span className="block text-[8px] uppercase tracking-wider text-stone-400 font-bold font-dm">
-                      {labels.duration}
-                    </span>
-                    <span className={`block text-xs text-gold-champagne font-extrabold ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                      {course.duration}
-                    </span>
+                {/* 2×2 Metadata Grid — Full Legible Text, Zero Truncation */}
+                <MotionItem>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                    <div className="px-4 py-3 border border-[#D4A843]/22 bg-white/[0.04] rounded-2xl hover:border-[#D4A843]/50 transition-colors">
+                      <span className={`block text-[11px] uppercase tracking-wider text-[#D4A843] font-bold mb-0.5 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                        {labels.duration}
+                      </span>
+                      <span className={`block text-[13.5px] text-[#FDFAF3] font-semibold leading-snug ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                        {course.duration}
+                      </span>
+                    </div>
+
+                    <div className="px-4 py-3 border border-[#D4A843]/22 bg-white/[0.04] rounded-2xl hover:border-[#D4A843]/50 transition-colors">
+                      <span className={`block text-[11px] uppercase tracking-wider text-[#D4A843] font-bold mb-0.5 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                        {labels.level}
+                      </span>
+                      <span className={`block text-[13.5px] text-[#FDFAF3] font-semibold leading-snug ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                        {course.level}
+                      </span>
+                    </div>
+
+                    <div className="px-4 py-3 border border-[#D4A843]/22 bg-white/[0.04] rounded-2xl hover:border-[#D4A843]/50 transition-colors">
+                      <span className={`block text-[11px] uppercase tracking-wider text-[#D4A843] font-bold mb-0.5 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                        {labels.syllabus}
+                      </span>
+                      <span className={`block text-[13.5px] text-[#FDFAF3] font-semibold leading-snug ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                        {course.syllabus}
+                      </span>
+                    </div>
+
+                    <div className="px-4 py-3 border border-[#D4A843]/22 bg-white/[0.04] rounded-2xl hover:border-[#D4A843]/50 transition-colors">
+                      <span className={`block text-[11px] uppercase tracking-wider text-[#D4A843] font-bold mb-0.5 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                        {labels.delivery}
+                      </span>
+                      <span className={`block text-[13.5px] text-[#FDFAF3] font-semibold leading-snug ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                        {labels.deliveryVal}
+                      </span>
+                    </div>
                   </div>
+                </MotionItem>
 
-                  <div className="p-4 border border-white/[0.06] bg-white/[0.02] rounded-2xl space-y-1 group hover:border-gold-hi/25 hover:bg-white/[0.04] transition-all duration-300">
-                    <span className="block text-[8px] uppercase tracking-wider text-stone-400 font-bold font-dm">
-                      {labels.level}
-                    </span>
-                    <span className={`block text-xs text-white font-extrabold ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                      {course.level}
-                    </span>
+                {/* Primary Hero Actions */}
+                <MotionItem>
+                  <div className="flex flex-wrap items-center gap-3 pt-2">
+                    <Link
+                      href={localePath(loc, `/book?course=${encodeURIComponent(course.title)}`)}
+                      className={`btn-gold pf-control rounded-full uppercase tracking-wider font-bold hover:scale-[1.03] active:scale-[0.97] transition-all duration-300 ${
+                        isRtl ? 'font-cairo' : 'font-dm'
+                      }`}
+                    >
+                      <CalendarCheckSvg className="w-4 h-4 text-[#091521] shrink-0" />
+                      <span>{labels.heroCta}</span>
+                      {isRtl ? <ArrowLeft size={15} aria-hidden="true" /> : <ArrowRight size={15} aria-hidden="true" />}
+                    </Link>
+
+                    <Link
+                      href={localePath(loc, '/contact')}
+                      className={`pf-control rounded-full border border-[#D4A843]/45 bg-white/[0.06] text-[#FDFAF3] hover:border-[#D4A843] hover:bg-[#D4A843]/15 font-semibold transition-all duration-300 ${
+                        isRtl ? 'font-cairo' : 'font-dm'
+                      }`}
+                    >
+                      <span>{labels.contactBtn}</span>
+                    </Link>
                   </div>
-
-                  <div className="p-4 border border-white/[0.06] bg-white/[0.02] rounded-2xl space-y-1 group hover:border-gold-hi/25 hover:bg-white/[0.04] transition-all duration-300">
-                    <span className="block text-[8px] uppercase tracking-wider text-stone-400 font-bold font-dm">
-                      {labels.syllabus}
-                    </span>
-                    <span className={`block text-xs text-white font-extrabold truncate ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                      {course.syllabus}
-                    </span>
-                  </div>
-
-                  <div className="p-4 border border-white/[0.06] bg-white/[0.02] rounded-2xl space-y-1 group hover:border-gold-hi/25 hover:bg-white/[0.04] transition-all duration-300">
-                    <span className="block text-[8px] uppercase tracking-wider text-stone-400 font-bold font-dm">
-                      {labels.delivery}
-                    </span>
-                    <span className={`block text-xs text-gold-champagne font-extrabold ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                      {labels.deliveryVal}
-                    </span>
-                  </div>
-
-                </div>
-
+                </MotionItem>
               </div>
 
-              {/* Right Column: Hero Image Frame */}
-              <div className="lg:col-span-5 w-full flex justify-center lg:justify-end">
-                <div className="relative w-full max-w-sm aspect-[4/5] rounded-[2.5rem] p-3 bg-gradient-to-br from-gold-hi/20 via-white/5 to-transparent border border-white/[0.08] shadow-[0_30px_70px_rgba(0,0,0,0.6)] group">
-                  
-                  {/* Decorative golden window outline */}
-                  <div className="absolute inset-1.5 border border-gold-hi/20 rounded-[2.3rem] pointer-events-none z-10 transition-colors duration-300 group-hover:border-gold-hi/40" />
-
-                  {/* Main image */}
-                  <div className="relative w-full h-full rounded-[2.1rem] overflow-hidden bg-navy-deep">
+              {/* Right Column: Balanced Framed Manuscript Image */}
+              <MotionItem className="lg:col-span-5 w-full">
+                <div className="relative w-full h-[280px] sm:h-[330px] lg:h-[390px] rounded-[1.75rem] p-2.5 bg-gradient-to-br from-[#D4A843]/25 via-white/[0.06] to-transparent border border-[#D4A843]/30 shadow-[0_22px_54px_rgba(0,0,0,0.48)] group">
+                  <div className="relative w-full h-full rounded-[1.35rem] overflow-hidden bg-[#091521]">
                     <Image
-                      src={course.image}
+                      src={heroImageSrc}
                       alt={course.title}
                       fill
                       priority
-                      sizes="(max-width: 1024px) 100vw, 40vw"
-                      className="object-cover transition-transform duration-1000 group-hover:scale-105 pointer-events-none"
+                      sizes="(max-width: 1024px) 92vw, 40vw"
+                      className="object-cover transition-transform duration-700 group-hover:scale-105 pointer-events-none"
                     />
-                    
-                    {/* Dark bottom gradient overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#22314b] via-transparent to-transparent pointer-events-none" />
-                    
-                    {/* Logo watermark */}
-                    <div className="absolute right-4 bottom-4 w-12 h-12 bg-[url('/logo-new.webp')] bg-contain bg-no-repeat opacity-[0.12] filter invert pointer-events-none" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#091521]/80 via-transparent to-transparent pointer-events-none" aria-hidden="true" />
+                    <div className="absolute right-4 bottom-4 rtl:right-auto rtl:left-4 w-11 h-11 opacity-80 pointer-events-none">
+                      <Image
+                        src="/logo-new.webp"
+                        alt=""
+                        aria-hidden="true"
+                        width={44}
+                        height={44}
+                        className="w-11 h-11 object-contain"
+                      />
+                    </div>
                   </div>
-
-                  {/* Ambient backdrop glow */}
-                  <div className="absolute -inset-2 bg-gold-hi/5 rounded-[2.8rem] filter blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
                 </div>
-              </div>
-
+              </MotionItem>
             </div>
+          </MotionStagger>
+        </div>
 
-          </div>
-
+        <div className="absolute bottom-0 left-0 right-0 h-[2px] overflow-hidden pointer-events-none" aria-hidden="true">
+          <div className="w-full h-full bg-gradient-to-r from-transparent via-gold-hi/55 via-white/75 via-gold-hi/55 to-transparent bg-[length:200%_100%] animate-gold-shimmer" />
         </div>
       </section>
 
-      {/* ── SECTION 2: PATHWAY EDITORIAL DETAILS (PARCHMENT / LIGHT) ── */}
-      <section className="py-24 bg-[#FDFAF3] border-b border-gold-muted/12 relative z-10 text-start">
-        <div className="max-w-6xl mx-auto px-6">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-            
-            {/* Scholarly Importance Description */}
-            <div className="lg:col-span-7 space-y-12">
-              
-              <div className="p-8 md:p-10 bg-white border border-gold-muted/15 rounded-[2rem] shadow-[0_15px_45px_rgba(139,115,85,0.03)] space-y-6 relative overflow-hidden">
-                {/* Background art details */}
-                <div className="absolute -left-6 -top-6 w-24 h-24 bg-[url('/images/pattern-8star.svg')] bg-contain bg-no-repeat opacity-[0.01] pointer-events-none" />
-                
-                <div className="flex items-center gap-3.5 pb-4 border-b border-gold-muted/10">
-                  <Compass className="w-5 h-5 text-gold-hi shrink-0" />
-                  <h2 className={`text-sm font-bold uppercase tracking-wider text-midnight ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                    {labels.importance}
-                  </h2>
-                </div>
-
-                {/* Dropped cap styling for premium scholarly manuscript look */}
-                <p className={`text-sm md:text-base text-[#3E3831] leading-relaxed text-justify ${
-                  isRtl 
-                    ? 'font-noto first-letter:text-4xl first-letter:font-bold first-letter:text-gold-hi first-letter:float-right first-letter:ml-3' 
-                    : 'font-lora first-letter:text-4xl first-letter:font-bold first-letter:text-gold-hi first-letter:float-left first-letter:mr-3'
-                }`}>
-                  {course.importance}
-                </p>
-              </div>
-
-              {/* Curriculum Grid: What you learn */}
-              {course.whatYouLearn && course.whatYouLearn.length > 0 && (
-                <div className="space-y-6">
-                  <div className="flex items-center gap-3.5 pb-3 border-b border-gold-muted/10">
-                    <BookOpen className="w-5 h-5 text-gold-hi shrink-0" />
-                    <h2 className={`text-sm font-bold uppercase tracking-wider text-midnight ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                      {labels.learnTitle}
+      {/* ── SECTION 2: BALANCED 2-ROW EDITORIAL & CURRICULUM CARDS (ZERO LOPSIDED VOIDS) ── */}
+      <section className="py-14 lg:py-16 bg-[#FDFAF3] border-b border-gold-muted/15 relative z-10 text-start">
+        <div className="pf-wrap space-y-6">
+          {/* ROW 1: Scholarly Importance (7 cols) + Certification & Isnad Card (5 cols) — Balanced Height */}
+          <MotionStagger className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            {/* Scholarly Importance Card */}
+            <MotionItem className="lg:col-span-7 flex">
+              <div className="w-full p-6 lg:p-7 bg-white border border-gold-muted/20 rounded-3xl shadow-sm flex flex-col justify-between relative overflow-hidden">
+                <div>
+                  <div className="flex items-center gap-3 pb-3.5 mb-5 border-b border-gold-muted/15">
+                    <div className="w-9 h-9 rounded-xl bg-gold/10 border border-gold/25 flex items-center justify-center text-[#7A5C12] shrink-0">
+                      <Compass className="w-4 h-4" aria-hidden="true" />
+                    </div>
+                    <h2 className={`pf-type-h3 font-bold text-midnight ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
+                      {labels.importance}
                     </h2>
                   </div>
-                  
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {course.whatYouLearn.map((item, idx) => (
-                      <div 
-                        key={idx} 
-                        className="flex items-start gap-4 p-5 rounded-2xl bg-white border border-gold-muted/10 hover:border-gold/30 hover:bg-white/80 transition-all duration-300 group shadow-sm"
-                      >
-                        <span className="w-7 h-7 rounded-full bg-gold/5 border border-gold-muted/20 flex items-center justify-center text-[10px] text-gold-hi font-extrabold shrink-0 mt-0.5 select-none transition-all duration-300 group-hover:bg-[#0B132B] group-hover:text-gold-champagne group-hover:border-gold-hi">
-                          {idx + 1}
-                        </span>
-                        <span className={`text-xs text-[#3E3831] leading-relaxed ${isRtl ? 'font-noto' : 'font-lora'}`}>
-                          {item}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
 
-            </div>
-
-            {/* Sidebar outcomes panel and certificate */}
-            <div className="lg:col-span-5 space-y-8">
-              
-              {/* Outcomes Panel */}
-              {course.outcomes && course.outcomes.length > 0 && (
-                <div className="bg-gradient-to-br from-white to-[#FDFAF3] border border-gold-muted/15 rounded-3xl p-8 shadow-sm">
-                  <div className="flex items-center gap-3 pb-3 border-b border-gold-muted/10 mb-6">
-                    <Award className="w-5 h-5 text-gold-hi shrink-0" />
-                    <h2 className={`text-sm font-bold uppercase tracking-wider text-midnight ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                      {labels.outcomesTitle}
-                    </h2>
-                  </div>
-                  
-                  <ul className="space-y-6">
-                    {course.outcomes.map((out, idx) => (
-                      <li key={idx} className="space-y-1.5 group text-start">
-                        <div className="flex items-center gap-2.5">
-                          <span className="p-1 rounded-full bg-gold/10 border border-gold/25 text-gold-hi transition-transform duration-300 group-hover:scale-110">
-                            <Check size={11} className="stroke-[3]" />
-                          </span>
-                          <span className={`text-xs font-bold text-midnight ${isRtl ? 'font-cairo' : 'font-dm'}`}>{out.title}</span>
-                        </div>
-                        <p className={`text-[11px] text-[#554E45] leading-relaxed pl-7 rtl:pl-0 rtl:pr-7 ${isRtl ? 'font-noto' : 'font-lora'}`}>
-                          {out.desc}
-                        </p>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {/* Prestigious Certification Mock-up (Traditional Arched Border) */}
-              <div className="bg-[#22314b] text-white border border-gold/25 rounded-3xl p-7 relative overflow-hidden shadow-xl group">
-                <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:40px_40px] opacity-[0.02] pointer-events-none" />
-                
-                {/* Certification Badge */}
-                <span className={`absolute top-4 right-4 text-[8px] uppercase tracking-widest font-extrabold text-gold-hi border border-gold-hi/30 bg-gold-hi/10 px-2.5 py-1 rounded-full ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                  {labels.certificationBadge}
-                </span>
-                
-                <h3 className={`text-sm font-bold text-gold-champagne mb-3 mt-4 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                  {labels.certificateTitle}
-                </h3>
-                <p className={`text-[11px] text-[#A6ADB8] leading-relaxed mb-6 ${isRtl ? 'font-noto' : 'font-lora'}`}>
-                  {labels.certificateDesc}
-                </p>
-
-                {/* Ornamental border representation */}
-                <div className="border border-gold-hi/20 rounded-2xl p-4 bg-white/[0.02] relative overflow-hidden">
-                  <div className="absolute top-2 left-2 w-3 h-3 border-t border-l border-gold-hi/30" />
-                  <div className="absolute top-2 right-2 w-3 h-3 border-t border-r border-gold-hi/30" />
-                  <div className="absolute bottom-2 left-2 w-3 h-3 border-b border-l border-gold-hi/30" />
-                  <div className="absolute bottom-2 right-2 w-3 h-3 border-b border-r border-gold-hi/30" />
-                  
-                  <div className="text-center py-2 space-y-2">
-                    <span className="block text-[8px] uppercase tracking-[0.2em] text-gold-hi/60 font-bold font-dm">
-                      ACADEMY SANAD LICENSE
-                    </span>
-                    <span className="block text-xs font-amiri text-gold-champagne font-bold">
-                      شَهَادَةُ إِجَازَةٍ بِالسَّنَدِ الْمُتَّصِلِ
-                    </span>
-                    <span className="block text-[7px] text-stone/50 font-dm">
-                      AZHARI SCHOLARLY SUPERVISION
-                    </span>
-                  </div>
+                  <p className={`text-[14.5px] md:text-[15px] text-[#3A332A] leading-relaxed border-s-2 border-[#D4A843] ps-4 ${isRtl ? 'font-noto' : 'font-lora'}`}>
+                    {course.importance}
+                  </p>
                 </div>
 
-                <div className="w-full h-[1px] bg-gradient-to-r from-transparent via-gold-muted/30 to-transparent my-4" />
-                
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full border border-gold/30 bg-gold/5 flex items-center justify-center text-gold-hi transition-transform duration-500 group-hover:rotate-12">
-                    <Award size={14} />
-                  </div>
-                  <span className={`text-[10px] text-stone/80 font-bold uppercase tracking-wider ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                    {isRtl ? 'مستند بالتلقي الشفهي المباشر' : 'Verified via Oral Recitation'}
+                <div className="mt-6 pt-4 border-t border-gold-muted/15 flex flex-wrap items-center justify-between gap-3">
+                  <span className={`text-[12px] font-bold uppercase tracking-wider text-[#7A5C12] ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                    {isRtl ? 'إشراف علمي أزهري مباشر' : loc === 'fr' ? 'Supervision Académique Al-Azhar' : 'Direct Al-Azhar Academic Supervision'}
+                  </span>
+                  <span className={`text-[12px] font-semibold text-[#4A4035] ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                    {course.duration} · {course.level}
                   </span>
                 </div>
-
               </div>
+            </MotionItem>
 
-            </div>
+            {/* Academic Certification & Isnad Card (Midnight Glass) */}
+            <MotionItem className="lg:col-span-5 flex">
+              <div className="w-full bg-[#091521] text-parchment border border-gold-hi/30 rounded-3xl p-6 lg:p-7 relative overflow-hidden shadow-xl flex flex-col justify-between group">
+                <div className="absolute inset-0 bg-gradient-to-br from-[#162742] via-[#122038] to-[#091521] pointer-events-none" aria-hidden="true" />
+                <div className="absolute -top-10 -right-10 w-36 h-36 rounded-full bg-[#D4A843]/12 blur-3xl animate-soft-pulse pointer-events-none" aria-hidden="true" />
 
-          </div>
+                <div className="relative z-10">
+                  <span
+                    className={`inline-block text-[11px] uppercase tracking-wider font-bold text-[#D4A843] border border-[#D4A843]/35 bg-[#D4A843]/12 px-3 py-1 rounded-full mb-3 ${
+                      isRtl ? 'font-cairo' : 'font-dm'
+                    }`}
+                  >
+                    {labels.certificationBadge}
+                  </span>
+
+                  <h3 className={`pf-type-h3 font-bold text-[#FDFAF3] mb-2 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
+                    {labels.certificateTitle}
+                  </h3>
+                  <p className={`text-[13.5px] text-[#F2ECD8]/85 leading-relaxed mb-5 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                    {labels.certificateDesc}
+                  </p>
+                </div>
+
+                <div className="relative z-10 space-y-4">
+                  {/* Ornamental Ijaza Seal Box */}
+                  <div className="border border-[#D4A843]/30 rounded-2xl p-4 bg-white/[0.04] backdrop-blur-md text-center">
+                    <span className="block text-[11px] uppercase tracking-[0.16em] text-[#D4A843] font-bold font-dm mb-1">
+                      ACADEMY SANAD LICENSE
+                    </span>
+                    <span dir="rtl" className="block text-[16px] font-amiri text-[#FDFAF3] font-bold">
+                      شهادة إجازة بالسند المتصل
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2.5 pt-1">
+                    <div className="w-8 h-8 rounded-full border border-[#D4A843]/35 bg-[#D4A843]/12 flex items-center justify-center text-[#D4A843] shrink-0">
+                      <Award size={15} aria-hidden="true" />
+                    </div>
+                    <span className={`text-[12px] text-[#F2ECD8]/90 font-semibold ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                      {isRtl ? 'مستند بالتلقي الشفهي المباشر' : loc === 'fr' ? 'Certifié par récitation orale directe' : 'Verified via Direct Oral Recitation'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </MotionItem>
+          </MotionStagger>
+
+          {/* ROW 2: Core Curriculum Breakdown (7 cols) + Key Learning Outcomes (5 cols) — Balanced Grid */}
+          {((course.whatYouLearn && course.whatYouLearn.length > 0) || (course.outcomes && course.outcomes.length > 0)) && (
+            <MotionStagger className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+              {course.whatYouLearn && course.whatYouLearn.length > 0 && (
+                <MotionItem className="lg:col-span-7 flex">
+                  <div className="w-full bg-white border border-gold-muted/20 rounded-3xl p-6 lg:p-7 shadow-sm">
+                    <div className="flex items-center gap-3 pb-3.5 mb-5 border-b border-gold-muted/15">
+                      <div className="w-9 h-9 rounded-xl bg-gold/10 border border-gold/25 flex items-center justify-center text-[#7A5C12] shrink-0">
+                        <BookOpen className="w-4 h-4" aria-hidden="true" />
+                      </div>
+                      <h2 className={`pf-type-h3 font-bold text-midnight ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
+                        {labels.learnTitle}
+                      </h2>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      {course.whatYouLearn.map((item, idx) => (
+                        <div
+                          key={idx}
+                          className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#FDFAF3] border border-gold-muted/20 hover:border-gold/55 hover:bg-white transition-all duration-300 group"
+                        >
+                          <span className="w-7 h-7 rounded-full bg-white border border-gold-muted/30 flex items-center justify-center text-[12px] text-[#7A5C12] font-bold shrink-0 mt-0.5 transition-all duration-300 group-hover:bg-[#091521] group-hover:text-[#D4A843] group-hover:border-[#091521]">
+                            {idx + 1}
+                          </span>
+                          <span className={`text-[13.5px] text-[#3A332A] leading-snug ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                            {item}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </MotionItem>
+              )}
+
+              {course.outcomes && course.outcomes.length > 0 && (
+                <MotionItem className="lg:col-span-5 flex">
+                  <div className="w-full bg-white border border-gold-muted/20 rounded-3xl p-6 lg:p-7 shadow-sm">
+                    <div className="flex items-center gap-3 pb-3.5 mb-5 border-b border-gold-muted/15">
+                      <div className="w-9 h-9 rounded-xl bg-gold/10 border border-gold/25 flex items-center justify-center text-[#7A5C12] shrink-0">
+                        <Award className="w-4 h-4" aria-hidden="true" />
+                      </div>
+                      <h2 className={`pf-type-h3 font-bold text-midnight ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
+                        {labels.outcomesTitle}
+                      </h2>
+                    </div>
+
+                    <ul className="space-y-4">
+                      {course.outcomes.map((out, idx) => (
+                        <li key={idx} className="flex items-start gap-3 text-start group">
+                          <span className="w-6 h-6 rounded-full bg-gold/12 border border-gold/30 text-[#7A5C12] flex items-center justify-center shrink-0 mt-0.5 transition-transform duration-300 group-hover:scale-110">
+                            <Check size={12} className="stroke-[3]" aria-hidden="true" />
+                          </span>
+                          <div>
+                            <span className={`block text-[14px] font-bold text-midnight leading-snug mb-0.5 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                              {out.title}
+                            </span>
+                            <p className={`text-[13px] text-[#4A4035] leading-relaxed ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                              {out.desc}
+                            </p>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </MotionItem>
+              )}
+            </MotionStagger>
+          )}
         </div>
       </section>
 
-      {/* ── SECTION 3: VISUAL TIMELINE ROADMAP (PREMIUM DARK BLOCK) ── */}
+      {/* ── SECTION 3: VISUAL STUDY ROADMAP (MIDNIGHT GLASS TIMELINE) ── */}
       {course.studyPlan && course.studyPlan.length > 0 && (
-        <section className="py-24 bg-[#22314b] text-white relative z-10 border-t border-b border-gold/20 overflow-hidden text-start">
-          <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:65px_65px] opacity-[0.025] pointer-events-none" />
-          <div className="absolute -right-40 -top-40 w-96 h-96 bg-gold-hi/5 rounded-full filter blur-[100px] pointer-events-none" />
+        <section className="py-16 lg:py-20 bg-[#091521] text-parchment relative z-10 border-b border-gold-hi/20 overflow-hidden text-start">
+          <div className="absolute inset-0 bg-gradient-to-b from-[#091521] via-[#122038] to-[#091521] pointer-events-none" aria-hidden="true" />
+          <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:70px_70px] opacity-[0.05] filter invert pointer-events-none" aria-hidden="true" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] h-[280px] bg-[#D4A843]/[0.09] rounded-full blur-[120px] animate-soft-pulse pointer-events-none" aria-hidden="true" />
 
-          <div className="max-w-6xl mx-auto px-6 relative z-10">
-            
-            {/* Header */}
-            <div className="text-center mb-20 space-y-3">
-              <span className={`text-xs uppercase tracking-[0.2em] text-gold font-bold block ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                {labels.milestone}
-              </span>
-              <h2 className={`text-title text-gold-champagne font-bold ${isRtl ? 'font-amiri text-4xl' : 'font-cormorant text-4xl'}`}>
-                {labels.studyPlanTitle}
-              </h2>
-              <p className={`text-xs text-stone/60 max-w-xl mx-auto leading-relaxed ${isRtl ? 'font-noto' : 'font-lora'}`}>
-                {labels.studyPlanDesc}
-              </p>
-            </div>
+          <div className="pf-wrap relative z-10">
+            <MotionStagger className="text-center mb-12 space-y-2.5">
+              <MotionItem>
+                <span className={`pf-type-micro uppercase tracking-[0.2em] text-[#D4A843] font-bold block ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                  {labels.milestone}
+                </span>
+              </MotionItem>
+              <MotionItem>
+                <h2 className={`pf-type-h2 text-[#FDFAF3] font-bold ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
+                  {labels.studyPlanTitle}
+                </h2>
+              </MotionItem>
+              <MotionItem>
+                <p className={`text-[14px] md:text-[15px] text-[#F2ECD8]/85 max-w-2xl mx-auto leading-relaxed ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                  {labels.studyPlanDesc}
+                </p>
+              </MotionItem>
+            </MotionStagger>
 
-            {/* Connected Vertical Timeline Layout */}
-            <div className="relative max-w-4xl mx-auto">
-              
-              {/* central alignment line */}
-              <div className="absolute top-0 bottom-0 left-6 md:left-1/2 w-[1.5px] bg-gradient-to-b from-gold-hi/10 via-gold/40 to-gold-hi/10 -translate-x-1/2" />
-
-              <div className="space-y-12">
-                {course.studyPlan.map((step, idx) => {
-                  const isEven = idx % 2 === 0;
-                  return (
-                    <div key={idx} className={`relative flex flex-col md:flex-row items-start ${isEven ? 'md:flex-row-reverse' : ''} gap-8 md:gap-0`}>
-                      
-                      {/* timeline node badge */}
-                      <div className="absolute top-6 left-6 md:left-1/2 w-9 h-9 rounded-full bg-[#22314b] border border-gold-hi text-gold-hi flex items-center justify-center -translate-x-1/2 z-20 font-bold font-dm shadow-[0_0_12px_rgba(212,168,67,0.25)] transition-all duration-300 group-hover:scale-110">
-                        <span className="text-xs">0{idx + 1}</span>
+            {/* Clean Responsive 2-Column Roadmap Cards */}
+            <MotionStagger className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {course.studyPlan.map((step, idx) => (
+                <MotionItem key={idx} className="flex">
+                  <div className="w-full glass-dark-card border border-[#D4A843]/28 hover:border-[#D4A843]/65 rounded-2xl p-5 lg:p-6 relative overflow-hidden transition-all duration-300 group hover:-translate-y-1 shadow-lg">
+                    <div className="flex items-start gap-4">
+                      <div className="w-10 h-10 rounded-xl bg-[#D4A843] text-[#091521] flex items-center justify-center font-bold font-dm text-[14px] shrink-0 shadow-sm">
+                        0{idx + 1}
                       </div>
-
-                      {/* Timeline card container */}
-                      <div className={`w-full md:w-[45%] ${isEven ? 'md:pl-8' : 'md:pr-8'} pl-12 md:pl-0`}>
-                        <div className="bg-white/[0.02] backdrop-blur-md border border-white/[0.06] hover:border-gold-hi/45 rounded-3xl p-6 relative overflow-hidden transition-all duration-300 group hover:shadow-[0_15px_40px_rgba(212,168,67,0.08)]">
-                          
-                          {/* Shimmer top line */}
-                          <div className="absolute top-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-transparent via-gold-hi to-transparent scale-x-0 group-hover:scale-x-100 transition-transform duration-500" />
-                          
-                          {/* Large fading watermark step number */}
-                          <div className={`absolute -right-4 -bottom-6 text-[80px] font-bold text-gold-hi/[0.01] group-hover:text-gold-hi/[0.035] transition-colors duration-300 pointer-events-none select-none leading-none ${isRtl ? 'font-cairo' : 'font-cormorant'}`}>
-                            0{idx + 1}
-                          </div>
-
-                          <span className={`inline-block text-[9px] uppercase tracking-wider text-gold-hi/80 font-bold mb-2 font-dm`}>
-                            {labels.milestone} 0{idx + 1}
-                          </span>
-                          
-                          <h3 className={`text-sm font-bold text-white mb-2 group-hover:text-gold-champagne transition-colors duration-200 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                            {step.title}
-                          </h3>
-                          
-                          <p className={`text-[11px] text-[#A6ADB8] leading-relaxed ${isRtl ? 'font-noto' : 'font-lora'}`}>
-                            {step.desc}
-                          </p>
-                        </div>
+                      <div className="min-w-0">
+                        <span className={`inline-block text-[11px] uppercase tracking-wider text-[#D4A843] font-bold mb-1 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                          {labels.milestone} 0{idx + 1}
+                        </span>
+                        <h3 className={`pf-type-h3 font-bold text-[#FDFAF3] mb-1.5 group-hover:text-[#D4A843] transition-colors ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
+                          {step.title}
+                        </h3>
+                        <p className={`text-[13.5px] text-[#F2ECD8]/85 leading-relaxed ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                          {step.desc}
+                        </p>
                       </div>
-
-                      {/* empty spacer for alignment */}
-                      <div className="hidden md:block w-[45%]" />
-
                     </div>
-                  );
-                })}
-              </div>
-
-            </div>
-
+                  </div>
+                </MotionItem>
+              ))}
+            </MotionStagger>
           </div>
         </section>
       )}
 
-      {/* ── SECTION 4: HOW THE ACADEMY WORKS (TRADITIONAL PEDAGOGY) ── */}
-      <section className="py-24 bg-[#FDFAF3] relative z-10 border-b border-gold-muted/12 text-center">
-        <div className="max-w-6xl mx-auto px-6">
-          <span className={`text-xs uppercase tracking-widest text-gold font-bold mb-3 block ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-            {isRtl ? 'نظام ومنهجية التلقي' : 'OUR PEDAGOGY'}
-          </span>
-          <h2 className={`text-title text-midnight font-bold mb-16 ${isRtl ? 'font-amiri text-4xl' : 'font-cormorant text-4xl'}`}>
-            {labels.howItWorks}
-          </h2>
+      {/* ── SECTION 4: HOW THE ACADEMY WORKS (4-STEP PEDAGOGY) ── */}
+      <section className="py-14 lg:py-16 bg-[#FDFAF3] relative z-10 border-b border-gold-muted/15 text-center">
+        <div className="pf-wrap">
+          <MotionStagger className="mb-10">
+            <MotionItem>
+              <span className={`pf-type-micro uppercase tracking-[0.2em] text-[#7A5C12] font-bold mb-2.5 block ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                {isRtl ? 'نظام ومنهجية التلقي' : loc === 'fr' ? 'NOTRE PÉDAGOGIE' : 'OUR PEDAGOGY'}
+              </span>
+            </MotionItem>
+            <MotionItem>
+              <h2 className={`pf-type-h2 text-midnight font-bold ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
+                {labels.howItWorks}
+              </h2>
+            </MotionItem>
+          </MotionStagger>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-start">
+          <MotionStagger className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 text-start">
             {steps.map((st, idx) => (
-              <div 
-                key={idx}
-                className="bg-white border border-gold-muted/12 rounded-3xl p-7 relative overflow-hidden flex flex-col justify-between group hover:border-gold hover:-translate-y-1.5 transition-all duration-500 shadow-sm hover:shadow-md"
-              >
-                <div>
-                  <div className="w-10 h-10 rounded-xl bg-gold/5 border border-gold-muted/20 text-gold-hi flex items-center justify-center font-bold text-sm mb-6 transition-all duration-300 group-hover:bg-[#0B132B] group-hover:text-gold-champagne">
-                    <span className="font-dm">{st.num}</span>
+              <MotionItem key={idx} className="flex">
+                <div className="w-full bg-white border border-gold-muted/20 rounded-2xl p-5 flex flex-col justify-between group hover:border-gold hover:-translate-y-1 transition-all duration-300 shadow-sm hover:shadow-md">
+                  <div>
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className="w-9 h-9 rounded-xl bg-gold/10 border border-gold/25 text-[#7A5C12] flex items-center justify-center font-bold text-[13px] shrink-0 transition-colors duration-300 group-hover:bg-[#091521] group-hover:text-[#D4A843]">
+                        <span className="font-dm">{st.num}</span>
+                      </div>
+                      <h3 className={`text-[15px] font-bold text-midnight leading-snug group-hover:text-[#7A5C12] transition-colors ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                        {st.title}
+                      </h3>
+                    </div>
+                    <p className={`text-[13.5px] text-[#4A4035] leading-relaxed ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                      {st.desc}
+                    </p>
                   </div>
-                  <h3 className={`text-sm font-bold text-midnight mb-2 group-hover:text-gold-hi transition-colors duration-300 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                    {st.title}
-                  </h3>
-                  <p className={`text-[11px] text-[#554E45] leading-relaxed group-hover:text-midnight transition-colors duration-300 ${isRtl ? 'font-noto' : 'font-lora'}`}>
-                    {st.desc}
-                  </p>
                 </div>
-              </div>
+              </MotionItem>
             ))}
-          </div>
+          </MotionStagger>
         </div>
       </section>
 
-      {/* ── SECTION 5: RELATED COURSES (ACADEMIC SHELF) ── */}
+      {/* ── SECTION 5: RELATED COURSES ── */}
       {relatedCourses.length > 0 && (
-        <section className="py-24 bg-[#FAF6EC] border-b border-gold-muted/12 relative z-10 text-center">
-          <div className="max-w-6xl mx-auto px-6">
-            <span className={`text-xs uppercase tracking-[0.25em] text-gold font-bold mb-3 block ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-              {isRtl ? 'سلسلة الترقي المعرفي' : 'COMPLEMENTARY PATHS'}
-            </span>
-            <h2 className={`text-title text-midnight font-bold mb-4 ${isRtl ? 'font-amiri text-4xl' : 'font-cormorant text-4xl'}`}>
-              {labels.relatedTitle}
-            </h2>
-            <p className={`text-xs text-stone max-w-xl mx-auto mb-16 leading-relaxed ${isRtl ? 'font-noto' : 'font-lora'}`}>
-              {labels.relatedDesc}
-            </p>
+        <section className="py-14 lg:py-16 bg-[#FAF6EC] border-b border-gold-muted/15 relative z-10 text-center">
+          <div className="pf-wrap">
+            <MotionStagger className="mb-10">
+              <MotionItem>
+                <span className={`pf-type-micro uppercase tracking-[0.2em] text-[#7A5C12] font-bold mb-2.5 block ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                  {isRtl ? 'سلسلة الترقي المعرفي' : loc === 'fr' ? 'CURSUS COMPLÉMENTAIRES' : 'COMPLEMENTARY PATHS'}
+                </span>
+              </MotionItem>
+              <MotionItem>
+                <h2 className={`pf-type-h2 text-midnight font-bold mb-2.5 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
+                  {labels.relatedTitle}
+                </h2>
+              </MotionItem>
+              <MotionItem>
+                <p className={`text-[14px] md:text-[15px] text-[#4A4035] max-w-2xl mx-auto leading-relaxed ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                  {labels.relatedDesc}
+                </p>
+              </MotionItem>
+            </MotionStagger>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-start">
+            <MotionStagger className="grid grid-cols-1 md:grid-cols-3 gap-6 text-start">
               {relatedCourses.map((rel, idx) => {
                 if (!rel.data) return null;
                 const relCourseIcon = getCourseIcon(rel.data.path);
+                const relImageSrc = resolveOptimizedImage(rel.data.image, '/images/course_quran.webp');
                 return (
-                  <div 
-                    key={idx}
-                    className="bg-gradient-to-br from-white to-[#FDFAF3]/40 border border-gold-muted/15 rounded-3xl p-0 shadow-[0_8px_30px_rgba(139,115,85,0.1)] hover:border-gold hover:-translate-y-2 hover:shadow-[0_25px_60px_rgba(139,115,85,0.18)] transition-all duration-500 relative overflow-hidden group flex flex-col justify-between"
-                  >
-                    {/* Top Accent Gold Bar */}
-                    <div className="absolute top-0 left-0 right-0 h-[3.5px] bg-gradient-to-r from-gold-muted/20 via-gold-hi to-gold-muted/20 opacity-70 group-hover:opacity-100 transition-opacity duration-300 z-20" />
+                  <MotionItem key={idx} className="flex">
+                    <div className="w-full bg-white border border-gold-muted/20 rounded-3xl shadow-sm hover:border-gold hover:-translate-y-1.5 hover:shadow-xl transition-all duration-300 relative overflow-hidden group flex flex-col justify-between">
+                      <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-gold-muted/20 via-gold-hi to-gold-muted/20 z-20" aria-hidden="true" />
 
-                    {/* Watermark in background */}
-                    <div className="absolute -right-6 -bottom-6 w-24 h-24 bg-[url('/images/pattern-8star.svg')] bg-contain bg-no-repeat opacity-[0.015] group-hover:opacity-[0.06] transition-all duration-700 pointer-events-none filter sepia hue-rotate-15 brightness-95" />
+                      <div>
+                        <div className="relative h-44 w-full overflow-hidden bg-[#091521]">
+                          <Image
+                            src={relImageSrc}
+                            alt={rel.data.title}
+                            fill
+                            sizes="(max-width: 768px) 92vw, (max-width: 1200px) 45vw, 30vw"
+                            className="object-cover transition-transform duration-700 group-hover:scale-105 pointer-events-none"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-midnight/75 via-midnight/20 to-transparent pointer-events-none" aria-hidden="true" />
+                          <span className="absolute top-3.5 left-3.5 rtl:left-auto rtl:right-3.5 text-[11px] uppercase tracking-wider font-bold px-3 py-1 rounded-full border border-[#D4A843]/35 bg-[#091521]/85 backdrop-blur-sm text-[#D4A843] font-dm z-10">
+                            {rel.data.path}
+                          </span>
+                        </div>
 
-                    <div>
-                      {/* Course Header Image Frame */}
-                      <div className="relative h-48 w-full overflow-hidden rounded-t-[1.4rem]">
+                        <div className="p-5">
+                          <div className="flex items-start justify-between gap-3 mb-1.5">
+                            <h3
+                              className={`pf-type-h3 text-midnight font-bold leading-snug group-hover:text-[#7A5C12] transition-colors ${
+                                isRtl ? 'font-amiri' : 'font-cormorant'
+                              }`}
+                            >
+                              {rel.data.title}
+                            </h3>
+                            <div className="p-2 bg-gold/10 rounded-xl border border-gold/20 shrink-0">
+                              {relCourseIcon}
+                            </div>
+                          </div>
+
+                          <p className={`text-[13.5px] text-[#4A4035] leading-relaxed mb-4 line-clamp-2 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                            {rel.data.tagline}
+                          </p>
+
+                          <div className="grid grid-cols-2 gap-2 py-2.5 px-3 border-t border-b border-gold-muted/15 bg-[#FDFAF3] rounded-xl text-start">
+                            <div>
+                              <span className="block text-[10px] uppercase tracking-wider text-[#4A4035] font-bold font-dm">
+                                {labels.duration}
+                              </span>
+                              <span className={`block text-[12.5px] text-[#7A5C12] font-bold ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                                {rel.data.duration}
+                              </span>
+                            </div>
+                            <div>
+                              <span className="block text-[10px] uppercase tracking-wider text-[#4A4035] font-bold font-dm">
+                                {labels.level}
+                              </span>
+                              <span className={`block text-[12.5px] text-midnight font-bold ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                                {rel.data.level}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="px-5 pb-5 flex items-center justify-between gap-3">
+                        <Link
+                          href={localePath(loc, `/programs/${rel.slug}`)}
+                          className={`pf-control rounded-full border border-gold-muted/35 bg-[#FDFAF3] text-midnight hover:border-gold hover:text-[#7A5C12] font-bold transition-all duration-300 ${
+                            isRtl ? 'font-cairo' : 'font-dm'
+                          }`}
+                        >
+                          <span>{labels.relatedBtn}</span>
+                          {isRtl ? (
+                            <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" aria-hidden="true" />
+                          ) : (
+                            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                          )}
+                        </Link>
+
                         <Image
-                          src={rel.data.image}
-                          alt={rel.data.title}
-                          fill
-                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                          className="object-cover transition-transform duration-700 group-hover:scale-105 pointer-events-none"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-midnight/70 via-midnight/20 to-transparent pointer-events-none" />
-                        
-                        {/* Badge Overlay */}
-                        <span className="absolute top-4 left-4 rtl:left-auto rtl:right-4 text-[9px] uppercase tracking-wider font-bold px-3 py-1.5 rounded-full border border-gold-muted/30 bg-midnight/80 backdrop-blur-sm text-gold-hi font-dm z-10">
-                          {rel.data.path}
-                        </span>
-                      </div>
-
-                      {/* Card Content wrapper */}
-                      <div className="p-6 md:p-8">
-                        {/* Icon & Title row */}
-                        <div className="flex items-start justify-between gap-4 mb-3">
-                          <h3 className={`text-[1.2rem] text-midnight font-bold leading-snug group-hover:text-gold-hi transition-colors duration-300 ${
-                            isRtl ? 'font-amiri font-bold' : 'font-cormorant font-semibold'
-                          }`}>
-                            {rel.data.title}
-                          </h3>
-                          <div className="p-2 bg-gold-muted/10 rounded-xl border border-gold/15 text-gold-hi transition-colors duration-300">
-                            {relCourseIcon}
-                          </div>
-                        </div>
-
-                        {/* Tagline */}
-                        <span className={`block text-[11px] text-gold/80 font-semibold mb-4 uppercase tracking-wider ${
-                          isRtl ? 'font-cairo' : 'font-dm'
-                        }`}>
-                          {rel.data.tagline}
-                        </span>
-
-                        {/* Description */}
-                        <p className={`text-xs text-[#554E45] leading-relaxed mb-6 line-clamp-3 ${
-                          isRtl ? 'font-noto' : 'font-lora'
-                        }`}>
-                          {rel.data.importance}
-                        </p>
-
-                        {/* Syllabus Stats Metadata Section */}
-                        <div className="grid grid-cols-3 gap-2 py-4 border-t border-b border-gold-muted/15 text-center bg-[#FDFAF3]/30 rounded-xl">
-                          <div className="space-y-1">
-                            <span className="block text-[8px] uppercase tracking-wider text-stone/50 font-bold font-dm">
-                              {labels.duration}
-                            </span>
-                            <span className={`block text-[10px] text-gold font-bold leading-none ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                              {rel.data.duration}
-                            </span>
-                          </div>
-                          <div className="space-y-1">
-                            <span className="block text-[8px] uppercase tracking-wider text-stone/50 font-bold font-dm">
-                              {labels.syllabus}
-                            </span>
-                            <span className={`block text-[10px] text-gold font-bold leading-none truncate px-1 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                              {rel.data.syllabus}
-                            </span>
-                          </div>
-                          <div className="space-y-1">
-                            <span className="block text-[8px] uppercase tracking-wider text-stone/50 font-bold font-dm">
-                              {labels.level}
-                            </span>
-                            <span className={`block text-[10px] text-gold font-bold leading-none ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                              {rel.data.level}
-                            </span>
-                          </div>
-                        </div>
-
-                      </div>
-                    </div>
-
-                    {/* Bottom Action Center inside Card */}
-                    <div className="px-6 md:px-8 pb-8 flex items-center justify-between">
-                      <Link
-                        href={`/${locale}/programs/${rel.slug}`}
-                        className={`text-[11px] uppercase tracking-widest font-bold text-stone hover:text-gold transition-colors duration-300 inline-flex items-center gap-1.5 ${
-                          isRtl ? 'font-cairo' : 'font-dm'
-                        }`}
-                      >
-                        <span>{labels.relatedBtn}</span>
-                        {isRtl ? (
-                          <ArrowLeft className="w-3.5 h-3.5 transition-transform duration-300 group-hover:-translate-x-1" />
-                        ) : (
-                          <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" />
-                        )}
-                      </Link>
-
-                      {/* Small branding logo opposite the button */}
-                      <div className="w-12 h-12 flex items-center justify-center select-none pointer-events-none">
-                        <img
                           src="/logo-new.webp"
-                          alt="Academy Seal"
-                          className="w-12 h-12 object-contain opacity-80 group-hover:opacity-100 transition-all duration-500"
+                          alt=""
+                          aria-hidden="true"
+                          width={36}
+                          height={36}
+                          className="w-9 h-9 object-contain opacity-80 group-hover:opacity-100 transition-opacity shrink-0"
                         />
                       </div>
                     </div>
-
-                  </div>
+                  </MotionItem>
                 );
               })}
-            </div>
+            </MotionStagger>
           </div>
         </section>
       )}
 
-      {/* ── SECTION 6: HIGH-FIDELITY CTA CARD (DARK MODE) ── */}
-      <section className="py-24 bg-[#FDFAF3] relative z-10 text-center">
-        <div className="max-w-4xl mx-auto px-6">
-          <div className="bg-[#22314b] text-white border border-gold/25 rounded-[2.5rem] p-10 md:p-14 shadow-2xl relative overflow-hidden">
-            
-            {/* Watermarks */}
-            <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:45px_45px] opacity-[0.015] pointer-events-none" />
-            <div className="absolute -right-10 -bottom-10 w-48 h-48 bg-[url('/logo-new.webp')] bg-contain bg-no-repeat opacity-[0.03] filter invert pointer-events-none" />
+      {/* ── SECTION 6: HIGH-CONVERSION CTA CARD (DEEP MIDNIGHT GLASS) ── */}
+      <section className="py-14 lg:py-16 bg-[#FDFAF3] relative z-10 text-center">
+        <div className="pf-wrap">
+          <MotionReveal>
+            <div className="bg-[#091521] text-parchment border border-gold-hi/35 rounded-[2rem] p-8 lg:p-12 shadow-2xl relative overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-br from-[#162742] via-[#122038] to-[#091521] pointer-events-none" aria-hidden="true" />
+              <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-gold-muted via-gold-hi to-gold-muted opacity-85" aria-hidden="true" />
+              <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:80px_80px] opacity-[0.04] filter invert pointer-events-none" aria-hidden="true" />
+              <div className="absolute -top-16 left-1/2 -translate-x-1/2 w-80 h-44 rounded-full bg-[#D4A843]/12 blur-[90px] animate-soft-pulse pointer-events-none" aria-hidden="true" />
 
-            {/* Decorative gold frames in the corners */}
-            <div className="absolute top-4 left-4 w-4 h-4 border-t-2 border-l-2 border-gold/30" />
-            <div className="absolute top-4 right-4 w-4 h-4 border-t-2 border-r-2 border-gold/30" />
-            <div className="absolute bottom-4 left-4 w-4 h-4 border-b-2 border-l-2 border-gold/30" />
-            <div className="absolute bottom-4 right-4 w-4 h-4 border-b-2 border-r-2 border-gold/30" />
+              <div className="relative z-10 max-w-2xl mx-auto space-y-6">
+                <div className="w-14 h-14 mx-auto rounded-2xl glass-dark-card border border-[#D4A843]/40 flex items-center justify-center text-[#D4A843] shadow-[0_8px_28px_rgba(212,168,67,0.18)]">
+                  <ManuscriptOpenSvg className="w-7 h-7" />
+                </div>
 
-            <div className="relative z-10 max-w-2xl mx-auto space-y-8">
-              
-              {/* Emblem icon */}
-              <div className="w-12 h-12 bg-gold/15 border border-gold-hi/40 rounded-full flex items-center justify-center text-gold-hi mx-auto shadow-inner">
-                <Sparkles size={20} className="animate-pulse" />
+                <div className="space-y-3">
+                  <h2 className={`pf-type-h2 text-[#FDFAF3] font-bold ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
+                    {labels.ctaTitle}
+                  </h2>
+                  <p className={`text-[14.5px] md:text-[15px] text-[#F2ECD8]/88 leading-relaxed max-w-xl mx-auto ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                    {labels.ctaDesc}
+                  </p>
+                </div>
+
+                <div className="flex flex-col sm:flex-row gap-3.5 justify-center pt-1">
+                  <Link
+                    href={localePath(loc, `/book?course=${encodeURIComponent(course.title)}`)}
+                    className={`btn-gold pf-control rounded-full uppercase tracking-wider font-bold hover:scale-[1.03] active:scale-[0.97] transition-all duration-300 ${
+                      isRtl ? 'font-cairo' : 'font-dm'
+                    }`}
+                  >
+                    <CalendarCheckSvg className="w-4 h-4 text-[#091521] shrink-0" />
+                    <span>{labels.ctaBtn}</span>
+                    {isRtl ? <ArrowLeft size={15} aria-hidden="true" /> : <ArrowRight size={15} aria-hidden="true" />}
+                  </Link>
+
+                  <Link
+                    href={localePath(loc, '/contact')}
+                    className={`pf-control rounded-full border border-gold-hi/50 bg-white/[0.06] backdrop-blur-md text-[#D4A843] hover:bg-gold-hi/15 font-bold transition-all duration-300 hover:scale-[1.03] ${
+                      isRtl ? 'font-cairo' : 'font-dm'
+                    }`}
+                  >
+                    <span>{labels.contactBtn}</span>
+                  </Link>
+                </div>
               </div>
-
-              <div className="space-y-4">
-                <h2 className={`text-2xl md:text-3xl text-gold-champagne font-bold ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
-                  {labels.ctaTitle}
-                </h2>
-                <p className={`text-xs md:text-sm text-[#A6ADB8] leading-relaxed max-w-xl mx-auto ${isRtl ? 'font-noto' : 'font-lora'}`}>
-                  {labels.ctaDesc}
-                </p>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="flex flex-col sm:flex-row gap-4 justify-center pt-2">
-                
-                <Link
-                  href={`/${locale}/book?course=${encodeURIComponent(course.title)}`}
-                  className={`btn-gold px-8 py-4 rounded-full text-xs uppercase tracking-wider font-bold shadow-md hover:shadow-gold/10 hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 ${isRtl ? 'font-cairo' : 'font-dm'}`}
-                >
-                  {labels.ctaBtn}
-                </Link>
-
-                <Link
-                  href={`/${locale}/contact`}
-                  className={`px-8 py-4 border border-white/10 hover:border-gold-hi hover:bg-gold-hi/5 rounded-full text-xs font-bold transition-all duration-300 text-white hover:text-gold-champagne ${isRtl ? 'font-cairo' : 'font-dm'}`}
-                >
-                  {labels.contactBtn}
-                </Link>
-
-              </div>
-
             </div>
-          </div>
+          </MotionReveal>
         </div>
       </section>
-
     </article>
   );
 }

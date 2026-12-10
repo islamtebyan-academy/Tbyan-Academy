@@ -5,11 +5,12 @@ import Link from 'next/link';
 import { useLocale } from 'next-intl';
 import { CheckCircle2, ArrowRight, ArrowLeft, MessageCircle } from 'lucide-react';
 import { fireAssessmentFormConversionOnThankYou, gtag_report_conversion } from '@/lib/gtag';
+import { localePath } from '@/lib/seo';
 
 const COPY = {
   ar: {
     tag: 'تم استلام طلب التقييم بنجاح',
-    title: 'شكراً لتسجيلك في أكاديمية إسلام تبيان',
+    title: 'شكراً لتسجيلك معنا',
     subtitle:
       'تم تسجيل طلب حصتك التجريبية المجانية بنجاح. سيتواصل معك منسق القبول خلال 12 ساعة عبر واتساب أو البريد الإلكتروني لتأكيد موعدك ورابط زووم.',
     nextStepsTitle: 'الخطوات القادمة',
@@ -18,13 +19,13 @@ const COPY = {
       'تأكيد موعد حصة التقييم المجانية (1-على-1 عبر زووم) على واتساب.',
       'بدء خطة دراسية مخصصة وفق جدولك الزمني.',
     ],
-    whatsappBtn: 'تأكيد الموعد سريعاً عبر واتساب',
+    whatsappBtn: 'تأكيد عبر واتساب',
     homeBtn: 'العودة للرئيسية',
-    programsBtn: 'تصفح البرامج الدراسية',
+    programsBtn: 'تصفح البرامج',
   },
   en: {
     tag: 'Assessment Request Confirmed',
-    title: 'Thank You for Registering with Islam Tebyan Academy',
+    title: 'Thank You for Registering',
     subtitle:
       'Your free 1-on-1 assessment request has been received. An academic coordinator will contact you within 12 hours via WhatsApp or email to confirm your schedule and Zoom link.',
     nextStepsTitle: 'What Happens Next',
@@ -33,13 +34,13 @@ const COPY = {
       'We confirm your complimentary 1-on-1 Zoom evaluation slot via WhatsApp.',
       'You receive a tailored study roadmap built around your goals and timezone.',
     ],
-    whatsappBtn: 'Confirm Quickly on WhatsApp',
+    whatsappBtn: 'Confirm on WhatsApp',
     homeBtn: 'Return Home',
-    programsBtn: 'Explore Academic Programs',
+    programsBtn: 'Explore Programs',
   },
   fr: {
     tag: "Demande d'évaluation confirmée",
-    title: "Merci pour votre inscription à l'Académie Islam Tebyan",
+    title: 'Merci pour Votre Inscription',
     subtitle:
       "Votre demande de séance d'évaluation gratuite a bien été enregistrée. Un coordinateur académique vous contactera sous 12 heures sur WhatsApp ou par e-mail pour confirmer votre créneau Zoom.",
     nextStepsTitle: 'Prochaines étapes',
@@ -50,7 +51,7 @@ const COPY = {
     ],
     whatsappBtn: 'Confirmer sur WhatsApp',
     homeBtn: "Retour à l'accueil",
-    programsBtn: 'Découvrir les programmes',
+    programsBtn: 'Voir les programmes',
   },
 } as const;
 
@@ -60,78 +61,60 @@ export default function ThankYouClient() {
   const langKey = locale === 'ar' ? 'ar' : locale === 'fr' ? 'fr' : 'en';
   const copy = COPY[langKey];
 
-  const homeHref = locale === 'en' ? '/' : `/${locale}`;
-  const programsHref = locale === 'en' ? '/programs' : `/${locale}/programs`;
+  const homeHref = localePath(locale, '/');
+  const programsHref = localePath(locale, '/programs');
+  const waUrl = 'https://wa.me/201019281416?text=Assalamu%20Alaikum%2C%20I%20just%20submitted%20my%20free%20assessment%20form.';
 
   useEffect(() => {
     fireAssessmentFormConversionOnThankYou();
   }, []);
 
   return (
-    <section className="bg-parchment-fade min-h-screen pt-36 pb-24 relative overflow-hidden flex items-center justify-center">
-      <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:100px_100px] opacity-[0.03] pointer-events-none" />
+    <section className="bg-[#FDFAF3] min-h-screen pt-28 lg:pt-32 pb-16 lg:pb-20 relative overflow-hidden flex items-center justify-center">
+      <div className="absolute inset-0 bg-gradient-to-b from-[#FDFAF3] to-[#F2ECD8] pointer-events-none" aria-hidden="true" />
+      <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:100px_100px] opacity-[0.03] pointer-events-none" aria-hidden="true" />
 
-      <div className="max-w-3xl w-full px-6 relative z-10">
-        <div className="bg-white/90 backdrop-blur-md border border-gold-muted/25 rounded-3xl p-8 md:p-12 shadow-[0_24px_80px_rgba(9,21,33,0.08)] text-center">
-          <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-gold/10 border border-gold/40 flex items-center justify-center text-gold shadow-inner">
-            <CheckCircle2 className="w-10 h-10" aria-hidden="true" />
+      <div className="pf-wrap relative z-10">
+        <div className="max-w-3xl mx-auto bg-white border border-gold-muted/25 rounded-3xl p-6 lg:p-12 shadow-[0_24px_80px_rgba(9,21,33,0.08)] text-center">
+          <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-gold/15 border border-gold/40 flex items-center justify-center text-[#7A5C12]">
+            <CheckCircle2 className="w-8 h-8" aria-hidden="true" />
           </div>
 
-          <span
-            className={`inline-block text-xs uppercase tracking-[0.22em] text-gold font-bold mb-3 ${
-              isRtl ? 'font-cairo' : 'font-dm'
-            }`}
-          >
+          <span className={`inline-block pf-type-micro uppercase tracking-[0.2em] text-[#7A5C12] font-bold mb-3 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
             {copy.tag}
           </span>
 
-          <h1
-            className={`text-display text-midnight font-bold mb-4 ${
-              isRtl ? 'font-amiri leading-[1.35]' : 'font-cormorant leading-[1.15]'
-            }`}
-          >
+          <h1 className={`pf-type-h1 text-midnight font-bold mb-4 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
             {copy.title}
           </h1>
 
-          <p
-            className={`text-sm md:text-base text-[#3A332A] max-w-2xl mx-auto leading-relaxed mb-8 ${
-              isRtl ? 'font-cairo' : 'font-lora'
-            }`}
-          >
+          <p className={`pf-type-body pf-measure mx-auto text-[#3A332A] mb-8 ${isRtl ? 'font-cairo' : 'font-lora'}`}>
             {copy.subtitle}
           </p>
 
           <div className="bg-[#FDFAF3] border border-gold-muted/20 rounded-2xl p-6 text-start mb-8">
-            <h2
-              className={`text-base font-bold text-midnight mb-4 ${
-                isRtl ? 'font-cairo' : 'font-dm'
-              }`}
-            >
+            <h2 className={`pf-type-h3 font-bold text-midnight mb-4 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
               {copy.nextStepsTitle}
             </h2>
-            <ul className={`space-y-3 text-sm text-[#3A332A] ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+            <ul className={`space-y-3 pf-type-body text-[#1C1C1E] ${isRtl ? 'font-cairo' : 'font-dm'}`}>
               {copy.steps.map((step, idx) => (
                 <li key={idx} className="flex items-start gap-3">
-                  <span className="w-6 h-6 rounded-full bg-navy text-gold-champagne text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                  <span className="w-6 h-6 rounded-full bg-[#091521] text-[#D4A843] pf-type-micro font-bold flex items-center justify-center shrink-0 mt-1">
                     {idx + 1}
                   </span>
-                  <span>{step}</span>
+                  <span className="pf-measure">{step}</span>
                 </li>
               ))}
             </ul>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-4">
             <a
-              href="https://wa.me/201019281416?text=Assalamu%20Alaikum%2C%20I%20just%20submitted%20my%20free%20assessment%20form."
+              href={waUrl}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={() =>
-                gtag_report_conversion(
-                  'https://wa.me/201019281416?text=Assalamu%20Alaikum%2C%20I%20just%20submitted%20my%20free%20assessment%20form.',
-                )
-              }
-              className={`w-full sm:w-auto px-7 py-3.5 rounded-full bg-gradient-to-br from-[#25D366] to-[#128C7E] text-white text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-2 shadow-md hover:opacity-95 transition-all cursor-pointer ${
+              onClick={() => gtag_report_conversion(waUrl)}
+              className={`w-full sm:w-auto pf-control rounded-full bg-[#065F46] text-[#FFFFFF] uppercase tracking-wider font-bold shadow-md hover:opacity-95 transition-all cursor-pointer ${
                 isRtl ? 'font-cairo' : 'font-dm'
               }`}
             >
@@ -141,17 +124,17 @@ export default function ThankYouClient() {
 
             <Link
               href={programsHref}
-              className={`btn-gold w-full sm:w-auto px-7 py-3.5 rounded-full text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-2 ${
+              className={`btn-gold w-full sm:w-auto pf-control rounded-full uppercase tracking-wider font-bold ${
                 isRtl ? 'font-cairo' : 'font-dm'
               }`}
             >
               <span>{copy.programsBtn}</span>
-              {isRtl ? <ArrowLeft size={14} /> : <ArrowRight size={14} />}
+              {isRtl ? <ArrowLeft size={16} aria-hidden="true" /> : <ArrowRight size={16} aria-hidden="true" />}
             </Link>
 
             <Link
               href={homeHref}
-              className={`w-full sm:w-auto px-7 py-3.5 rounded-full border border-gold-muted/35 text-midnight hover:bg-navy hover:text-parchment hover:border-navy text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center transition-all ${
+              className={`w-full sm:w-auto pf-control rounded-full border border-gold-muted/40 bg-white text-midnight hover:bg-[#091521] hover:text-parchment hover:border-[#091521] uppercase tracking-wider font-bold transition-all ${
                 isRtl ? 'font-cairo' : 'font-dm'
               }`}
             >

@@ -1,11 +1,27 @@
 'use client';
 
-import React from 'react';
+import React, { useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
-import { Award, BookOpen, Shield, GraduationCap, Briefcase, Sparkles, Languages, CheckCircle, ArrowLeft } from 'lucide-react';
+import {
+  Award,
+  BookOpen,
+  Shield,
+  GraduationCap,
+  Briefcase,
+  Languages,
+  CheckCircle,
+  ChevronLeft,
+  ChevronRight,
+  ArrowLeft,
+  ArrowRight,
+  ScrollText,
+} from 'lucide-react';
 import { motion, Variants } from 'framer-motion';
+import { CalendarCheckSvg } from '@/components/ui/AcademyIcons';
+import { resolveOptimizedImage } from '@/lib/images';
+import { localePath } from '@/lib/seo';
 
 // Animations matching the institutional About page rhythm
 const fadeInUp: Variants = {
@@ -38,12 +54,13 @@ const slideInLeft: Variants = {
 };
 
 interface TeacherProfileClientProps {
-  settings: Record<string, any>;
+  settings: Record<string, Record<string, string> | undefined>;
   locale: string;
   slug: string;
 }
 
 // Complete fallback defaults mapping directly from original hardcoded values
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const FALLBACK_DEFAULTS: Record<string, Record<string, any>> = {
   'ahmed-yahya-zakaria': {
     index: 1,
@@ -366,9 +383,14 @@ export default function TeacherProfileClient({ settings, locale, slug }: Teacher
   const name = getVal(`teacher${idx}_name`, fallbackLocale.name);
   const title = getVal(`teacher${idx}_title`, fallbackLocale.title);
   const education = getVal(`teacher${idx}_education`, fallbackLocale.education);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const specialty = getVal(`teacher${idx}_specialty`, fallbackLocale.specialty);
   const languages = getVal(`teacher${idx}_languages`, fallbackLocale.languages);
-  const image = getVal(`teacher${idx}_image`, `/images/teacher_${idx === 1 ? 'ahmed_yahya' : idx === 2 ? 'mohamed_badr' : 'hamada_attia'}.png`);
+  const rawImage = getVal(
+    `teacher${idx}_image`,
+    `/images/teacher_${idx === 1 ? 'ahmed_yahya' : idx === 2 ? 'mohamed_badr' : 'hamada_attia'}.webp`,
+  );
+  const image = resolveOptimizedImage(rawImage, '/images/teacher_ahmed_yahya.webp');
   const bio = getVal(`teacher${idx}_bio`, fallbackLocale.bio);
 
   // Helper function to split database lists (newline \n) safely
@@ -393,248 +415,351 @@ export default function TeacherProfileClient({ settings, locale, slug }: Teacher
   const specialSectionTitle = idx === 3 ? getVal('teacher3_specialSectionTitle', fallbackLocale.specialSectionTitle) : '';
   const specialSectionText = idx === 3 ? getVal('teacher3_specialSectionText', fallbackLocale.specialSectionText) : '';
 
+  const scrollToSection = (sectionId: string) => {
+    const container = scrollContainerRef.current;
+    const el = document.getElementById(sectionId);
+    if (!el) return;
+    if (container && window.innerWidth >= 1024) {
+      const top = el.offsetTop - container.offsetTop - 16;
+      container.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    } else {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const quickTabs = [
+    { id: 'cv-bio', label: isRtl ? 'النبذة' : locale === 'fr' ? 'Biographie' : 'Bio' },
+    ...(qualifications.length > 0
+      ? [{ id: 'cv-qualifications', label: isRtl ? 'المؤهلات' : locale === 'fr' ? 'Diplômes' : 'Education' }]
+      : []),
+    ...(ijazas.length > 0
+      ? [{ id: 'cv-ijazas', label: isRtl ? 'الإجازات' : locale === 'fr' ? 'Ijazat' : 'Ijazat' }]
+      : []),
+    ...(experiences.length > 0
+      ? [{ id: 'cv-experience', label: isRtl ? 'الخبرات' : locale === 'fr' ? 'Expérience' : 'Experience' }]
+      : []),
+    ...(skills.length > 0
+      ? [{ id: 'cv-skills', label: isRtl ? 'المهارات' : locale === 'fr' ? 'Compétences' : 'Skills' }]
+      : []),
+  ];
+
   return (
-    <section className="bg-navy-sapphire min-h-screen pt-32 pb-24 relative overflow-x-clip">
-      {/* Repeating 8-star pattern background for premium texture */}
-      <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:100px_100px] opacity-[0.03] pointer-events-none" />
+    <section className="relative min-h-screen bg-[#091521] pt-24 lg:pt-28 pb-14 lg:pb-16 overflow-x-clip">
+      {/* Deep midnight atmospheric gradient & geometric pattern */}
+      <div className="absolute inset-0 bg-gradient-to-br from-[#162742] via-[#101E35] to-[#091521] pointer-events-none z-0" aria-hidden="true" />
+      <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:70px_70px] opacity-[0.045] filter invert pointer-events-none z-0" aria-hidden="true" />
+      <div className="absolute top-16 left-10 w-80 h-80 bg-[#D4A843]/[0.09] blur-[120px] rounded-full animate-soft-pulse pointer-events-none z-0" aria-hidden="true" />
+      <div className="absolute bottom-10 right-10 w-80 h-80 bg-[#3A68B8]/[0.14] blur-[120px] rounded-full animate-soft-pulse pointer-events-none z-0" aria-hidden="true" />
 
-      {/* Decorative glows */}
-      <div className="absolute top-10 left-10 w-96 h-96 bg-gold-hi/5 blur-[120px] rounded-full pointer-events-none" />
-      <div className="absolute bottom-10 right-10 w-96 h-96 bg-gold-muted/5 blur-[120px] rounded-full pointer-events-none" />
-
-      <div className="max-w-6xl mx-auto px-6 relative z-10">
-        
-        {/* Navigation Breadcrumb */}
-        <div className="mb-10 text-start">
+      <div className="pf-wrap relative z-10">
+        {/* Back to Faculty Navigation */}
+        <div className="mb-5 text-start">
           <Link
-            href={`/${locale}/teachers`}
-            className={`inline-flex items-center gap-2 text-xs font-bold text-gold hover:text-gold-hi transition-colors duration-200 group ${
-              isRtl ? 'flex-row-reverse' : ''
-            }`}
+            href={localePath(locale, '/teachers')}
+            className="inline-flex items-center gap-2 text-[13px] font-semibold text-[#D4A843] hover:text-[#FDFAF3] transition-colors duration-200 group"
           >
-            <span className="group-hover:-translate-x-1 transition-transform duration-200">
-              {isRtl ? '← العودة لقائمة العلماء' : '← Back to Faculty'}
+            <span className="w-7 h-7 rounded-full border border-[#D4A843]/35 bg-white/[0.06] flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
+              {isRtl ? (
+                <ChevronRight size={14} className="text-[#D4A843]" aria-hidden="true" />
+              ) : (
+                <ChevronLeft size={14} className="text-[#D4A843]" aria-hidden="true" />
+              )}
+            </span>
+            <span className={isRtl ? 'font-cairo' : 'font-dm'}>
+              {isRtl ? 'العودة لقائمة العلماء' : locale === 'fr' ? 'Retour à la Faculté' : 'Back to Faculty'}
             </span>
           </Link>
         </div>
 
-        {/* Content Layout Grid */}
-        <motion.div 
-          className="grid grid-cols-1 lg:grid-cols-3 gap-10 text-start"
+        {/* Unified Dual-Panel Scholar Dossier (Left Sticky Identity Card + Right Fixed Scrollable CV Card) */}
+        <motion.div
+          className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7 items-stretch text-start"
           variants={staggerContainer}
           initial="hidden"
           animate="visible"
         >
-          
-          {/* Left Sticky Column (Identity Card) */}
-          <motion.div variants={slideInLeft}>
-            <div 
-              className="lg:sticky lg:top-24 bg-ivory border border-gold-muted/20 rounded-[2.5rem] p-8 shadow-[0_20px_50px_rgba(139,115,85,0.08)] relative overflow-hidden group lg:h-[85vh] flex flex-col justify-between overflow-y-auto no-scrollbar"
-            >
-              <div className="absolute top-0 left-0 right-0 h-[3.5px] bg-gradient-to-r from-gold-muted/30 via-gold-hi to-gold-muted/30 opacity-80 z-20" />
-              
-              <div className="flex flex-col">
-                {/* Full Framed Portrait Container (Edge-to-Edge, Smaller Height) */}
-                <div className="relative h-64 w-[calc(100%+4rem)] mx-[-2rem] mt-[-2rem] rounded-t-[2.5rem] overflow-hidden mb-6 border-b border-gold-muted/25 shadow-sm group-hover:border-gold/45 transition-colors duration-300">
-                  <Image
-                    src={image}
-                    alt={name}
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 300px"
-                    className="object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"
-                    priority
-                  />
-                  {/* Elegant overlay to give depth */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-midnight/10 via-transparent to-transparent pointer-events-none" />
-                </div>
+          {/* LEFT COLUMN: Sticky Crisp Scholar Identity Card (Refined rounded-2xl, Zero Gray Wash, Clear Z-Index) */}
+          <motion.div variants={slideInLeft} className="lg:col-span-4 relative z-20">
+            <div className="lg:sticky lg:top-24 bg-white border border-[#D4A843]/35 rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.38)] overflow-hidden flex flex-col lg:h-[calc(100vh-10.5rem)] lg:max-h-[690px] lg:min-h-[580px]">
+              {/* Top Gold Accent Hairline */}
+              <div className="h-[3px] w-full bg-gradient-to-r from-[#B8841A] via-[#E8C97A] to-[#B8841A] shrink-0" aria-hidden="true" />
 
-                {/* Title & Affiliation */}
-                <div className="text-center border-b border-gold-muted/10 pb-6 mb-6">
-                  <h1 className={`text-2xl font-bold text-midnight mb-2 ${isRtl ? 'font-amiri font-bold' : 'font-cormorant font-semibold'}`}>
-                    {name}
-                  </h1>
-                  <span className={`text-[11px] text-gold-hi uppercase tracking-widest font-semibold block leading-relaxed max-w-[240px] mx-auto ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                    {title}
-                  </span>
-                </div>
-
-                {/* Detailed Metadata Fields */}
-                <div className={`space-y-4 text-xs ${isRtl ? 'font-noto' : 'font-lora'}`}>
-                  <div className="flex items-start gap-3 p-3 rounded-2xl bg-gold-hi/[0.015] border border-gold-muted/10 hover:border-gold/25 transition-all duration-300">
-                    <GraduationCap className="w-4 h-4 text-gold shrink-0 mt-0.5" />
-                    <div>
-                      <span className="text-stone/60 block mb-0.5">{isRtl ? 'المؤهل والدراسة' : 'Education'}</span>
-                      <span className="text-midnight font-bold leading-normal">{education}</span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3 p-3 rounded-2xl bg-gold-hi/[0.015] border border-gold-muted/10 hover:border-gold/25 transition-all duration-300">
-                    <Award className="w-4 h-4 text-gold shrink-0 mt-0.5" />
-                    <div>
-                      <span className="text-stone/60 block mb-0.5">{isRtl ? 'التخصص الدقيق' : 'Specialization'}</span>
-                      <span className="text-midnight font-bold leading-normal">{specialty}</span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3 p-3 rounded-2xl bg-gold-hi/[0.015] border border-gold-muted/10 hover:border-gold/25 transition-all duration-300">
-                    <Languages className="w-4 h-4 text-gold shrink-0 mt-0.5" />
-                    <div>
-                      <span className="text-stone/60 block mb-0.5">{isRtl ? 'لغات التدريس والتدريب' : 'Instruction Languages'}</span>
-                      <span className="text-midnight font-bold leading-normal">{languages}</span>
-                    </div>
-                  </div>
-                </div>
+              {/* Clean Unobstructed Portrait Frame (Zero Gray Overlay!) */}
+              <div className="relative w-full h-56 sm:h-60 lg:h-52 xl:h-56 shrink-0 bg-[#0D1B2E] overflow-hidden">
+                <Image
+                  src={image}
+                  alt={name}
+                  fill
+                  sizes="(max-width: 1024px) 92vw, 380px"
+                  quality={80}
+                  className="object-cover object-top transition-transform duration-700 hover:scale-[1.03]"
+                  priority
+                />
               </div>
 
-              {/* CTA Booking Button */}
-              <div className="mt-8 z-10">
+              {/* High-Contrast Midnight Nameplate (Clean Separation, Zero Overlap) */}
+              <div className="bg-[#091521] px-5 py-3.5 border-y border-[#D4A843]/35 text-center shrink-0">
+                <h1 className={`text-[21px] leading-snug font-bold text-[#FDFAF3] mb-0.5 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
+                  {name}
+                </h1>
+                <p className={`text-[12px] text-[#D4A843] font-semibold leading-snug ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                  {title}
+                </p>
+              </div>
+
+              {/* Crisp Structured Scholar Metadata + CTA */}
+              <div className="p-4 lg:p-5 flex-1 flex flex-col justify-between gap-4 bg-white overflow-y-auto cv-scroll">
+                <div className={`space-y-2.5 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                  <div className="flex items-start gap-3 p-2.5 rounded-xl bg-[#FDFAF3] border border-[#7A5C12]/15">
+                    <div className="w-7 h-7 rounded-lg bg-[#D4A843]/15 border border-[#D4A843]/30 flex items-center justify-center text-[#7A5C12] shrink-0 mt-0.5">
+                      <GraduationCap className="w-4 h-4" aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-[11px] uppercase tracking-wider text-[#7A5C12] font-bold block leading-tight mb-0.5">
+                        {isRtl ? 'المؤهل والدراسة' : locale === 'fr' ? 'Formation' : 'Education'}
+                      </span>
+                      <span className="text-[13px] text-[#091521] font-semibold leading-snug block">
+                        {education}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3 p-2.5 rounded-xl bg-[#FDFAF3] border border-[#7A5C12]/15">
+                    <div className="w-7 h-7 rounded-lg bg-[#D4A843]/15 border border-[#D4A843]/30 flex items-center justify-center text-[#7A5C12] shrink-0 mt-0.5">
+                      <Award className="w-4 h-4" aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-[11px] uppercase tracking-wider text-[#7A5C12] font-bold block leading-tight mb-0.5">
+                        {isRtl ? 'التخصص الدقيق' : locale === 'fr' ? 'Spécialité' : 'Specialization'}
+                      </span>
+                      <span className="text-[13px] text-[#091521] font-semibold leading-snug block">
+                        {specialty}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3 p-2.5 rounded-xl bg-[#FDFAF3] border border-[#7A5C12]/15">
+                    <div className="w-7 h-7 rounded-lg bg-[#D4A843]/15 border border-[#D4A843]/30 flex items-center justify-center text-[#7A5C12] shrink-0 mt-0.5">
+                      <Languages className="w-4 h-4" aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-[11px] uppercase tracking-wider text-[#7A5C12] font-bold block leading-tight mb-0.5">
+                        {isRtl ? 'لغات التدريس' : locale === 'fr' ? 'Langues' : 'Instruction Languages'}
+                      </span>
+                      <span className="text-[13px] text-[#091521] font-semibold leading-snug block">
+                        {languages}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Primary CTA Booking Button */}
                 <Link
-                  href={`/${locale}/book`}
-                  className="btn-gold text-center py-4 rounded-full text-xs uppercase tracking-wider font-semibold block w-full relative transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] shadow-md hover:shadow-lg"
+                  href={localePath(locale, '/book')}
+                  className={`btn-gold pf-control w-full rounded-full uppercase tracking-wider font-bold shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 shrink-0 ${
+                    isRtl ? 'font-cairo' : 'font-dm'
+                  }`}
                 >
-                  {isRtl ? 'طلب حصة تجريبية مع المعلم' : 'Book Assessment Session'}
+                  <CalendarCheckSvg className="w-4 h-4 text-[#091521] shrink-0" />
+                  <span>{isRtl ? 'حجز حصة تقييم مع المعلم' : locale === 'fr' ? 'Réserver un Essai' : 'Book Assessment Session'}</span>
+                  {isRtl ? <ArrowLeft size={14} aria-hidden="true" /> : <ArrowRight size={14} aria-hidden="true" />}
                 </Link>
               </div>
             </div>
           </motion.div>
 
-          {/* Right Column (CV details: Bio, Qualifications, Ijazas, Experiences, Skills) */}
-          <div className="lg:col-span-2 space-y-8">
-            
-            {/* Academic Biography Card */}
-            <motion.div className="bg-ivory border border-gold-muted/20 rounded-[2.5rem] p-8 shadow-[0_20px_50px_rgba(139,115,85,0.08)] relative overflow-hidden" variants={fadeInUp}>
-              <div className="flex items-center gap-3 border-b border-gold-muted/10 pb-4 mb-6">
-                <BookOpen size={18} className="text-gold" />
-                <h2 className={`text-base font-bold text-midnight uppercase tracking-wider ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                  {isRtl ? 'السيرة الأكاديمية والمهنية' : 'Academic Biography'}
-                </h2>
-              </div>
-              <p className={`text-sm text-stone leading-relaxed font-normal description-justify ${isRtl ? 'font-noto' : 'font-lora'}`}>
-                {bio}
-              </p>
-            </motion.div>
+          {/* RIGHT COLUMN: ONE Unified Fixed-Frame Scrollable CV Dossier Card (Refined rounded-2xl) */}
+          <motion.div variants={fadeInUp} className="lg:col-span-8 relative z-10 flex">
+            <div className="w-full bg-white border border-[#D4A843]/35 rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.38)] overflow-hidden flex flex-col lg:h-[calc(100vh-10.5rem)] lg:max-h-[690px] lg:min-h-[580px]">
+              {/* Top Gold Accent Hairline */}
+              <div className="h-[3px] w-full bg-gradient-to-r from-[#B8841A] via-[#E8C97A] to-[#B8841A] shrink-0" aria-hidden="true" />
 
-            {/* Qualifications Card */}
-            {qualifications && qualifications.length > 0 && (
-              <motion.div className="bg-ivory border border-gold-muted/20 rounded-[2.5rem] p-8 shadow-[0_20px_50px_rgba(139,115,85,0.08)] relative overflow-hidden" variants={fadeInUp}>
-                <div className="flex items-center gap-3 border-b border-gold-muted/10 pb-4 mb-6">
-                  <GraduationCap size={18} className="text-gold" />
-                  <h2 className={`text-base font-bold text-midnight uppercase tracking-wider ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                    {isRtl ? 'المؤهلات العلمية والدراسة' : 'Academic Qualifications'}
-                  </h2>
-                </div>
-                <ul className="space-y-4">
-                  {qualifications.map((qual, i) => (
-                    <li key={i} className="flex items-start gap-3.5 text-xs text-stone">
-                      <CheckCircle size={14} className="text-gold shrink-0 mt-0.5" />
-                      <span className={`font-medium leading-relaxed ${isRtl ? 'font-noto' : 'font-lora'}`}>{qual}</span>
-                    </li>
-                  ))}
-                </ul>
-              </motion.div>
-            )}
-
-            {/* Certifications & Ijazat (Traditional Chains) */}
-            {ijazas && ijazas.length > 0 && (
-              <motion.div className="bg-ivory border border-gold-muted/20 rounded-[2.5rem] p-8 shadow-[0_20px_50px_rgba(139,115,85,0.08)] relative overflow-hidden" variants={fadeInUp}>
-                <div className="flex items-center gap-3 border-b border-gold-muted/10 pb-4 mb-6">
-                  <Award size={18} className="text-gold" />
-                  <h2 className={`text-base font-bold text-midnight uppercase tracking-wider ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                    {isRtl ? 'الإجازات والأسانيد المعتمدة' : 'Certifications & Ijazat'}
-                  </h2>
-                </div>
-                <ul className="space-y-4">
-                  {ijazas.map((ijaza, i) => (
-                    <li key={i} className="flex items-start gap-3.5 text-xs text-stone">
-                      <Shield size={14} className="text-gold shrink-0 mt-0.5" />
-                      <span className={`font-medium leading-relaxed ${isRtl ? 'font-noto' : 'font-lora'}`}>{ijaza}</span>
-                    </li>
-                  ))}
-                </ul>
-              </motion.div>
-            )}
-
-            {/* Working Experience Card */}
-            {experiences && experiences.length > 0 && (
-              <motion.div className="bg-ivory border border-gold-muted/20 rounded-[2.5rem] p-8 shadow-[0_20px_50px_rgba(139,115,85,0.08)] relative overflow-hidden" variants={fadeInUp}>
-                <div className="flex items-center gap-3 border-b border-gold-muted/10 pb-4 mb-6">
-                  <Briefcase size={18} className="text-gold" />
-                  <h2 className={`text-base font-bold text-midnight uppercase tracking-wider ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                    {isRtl ? 'الخبرات العلمية والعملية' : 'Professional Experience'}
-                  </h2>
-                </div>
-                <ul className="space-y-4">
-                  {experiences.map((exp, i) => (
-                    <li key={i} className="flex items-start gap-3.5 text-xs text-stone">
-                      <div className="w-1.5 h-1.5 rounded-full bg-gold/70 mt-1.5 shrink-0" />
-                      <span className={`font-medium leading-relaxed ${isRtl ? 'font-noto' : 'font-lora'}`}>{exp}</span>
-                    </li>
-                  ))}
-                </ul>
-              </motion.div>
-            )}
-
-            {/* Custom Scholarly Textbooks list (Only for Mohamed Badr) */}
-            {idx === 2 && scholarlyTexts && scholarlyTexts.length > 0 && (
-              <motion.div className="bg-ivory border border-gold-muted/20 rounded-[2.5rem] p-8 shadow-[0_20px_50px_rgba(139,115,85,0.08)] relative overflow-hidden" variants={fadeInUp}>
-                <div className="flex items-center gap-3 border-b border-gold-muted/10 pb-4 mb-6">
-                  <Sparkles size={18} className="text-gold" />
-                  <h2 className={`text-base font-bold text-midnight uppercase tracking-wider ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                    {scholarlyTextTitle}
-                  </h2>
-                </div>
-                <ul className="space-y-4">
-                  {scholarlyTexts.map((text, i) => (
-                    <li key={i} className="flex items-start gap-3.5 text-xs text-stone border-b border-gold-muted/10 pb-4 last:border-b-0 last:pb-0">
-                      <span className="text-gold font-bold text-sm leading-none mt-0.5">✦</span>
-                      <span className={`font-medium leading-relaxed ${isRtl ? 'font-noto' : 'font-lora'}`}>{text}</span>
-                    </li>
-                  ))}
-                </ul>
-              </motion.div>
-            )}
-
-            {/* Custom Heritage Section (Only for Hamada Attia) */}
-            {idx === 3 && specialSectionText && (
-              <motion.div className="bg-ivory border border-gold-muted/20 rounded-[2.5rem] p-8 shadow-[0_20px_50px_rgba(139,115,85,0.08)] relative overflow-hidden" variants={fadeInUp}>
-                <div className="flex items-center gap-3 border-b border-gold-muted/10 pb-4 mb-6">
-                  <Sparkles size={18} className="text-gold" />
-                  <h2 className={`text-base font-bold text-midnight uppercase tracking-wider ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                    {specialSectionTitle}
-                  </h2>
-                </div>
-                <p className={`text-sm text-stone leading-relaxed font-normal description-justify ${isRtl ? 'font-noto' : 'font-lora'}`}>
-                  {specialSectionText}
-                </p>
-              </motion.div>
-            )}
-
-            {/* Skills & Competencies Card */}
-            {skills && skills.length > 0 && (
-              <motion.div className="bg-ivory border border-gold-muted/20 rounded-[2.5rem] p-8 shadow-[0_20px_50px_rgba(139,115,85,0.08)] relative overflow-hidden" variants={fadeInUp}>
-                <div className="flex items-center gap-3 border-b border-gold-muted/10 pb-4 mb-6">
-                  <Sparkles size={18} className="text-gold" />
-                  <h2 className={`text-base font-bold text-midnight uppercase tracking-wider ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                    {isRtl ? 'المهارات والقدرات التربوية' : 'Core Pedagogical Skills'}
-                  </h2>
-                </div>
-                <div className="flex flex-wrap gap-2.5">
-                  {skills.map((skill, i) => (
-                    <span
-                      key={i}
-                      className={`text-xs bg-gold/[0.04] text-midnight border border-gold-muted/25 py-2 px-4 rounded-full font-medium shadow-sm hover:bg-gold/[0.08] hover:border-gold-hi transition-all duration-300 ${
-                        isRtl ? 'font-noto' : 'font-lora'
-                      }`}
-                    >
-                      {skill}
+              {/* Pinned CV Dossier Top Bar with Section Quick-Jump Pills */}
+              <div className="bg-[#FDFAF3] border-b border-[#7A5C12]/18 px-5 lg:px-7 py-3.5 flex flex-wrap items-center justify-between gap-3 shrink-0">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-[#091521] text-[#D4A843] flex items-center justify-center shrink-0">
+                    <ScrollText size={16} aria-hidden="true" />
+                  </div>
+                  <div>
+                    <span className={`block text-[11px] uppercase tracking-[0.16em] text-[#7A5C12] font-bold leading-none mb-0.5 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                      {isRtl ? 'الملف الأكاديمي المعتمد' : locale === 'fr' ? 'DOSSIER ACADÉMIQUE' : 'VERIFIED ACADEMIC DOSSIER'}
                     </span>
+                    <span className={`block text-[15px] font-bold text-[#091521] leading-tight ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
+                      {isRtl ? 'السيرة الذاتية والعلمية الكاملة' : locale === 'fr' ? 'Curriculum Vitae Complet' : 'Full Curriculum Vitae'}
+                    </span>
+                  </div>
+                </div>
+
+                <div className={`flex flex-wrap items-center gap-1.5 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                  {quickTabs.map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => scrollToSection(tab.id)}
+                      className="px-2.5 py-1 rounded-lg text-[12px] font-semibold text-[#4A4035] bg-white border border-[#7A5C12]/20 hover:border-[#D4A843] hover:text-[#091521] hover:bg-[#F2ECD8]/60 transition-colors cursor-pointer"
+                    >
+                      {tab.label}
+                    </button>
                   ))}
                 </div>
-              </motion.div>
-            )}
+              </div>
 
-          </div>
+              {/* Scrollable Unified CV Content Area (Text Scrolls Smoothly Inside Stationary Card!) */}
+              <div
+                ref={scrollContainerRef}
+                className="flex-1 lg:overflow-y-auto cv-scroll px-5 lg:px-7 py-6 divide-y divide-[#7A5C12]/15"
+              >
+                {/* 1. Academic Biography */}
+                <div id="cv-bio" className="pb-6">
+                  <div className="flex items-center gap-2.5 mb-3">
+                    <div className="w-7 h-7 rounded-lg bg-gold/12 border border-gold/25 flex items-center justify-center text-[#7A5C12] shrink-0">
+                      <BookOpen size={15} aria-hidden="true" />
+                    </div>
+                    <h2 className={`text-[15px] font-bold text-[#091521] uppercase tracking-wider ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                      {isRtl ? 'السيرة الأكاديمية والمهنية' : locale === 'fr' ? 'Biographie Académique' : 'Academic Biography'}
+                    </h2>
+                  </div>
+                  <p className={`text-[14.5px] text-[#3A332A] leading-relaxed border-s-2 border-[#D4A843] ps-4 ${isRtl ? 'font-noto' : 'font-lora'}`}>
+                    {bio}
+                  </p>
+                </div>
 
+                {/* 2. Academic Qualifications */}
+                {qualifications && qualifications.length > 0 && (
+                  <div id="cv-qualifications" className="py-6">
+                    <div className="flex items-center gap-2.5 mb-3.5">
+                      <div className="w-7 h-7 rounded-lg bg-gold/12 border border-gold/25 flex items-center justify-center text-[#7A5C12] shrink-0">
+                        <GraduationCap size={15} aria-hidden="true" />
+                      </div>
+                      <h2 className={`text-[15px] font-bold text-[#091521] uppercase tracking-wider ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                        {isRtl ? 'المؤهلات العلمية والدراسة' : locale === 'fr' ? 'Qualifications Académiques' : 'Academic Qualifications'}
+                      </h2>
+                    </div>
+                    <ul className="space-y-2.5">
+                      {qualifications.map((qual, i) => (
+                        <li key={i} className="flex items-start gap-3 text-[14px] text-[#3A332A]">
+                          <CheckCircle size={15} className="text-[#7A5C12] shrink-0 mt-1" aria-hidden="true" />
+                          <span className={`leading-relaxed ${isRtl ? 'font-noto' : 'font-lora'}`}>{qual}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {/* 3. Certifications & Ijazat (Traditional Chains — Highlighted Panel) */}
+                {ijazas && ijazas.length > 0 && (
+                  <div id="cv-ijazas" className="py-6">
+                    <div className="flex items-center gap-2.5 mb-3.5">
+                      <div className="w-7 h-7 rounded-lg bg-gold/12 border border-gold/25 flex items-center justify-center text-[#7A5C12] shrink-0">
+                        <Award size={15} aria-hidden="true" />
+                      </div>
+                      <h2 className={`text-[15px] font-bold text-[#091521] uppercase tracking-wider ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                        {isRtl ? 'الإجازات والأسانيد المعتمدة' : locale === 'fr' ? 'Certifications & Ijazat' : 'Certifications & Ijazat'}
+                      </h2>
+                    </div>
+                    <div className="rounded-xl bg-[#FDFAF3] border border-[#D4A843]/30 p-4 space-y-2.5">
+                      {ijazas.map((ijaza, i) => (
+                        <div key={i} className="flex items-start gap-3 text-[14px] text-[#091521]">
+                          <Shield size={15} className="text-[#7A5C12] shrink-0 mt-1" aria-hidden="true" />
+                          <span className={`font-medium leading-relaxed ${isRtl ? 'font-noto' : 'font-lora'}`}>{ijaza}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* 4. Professional Experience */}
+                {experiences && experiences.length > 0 && (
+                  <div id="cv-experience" className="py-6">
+                    <div className="flex items-center gap-2.5 mb-3.5">
+                      <div className="w-7 h-7 rounded-lg bg-gold/12 border border-gold/25 flex items-center justify-center text-[#7A5C12] shrink-0">
+                        <Briefcase size={15} aria-hidden="true" />
+                      </div>
+                      <h2 className={`text-[15px] font-bold text-[#091521] uppercase tracking-wider ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                        {isRtl ? 'الخبرات العلمية والعملية' : locale === 'fr' ? 'Expérience Professionnelle' : 'Professional Experience'}
+                      </h2>
+                    </div>
+                    <ul className="space-y-2.5">
+                      {experiences.map((exp, i) => (
+                        <li key={i} className="flex items-start gap-3 text-[14px] text-[#3A332A]">
+                          <span className="w-2 h-2 rounded-full bg-[#D4A843] mt-2 shrink-0" aria-hidden="true" />
+                          <span className={`leading-relaxed ${isRtl ? 'font-noto' : 'font-lora'}`}>{exp}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {/* 5A. Custom Scholarly Textbooks list (Only for Mohamed Badr) */}
+                {idx === 2 && scholarlyTexts && scholarlyTexts.length > 0 && (
+                  <div className="py-6">
+                    <div className="flex items-center gap-2.5 mb-3.5">
+                      <div className="w-7 h-7 rounded-lg bg-gold/12 border border-gold/25 flex items-center justify-center text-[#7A5C12] shrink-0">
+                        <BookOpen size={15} aria-hidden="true" />
+                      </div>
+                      <h2 className={`text-[15px] font-bold text-[#091521] uppercase tracking-wider ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                        {scholarlyTextTitle}
+                      </h2>
+                    </div>
+                    <ul className="space-y-3">
+                      {scholarlyTexts.map((text, i) => (
+                        <li
+                          key={i}
+                          className="flex items-start gap-3 text-[14px] text-[#3A332A] bg-[#FDFAF3] border border-[#7A5C12]/15 rounded-xl p-3.5"
+                        >
+                          <span className="w-2 h-2 rounded-full bg-[#7A5C12] mt-2 shrink-0" aria-hidden="true" />
+                          <span className={`leading-relaxed ${isRtl ? 'font-noto' : 'font-lora'}`}>{text}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {/* 5B. Custom Heritage Section (Only for Hamada Attia) */}
+                {idx === 3 && specialSectionText && (
+                  <div className="py-6">
+                    <div className="flex items-center gap-2.5 mb-3.5">
+                      <div className="w-7 h-7 rounded-lg bg-gold/12 border border-gold/25 flex items-center justify-center text-[#7A5C12] shrink-0">
+                        <Award size={15} aria-hidden="true" />
+                      </div>
+                      <h2 className={`text-[15px] font-bold text-[#091521] uppercase tracking-wider ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                        {specialSectionTitle}
+                      </h2>
+                    </div>
+                    <p className={`text-[14.5px] text-[#3A332A] leading-relaxed ${isRtl ? 'font-noto' : 'font-lora'}`}>
+                      {specialSectionText}
+                    </p>
+                  </div>
+                )}
+
+                {/* 6. Core Pedagogical Skills */}
+                {skills && skills.length > 0 && (
+                  <div id="cv-skills" className="pt-6">
+                    <div className="flex items-center gap-2.5 mb-3.5">
+                      <div className="w-7 h-7 rounded-lg bg-gold/12 border border-gold/25 flex items-center justify-center text-[#7A5C12] shrink-0">
+                        <CheckCircle size={15} aria-hidden="true" />
+                      </div>
+                      <h2 className={`text-[15px] font-bold text-[#091521] uppercase tracking-wider ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                        {isRtl ? 'المهارات والقدرات التربوية' : locale === 'fr' ? 'Compétences Pédagogiques' : 'Core Pedagogical Skills'}
+                      </h2>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {skills.map((skill, i) => (
+                        <span
+                          key={i}
+                          className={`text-[13px] bg-[#FDFAF3] text-[#091521] border border-[#7A5C12]/25 py-1.5 px-3.5 rounded-xl font-medium hover:border-[#D4A843] hover:bg-[#F2ECD8]/60 transition-colors ${
+                            isRtl ? 'font-cairo' : 'font-dm'
+                          }`}
+                        >
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </motion.div>
         </motion.div>
       </div>
     </section>

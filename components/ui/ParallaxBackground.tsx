@@ -1,40 +1,61 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import Image from 'next/image';
-import { motion, useScroll, useTransform } from 'framer-motion';
 
 interface ParallaxBackgroundProps {
   src: string;
   className?: string;
 }
 
-function DesktopParallax({ src, className }: Required<ParallaxBackgroundProps>) {
-  const { scrollY } = useScroll();
-  const yBg = useTransform(scrollY, [0, 1000], [0, 150]);
-
-  return (
-    <motion.div style={{ y: yBg }} className={`absolute inset-0 pointer-events-none z-0 scale-110 hidden md:block ${className}`}>
-      <Image src={src} alt="" fill priority sizes="100vw" quality={75} className="object-cover object-center" />
-    </motion.div>
-  );
-}
-
 export default function ParallaxBackground({ src, className = '' }: ParallaxBackgroundProps) {
+  const layerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = layerRef.current;
+    if (!el || typeof window === 'undefined') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!window.matchMedia('(min-width: 768px)').matches) return;
+
+    let rafId = 0;
+    const update = () => {
+      rafId = 0;
+      const y = Math.min(150, Math.max(0, window.scrollY * 0.15));
+      el.style.transform = `translate3d(0, ${y}px, 0) scale(1.1)`;
+    };
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(update);
+      }
+    };
+
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
+
   return (
-    <>
-      <div className={`absolute inset-0 pointer-events-none z-0 md:hidden ${className}`}>
-        <Image
-          src={src}
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          quality={70}
-          className="object-cover object-center"
-        />
-      </div>
-      <DesktopParallax src={src} className={className} />
-    </>
+    <div
+      ref={layerRef}
+      aria-hidden="true"
+      className={`absolute inset-0 pointer-events-none z-0 md:scale-110 will-change-transform ${className}`}
+    >
+      <Image
+        src={src}
+        alt=""
+        aria-hidden="true"
+        role="presentation"
+        width={1920}
+        height={1080}
+        priority
+        fetchPriority="high"
+        sizes="(max-width: 768px) 640px, 100vw"
+        quality={60}
+        className="w-full h-full object-cover object-center"
+      />
+    </div>
   );
 }

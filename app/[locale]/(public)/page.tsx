@@ -1,4 +1,5 @@
 import React from 'react';
+import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import Hero from '@/components/sections/Hero';
 import Credibility from '@/components/sections/Credibility';
@@ -6,17 +7,41 @@ import ProgramsShowcase from '@/components/sections/ProgramsShowcase';
 import AboutTeaser from '@/components/sections/AboutTeaser';
 import Methodology from '@/components/sections/Methodology';
 import FeaturedCourses from '@/components/sections/FeaturedCourses';
+import TeachersSpotlight from '@/components/sections/TeachersSpotlight';
+import LatestArticles from '@/components/sections/LatestArticles';
+import FinalCTA from '@/components/sections/FinalCTA';
 import dynamic from 'next/dynamic';
 import { createStaticClient } from '@/lib/supabase/server';
+import { buildPageMetadata, normalizeLocale } from '@/lib/seo';
+import { buildCourseItemListNode, buildOrganizationNode, serializeJsonLd } from '@/lib/schema';
 
-const TeachersSpotlight = dynamic(() => import('@/components/sections/TeachersSpotlight'));
 const Testimonials = dynamic(() => import('@/components/sections/Testimonials'));
 const HowItWorks = dynamic(() => import('@/components/sections/HowItWorks'));
 const PricingTeaser = dynamic(() => import('@/components/sections/PricingTeaser'));
-const LatestArticles = dynamic(() => import('@/components/sections/LatestArticles'));
-const FinalCTA = dynamic(() => import('@/components/sections/FinalCTA'));
 
 export const revalidate = 600;
+
+const HOME_META = {
+  ar: {
+    title: 'القرآن والعربية بالسند المتصل',
+    description: 'تلق القرآن الكريم والتجويد بالسند المتصل واللغة العربية الفصحى والعلوم الشرعية في دروس فردية 1-على-1 عبر زووم مع خريجي جامعة الأزهر.',
+  },
+  en: {
+    title: 'Live Quran & Traditional Isnad',
+    description: 'Learn Quran, Tajweed, classical Arabic, and Islamic sciences live 1-on-1 on Zoom with certified Al-Azhar University graduates.',
+  },
+  fr: {
+    title: 'Cours de Coran et Arabe sous Isnad',
+    description: 'Apprenez le Coran, le Tajwid, l’arabe classique et les sciences islamiques en cours privés 1-à-1 sur Zoom avec des diplômés d’Al-Azhar.',
+  },
+} as const;
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const loc = normalizeLocale(locale);
+  const m = HOME_META[loc];
+  return buildPageMetadata({ locale: loc, route: '/', title: m.title, description: m.description });
+}
 
 interface HomePageProps {
   params: Promise<{ locale: string }>;
@@ -46,10 +71,37 @@ export default async function HomePage({ params }: HomePageProps) {
     console.error('Error loading homepage settings from Supabase:', error);
   }
 
-  const getSetting = (key: string) => settings[key]?.[locale];
+  const stripAr = (v?: string) =>
+    typeof v === 'string' && locale === 'ar'
+      ? v.replace(/[\u0640\u064B-\u065F\u0670]/g, '')
+      : v;
+  const getSetting = (key: string) => stripAr(settings[key]?.[locale]);
+  const loc = normalizeLocale(locale);
+  const orgJsonLd = serializeJsonLd(buildOrganizationNode(loc));
+  const coursesJsonLd = serializeJsonLd(
+    buildCourseItemListNode(loc, [
+      {
+        name: loc === 'ar' ? 'القرآن الكريم والتجويد' : loc === 'fr' ? 'Coran & Tajwid' : 'Quran & Tajweed',
+        description: HOME_META[loc].description,
+        route: '/programs/quran-tajweed',
+      },
+      {
+        name: loc === 'ar' ? 'اللغة العربية الفصحى' : loc === 'fr' ? 'Arabe Classique' : 'Classical Arabic',
+        description: HOME_META[loc].description,
+        route: '/programs/arabic-grammar',
+      },
+      {
+        name: loc === 'ar' ? 'العلوم الشرعية والفقه' : loc === 'fr' ? 'Sciences Islamiques' : 'Islamic Jurisprudence',
+        description: HOME_META[loc].description,
+        route: '/programs/islamic-fiqh',
+      },
+    ]),
+  );
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: orgJsonLd }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: coursesJsonLd }} />
       <Hero 
         taglineOverride={getSetting('hero_tagline')}
         headlineOverride={getSetting('hero_headline')}

@@ -2,23 +2,42 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import Image from 'next/image';
 import { useLocale } from 'next-intl';
-import { motion, Variants } from 'framer-motion';
+import { motion, type Variants } from 'framer-motion';
 import {
-  ClipboardList, Video, Rocket, ArrowRight, ArrowLeft,
-  CheckCircle2, Loader2, Sparkles, ChevronDown, Shield, GraduationCap, Users, Clock
+  ClipboardList,
+  Video,
+  Rocket,
+  ArrowRight,
+  ArrowLeft,
+  CheckCircle2,
+  Loader2,
+  Shield,
+  GraduationCap,
 } from 'lucide-react';
-
 import { detectCountry, DEFAULT_COUNTRY } from '@/lib/countries';
 import { getThankYouPath, markAssessmentFormSubmitted } from '@/lib/gtag';
 
+const containerVariants: Variants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.1 } },
+};
+
+const itemVariants: Variants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { type: 'spring', stiffness: 85, damping: 18 },
+  },
+};
 
 export default function HowItWorks({
-  tagOverride,
   whyTitleOverride,
   formTitleOverride,
   formSubtitleOverride,
-  btnSubmitOverride
+  btnSubmitOverride,
 }: {
   tagOverride?: string;
   whyTitleOverride?: string;
@@ -39,21 +58,24 @@ export default function HowItWorks({
     gender: 'male',
     preferredTeacher: 'any',
     course: '',
-    country: '',
-    whatsapp: '',
+    country: DEFAULT_COUNTRY.name,
+    whatsapp: DEFAULT_COUNTRY.dial + ' ',
     message: '',
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
 
   useEffect(() => {
-    const detected = detectCountry();
-    setCountry(detected);
-    setFormData(prev => ({
-      ...prev,
-      country: detected.name,
-      whatsapp: detected.dial + ' ',
-    }));
+    const raf = window.requestAnimationFrame(() => {
+      const detected = detectCountry();
+      setCountry(detected);
+      setFormData((prev) => ({
+        ...prev,
+        country: detected.name,
+        whatsapp: detected.dial + ' ',
+      }));
+    });
+    return () => window.cancelAnimationFrame(raf);
   }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -86,36 +108,35 @@ export default function HowItWorks({
 
   const content = {
     ar: {
-      tag: 'ابدأ رحلتك التعليمية مجاناً وبدون أي التزام',
-      whyTitle: 'لماذا الحصة\nالتجريبية المجانية؟',
+      whyTitle: 'لماذا الحصة التجريبية؟',
       benefits: [
-        { icon: <GraduationCap className="w-4.5 h-4.5" />, text: 'تجربة حقيقية مع نخبة من المعلمين الأزهريين المجازين' },
-        { icon: <ClipboardList className="w-4.5 h-4.5" />, text: 'تقييم مستواك الحالي ووضع خطة دراسية مخصصة لأهدافك' },
-        { icon: <Shield className="w-4.5 h-4.5" />, text: 'التعرف على المنهج الأكاديمي وأدوات التعلم الحديثة' },
-        { icon: <CheckCircle2 className="w-4.5 h-4.5" />, text: 'تقييم مدى ارتياحك قبل الاشتراك — بدون أي ضغوط' },
+        { icon: <GraduationCap className="w-4 h-4" aria-hidden="true" />, text: 'تجربة حقيقية مع نخبة من المعلمين الأزهريين' },
+        { icon: <ClipboardList className="w-4 h-4" aria-hidden="true" />, text: 'تقييم مستواك الحالي وخطة دراسية مخصصة' },
+        { icon: <Shield className="w-4 h-4" aria-hidden="true" />, text: 'التعرف على المنهج الأكاديمي وأدوات التعلم' },
+        { icon: <CheckCircle2 className="w-4 h-4" aria-hidden="true" />, text: 'تقييم ارتياحك قبل الاشتراك دون أي ضغوط' },
       ],
       stats: [
         { value: '+500', label: 'طالب نشط' },
         { value: '98%', label: 'نسبة الرضا' },
-        { value: '24 ساعة', label: 'وقت الاستجابة' },
+        { value: '24h', label: 'سرعة الاستجابة' },
       ],
       formTitle: 'احجز حصتك التجريبية المجانية',
-      formSubtitle: 'أكمل النموذج وسيتواصل معك فريقنا خلال 24 ساعة',
+      formSubtitle: 'أكمل البيانات وسيتواصل معك فريقنا خلال 24 ساعة.',
       firstName: 'الاسم الأول',
       lastName: 'اسم العائلة',
       email: 'البريد الإلكتروني',
       age: 'العمر',
-      gender: 'الجنس',
+      gender: 'جنس الطالب',
       male: 'ذكر',
       female: 'أنثى',
       preferredTeacher: 'تفضيل المعلم',
-      any: 'أي',
+      any: 'الكل',
       course: 'اختر المقرر',
       countryLabel: 'الدولة',
       whatsapp: 'رقم الواتساب',
       message: 'رسالة إضافية',
-      messagePlaceholder: 'أي متطلبات أو أسئلة خاصة؟',
-      btnSubmit: 'تأكيد الحجز',
+      messagePlaceholder: 'هل لديك متطلبات أو أسئلة محددة؟',
+      btnSubmit: 'تأكيد الحجز المجاني',
       courses: [
         { value: 'quran', label: 'القرآن والتجويد' },
         { value: 'fiqh', label: 'الفقه الإسلامي' },
@@ -125,30 +146,29 @@ export default function HowItWorks({
         { value: 'literature', label: 'الأدب والبلاغة' },
         { value: 'kids', label: 'برنامج الأطفال' },
       ],
-      successTitle: 'تم الحجز بنجاح!',
-      successDesc: 'سيتواصل معك منسق الأكاديمية خلال 24 ساعة لتحديد الموعد.',
+      successTitle: 'تم تأكيد طلبك بنجاح!',
+      successDesc: 'سيتواصل معك منسقنا الأكاديمي خلال 24 ساعة.',
     },
     en: {
-      tag: 'START YOUR LEARNING JOURNEY FOR FREE AND WITH ZERO COMMITMENT',
-      whyTitle: 'Why a Free\nTrial?',
+      whyTitle: 'Why a Free Trial?',
       benefits: [
-        { icon: <GraduationCap className="w-4.5 h-4.5" />, text: 'Live experience with top-tier certified Azhari educators' },
-        { icon: <ClipboardList className="w-4.5 h-4.5" />, text: 'Assess your current level and get a tailored study plan' },
-        { icon: <Shield className="w-4.5 h-4.5" />, text: 'Understand the curriculum and modern tools we use' },
-        { icon: <CheckCircle2 className="w-4.5 h-4.5" />, text: 'Evaluate your comfort level before subscribing — zero pressure' },
+        { icon: <GraduationCap className="w-4 h-4" aria-hidden="true" />, text: 'Live session with certified Azhari scholars' },
+        { icon: <ClipboardList className="w-4 h-4" aria-hidden="true" />, text: 'Assess your level with a tailored study plan' },
+        { icon: <Shield className="w-4 h-4" aria-hidden="true" />, text: 'Experience our curriculum and modern tools' },
+        { icon: <CheckCircle2 className="w-4 h-4" aria-hidden="true" />, text: 'Evaluate comfort before joining — zero pressure' },
       ],
       stats: [
         { value: '+500', label: 'Active Students' },
-        { value: '98%', label: 'Satisfaction Rate' },
+        { value: '98%', label: 'Satisfaction' },
         { value: '24h', label: 'Response Time' },
       ],
       formTitle: 'Book Your Free Trial',
-      formSubtitle: 'Fill out the form below and our team will contact you within 24 hours',
+      formSubtitle: 'Complete the form and our team will reply within 24 hours.',
       firstName: 'First Name',
       lastName: 'Last Name',
       email: 'Email Address',
       age: 'Age',
-      gender: 'Gender',
+      gender: 'Student Gender',
       male: 'Male',
       female: 'Female',
       preferredTeacher: 'Preferred Teacher',
@@ -157,45 +177,44 @@ export default function HowItWorks({
       countryLabel: 'Country',
       whatsapp: 'WhatsApp Number',
       message: 'Additional Message',
-      messagePlaceholder: 'Any specific requirements or questions?',
-      btnSubmit: 'Confirm Booking',
+      messagePlaceholder: 'Any specific requirements or goals?',
+      btnSubmit: 'Confirm Free Trial',
       courses: [
         { value: 'quran', label: 'Quran & Tajweed' },
         { value: 'fiqh', label: 'Islamic Jurisprudence' },
-        { value: 'arabic', label: 'Grammar & Morphology' },
+        { value: 'arabic', label: 'Arabic Grammar' },
         { value: 'aqidah', label: 'Islamic Creed' },
         { value: 'logic', label: 'Islamic Logic' },
         { value: 'literature', label: 'Literature & Rhetoric' },
         { value: 'kids', label: 'Kids Program' },
       ],
       successTitle: 'Booking Confirmed!',
-      successDesc: 'Our academic coordinator will contact you within 24 hours to schedule your session.',
+      successDesc: 'Our academic coordinator will reach out within 24 hours.',
     },
     fr: {
-      tag: 'COMMENCEZ VOTRE PARCOURS GRATUITEMENT ET SANS ENGAGEMENT',
-      whyTitle: 'Pourquoi un Cours\nd\'Essai Gratuit ?',
+      whyTitle: 'Pourquoi un Essai Gratuit ?',
       benefits: [
-        { icon: <GraduationCap className="w-4.5 h-4.5" />, text: 'Expérience réelle avec des éducateurs azhari certifiés d\'élite' },
-        { icon: <ClipboardList className="w-4.5 h-4.5" />, text: 'Évaluez votre niveau et obtenez un plan d\'études personnalisé' },
-        { icon: <Shield className="w-4.5 h-4.5" />, text: 'Découvrez le programme et nos outils pédagogiques modernes' },
-        { icon: <CheckCircle2 className="w-4.5 h-4.5" />, text: 'Évaluez votre confort avant de vous abonner — sans pression' },
+        { icon: <GraduationCap className="w-4 h-4" aria-hidden="true" />, text: 'Cours en direct avec des savants diplômés' },
+        { icon: <ClipboardList className="w-4 h-4" aria-hidden="true" />, text: 'Évaluation du niveau et plan sur mesure' },
+        { icon: <Shield className="w-4 h-4" aria-hidden="true" />, text: 'Découvrez le programme et les outils' },
+        { icon: <CheckCircle2 className="w-4 h-4" aria-hidden="true" />, text: 'Testez sans aucun engagement préalable' },
       ],
       stats: [
-        { value: '+500', label: 'Étudiants actifs' },
-        { value: '98%', label: 'Taux de satisfaction' },
-        { value: '24h', label: 'Temps de réponse' },
+        { value: '+500', label: 'Étudiants' },
+        { value: '98%', label: 'Satisfaction' },
+        { value: '24h', label: 'Réponse' },
       ],
       formTitle: 'Réservez Votre Essai Gratuit',
-      formSubtitle: 'Remplissez le formulaire et notre équipe vous contactera sous 24 heures',
+      formSubtitle: 'Remplissez le formulaire pour une réponse sous 24h.',
       firstName: 'Prénom',
       lastName: 'Nom',
       email: 'Adresse E-mail',
       age: 'Âge',
-      gender: 'Genre',
+      gender: "Genre de l'élève",
       male: 'Homme',
       female: 'Femme',
       preferredTeacher: 'Enseignant Préféré',
-      any: 'Indifférent',
+      any: 'Tous',
       course: 'Choisir un Cours',
       countryLabel: 'Pays',
       whatsapp: 'Numéro WhatsApp',
@@ -213,69 +232,60 @@ export default function HowItWorks({
       ],
       successTitle: 'Réservation Confirmée !',
       successDesc: 'Notre coordinateur académique vous contactera sous 24 heures.',
-    }
+    },
   };
 
   const activeContent = content[locale as keyof typeof content] || content.en;
 
   const steps = [
-    { number: '01', icon: <ClipboardList className="w-5 h-5" />, title: isRtl ? 'سجّل بياناتك' : locale === 'fr' ? 'Inscrivez-vous' : 'Fill the Form' },
-    { number: '02', icon: <Video className="w-5 h-5" />, title: isRtl ? 'تعرّف على معلمك' : locale === 'fr' ? 'Rencontrez votre savant' : 'Meet Your Scholar' },
-    { number: '03', icon: <Rocket className="w-5 h-5" />, title: isRtl ? 'انطلق في رحلتك' : locale === 'fr' ? 'Commencez' : 'Begin Your Journey' },
+    { number: '01', icon: <ClipboardList className="w-5 h-5" aria-hidden="true" />, title: isRtl ? 'سجل بياناتك' : locale === 'fr' ? 'Inscrivez-vous' : 'Fill the Form' },
+    { number: '02', icon: <Video className="w-5 h-5" aria-hidden="true" />, title: isRtl ? 'تعرف على معلمك' : locale === 'fr' ? 'Rencontrez le savant' : 'Meet Your Scholar' },
+    { number: '03', icon: <Rocket className="w-5 h-5" aria-hidden="true" />, title: isRtl ? 'ابدأ رحلتك' : locale === 'fr' ? 'Commencez' : 'Begin Learning' },
   ];
 
-  const containerVariants: Variants = {
-    hidden: {},
-    visible: { transition: { staggerChildren: 0.12 } }
-  };
-
-  const itemVariants: Variants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1, y: 0,
-      transition: { type: 'spring', stiffness: 80, damping: 18 }
-    }
-  };
-
-  const inputClass = `w-full bg-white border border-gold-muted/20 text-midnight py-2.5 px-3.5 rounded-xl text-[13px] focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/10 transition-all duration-200 placeholder:text-stone/30 ${isRtl ? 'font-noto' : 'font-dm'}`;
-  const labelClass = `block text-[9px] font-bold uppercase tracking-widest text-stone/50 mb-1.5 ${isRtl ? 'font-cairo' : 'font-dm'}`;
+  const inputClass = `w-full h-9 bg-white border border-gold-muted/25 text-midnight px-3 rounded-xl text-[13px] focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/15 transition-all duration-200 placeholder:text-[#4A4035]/60 ${isRtl ? 'font-noto' : 'font-dm'}`;
+  const labelClass = `block text-[11px] font-bold uppercase tracking-wider text-[#3A332A] mb-1 ${isRtl ? 'font-cairo' : 'font-dm'}`;
 
   return (
-    <section className="bg-navy py-24 relative z-10 border-b border-gold-muted/10 overflow-hidden text-parchment">
-      <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:60px_60px] opacity-[0.035] pointer-events-none" />
+    <section className="bg-[#091521] py-12 lg:py-16 relative z-10 border-b border-gold-muted/15 overflow-hidden text-parchment">
+      <div className="absolute inset-0 bg-gradient-to-b from-[#162742] via-[#122038] to-[#091521] pointer-events-none" aria-hidden="true" />
+      <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:60px_60px] opacity-[0.04] pointer-events-none" aria-hidden="true" />
+      <div
+        aria-hidden="true"
+        className="absolute top-1/3 left-1/4 w-[420px] h-[300px] rounded-full bg-[#D4A843]/[0.08] blur-[120px] animate-soft-pulse pointer-events-none"
+      />
 
-      <div className="max-w-7xl mx-auto px-6 relative z-10">
-
+      <div className="pf-wrap relative z-10">
         {/* ═══ Top: 3-Step Mini Process ═══ */}
         <motion.div
-          className="mb-20"
+          className="mb-10"
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, margin: '-60px' }}
+          viewport={{ once: true, margin: '-50px' }}
           variants={containerVariants}
         >
-          <motion.div className="text-center mb-12" variants={itemVariants}>
-            <span className={`inline-block text-xs uppercase tracking-[0.2em] text-gold font-bold mb-3 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+          <motion.div className="text-center mb-8" variants={itemVariants}>
+            <span className={`inline-block pf-type-micro uppercase tracking-[0.2em] text-[#D4A843] font-bold mb-2 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
               {isRtl ? 'كيف يعمل النظام' : locale === 'fr' ? 'COMMENT ÇA MARCHE' : 'HOW IT WORKS'}
             </span>
-            <h2 className={`text-title text-parchment font-bold max-w-3xl mx-auto ${isRtl ? 'font-amiri font-bold leading-[1.4]' : 'font-cormorant font-semibold leading-tight'}`}>
-              {isRtl ? 'ابدأ رحلتك العلمية في ثلاث خطوات بسيطة' : locale === 'fr' ? 'Commencez en Trois Étapes Simples' : 'Start Your Journey in Three Simple Steps'}
+            <h2 className={`pf-type-h2 text-parchment font-bold max-w-2xl mx-auto ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
+              {isRtl ? 'ابدأ في ثلاث خطوات بسيطة' : locale === 'fr' ? 'Trois Étapes Simples' : 'Three Simple Steps'}
             </h2>
           </motion.div>
 
-          <div className="grid grid-cols-3 gap-2 sm:gap-4 relative max-w-4xl mx-auto">
-            <div className="absolute top-[24px] sm:top-[28px] left-[15%] right-[15%] z-0">
-              <div className="w-full h-[2px] md:h-[3px] bg-gradient-to-r from-gold/10 via-gold-hi to-gold/10 shadow-[0_0_8px_rgba(212,175,55,0.5)] rounded-full animate-pulse" />
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 relative max-w-4xl mx-auto">
+            <div className="hidden sm:block absolute top-6 left-[15%] right-[15%] z-0" aria-hidden="true">
+              <div className="w-full h-[2px] bg-gradient-to-r from-gold/15 via-gold-hi to-gold/15 shadow-[0_0_8px_rgba(212,175,55,0.5)] rounded-full animate-pulse" />
             </div>
             {steps.map((step, idx) => (
-              <motion.div key={idx} className="text-center relative z-10" variants={itemVariants}>
-                <div className={`absolute -top-2 md:-top-4 left-1/2 -translate-x-1/2 text-[45px] sm:text-[60px] md:text-[80px] font-bold leading-none text-gold/[0.08] pointer-events-none select-none ${isRtl ? 'font-cairo' : 'font-cormorant'}`}>
-                  {step.number}
-                </div>
-                <div className="relative w-12 h-12 md:w-14 h-14 mx-auto rounded-2xl bg-white border border-gold-muted/20 shadow-[0_6px_24px_rgba(139,115,85,0.08)] flex items-center justify-center text-gold-hi mb-3 md:mb-5">
+              <motion.div key={idx} className="text-center relative z-10 group" variants={itemVariants}>
+                <div className="relative w-12 h-12 mx-auto rounded-2xl bg-white border border-gold-muted/25 shadow-[0_6px_24px_rgba(139,115,85,0.16)] flex items-center justify-center text-[#7A5C12] mb-2.5 transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-105">
                   {step.icon}
+                  <span className="absolute -top-2 -right-2 bg-[#D4A843] text-[#091521] text-[11px] font-bold rounded-full w-5 h-5 flex items-center justify-center">
+                    {step.number}
+                  </span>
                 </div>
-                <h3 className={`text-[10px] sm:text-xs md:text-base text-parchment font-bold mb-1 ${isRtl ? 'font-amiri' : 'font-cormorant font-semibold'}`}>
+                <h3 className={`text-[17px] text-parchment font-bold ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
                   {step.title}
                 </h3>
               </motion.div>
@@ -283,244 +293,301 @@ export default function HowItWorks({
           </div>
         </motion.div>
 
-        {/* ═══ Bottom: Split Layout — Why + Form ═══ */}
-        <motion.div
-          className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-14 items-start"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-50px' }}
-          variants={containerVariants}
-        >
-          {/* LEFT: Why a Free Trial — 50% width */}
-          <motion.div className={`lg:col-span-1 ${isRtl ? 'lg:order-2' : 'lg:order-1'}`} variants={itemVariants}>
-            {/* Tag badge */}
-            <div className="flex items-center gap-3 p-4 rounded-2xl bg-parchment border border-gold-muted/20 text-midnight mb-6 relative overflow-hidden shadow-sm">
-              <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:30px_30px] opacity-[0.03] pointer-events-none" />
-              <div className="relative z-10 flex items-center gap-2.5">
-                <Sparkles className="w-4 h-4 text-gold-hi animate-pulse shrink-0" />
-                <span className={`text-[10px] md:text-xs uppercase tracking-widest font-bold text-navy leading-normal ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                  {tagOverride || activeContent.tag}
-                </span>
+        {/* ═══ Bottom: Balanced Single-Screen Split Form (wraps both columns in one form) ═══ */}
+        <form onSubmit={handleSubmit}>
+          <motion.div
+            className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-stretch"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: '-50px' }}
+            variants={containerVariants}
+          >
+            {/* LEFT: Why + Benefits + Stats + Dedicated Notes/Goals Glass Card */}
+            <motion.div className={`lg:col-span-1 flex flex-col justify-between gap-4 ${isRtl ? 'lg:order-2' : 'lg:order-1'}`} variants={itemVariants}>
+              <div>
+                <h3 className={`pf-type-h2 text-parchment font-bold mb-4 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
+                  {whyTitleOverride || activeContent.whyTitle}
+                </h3>
+
+                {/* Benefits list — compact translucent glass cards */}
+                <div className="space-y-2.5 mb-4">
+                  {activeContent.benefits.map((benefit, idx) => (
+                    <motion.div
+                      key={idx}
+                      initial={{ opacity: 0, x: isRtl ? 16 : -16 }}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      viewport={{ once: true, margin: '-30px' }}
+                      transition={{ duration: 0.45, delay: 0.08 + idx * 0.07 }}
+                      className="group flex items-center gap-3 p-3 rounded-xl bg-white/[0.06] backdrop-blur-lg border border-[#D4A843]/25 hover:border-[#D4A843]/65 hover:bg-white/[0.1] hover:-translate-y-0.5 transition-all duration-300 text-parchment"
+                    >
+                      <div className="w-8 h-8 rounded-lg bg-[#D4A843]/15 border border-[#D4A843]/30 flex items-center justify-center text-[#D4A843] shrink-0 transition-transform duration-300 group-hover:scale-110">
+                        {benefit.icon}
+                      </div>
+                      <span className={`text-[14px] text-[#F2ECD8]/95 leading-snug font-normal ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                        {benefit.text}
+                      </span>
+                    </motion.div>
+                  ))}
+                </div>
+
+                {/* Stats bar — frosted glass accent */}
+                <div className="grid grid-cols-3 gap-3 p-3.5 rounded-2xl glass-dark-card border border-[#D4A843]/30 text-parchment relative overflow-hidden shadow-md">
+                  {activeContent.stats.map((stat, idx) => (
+                    <div key={idx} className="text-center relative z-10">
+                      <div className="text-lg font-bold text-[#D4A843] leading-none mb-1 font-cormorant">
+                        {stat.value}
+                      </div>
+                      <div className={`text-[11px] uppercase tracking-wider text-[#F2ECD8]/80 font-semibold ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                        {stat.label}
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
 
-            <h3 className={`text-[clamp(24px,3.5vw,36px)] text-parchment font-bold mb-8 ${isRtl ? 'font-amiri font-bold leading-[1.4]' : 'font-cormorant font-semibold leading-[1.2]'}`}>
-              {whyTitleOverride || activeContent.whyTitle}
-            </h3>
-
-            {/* Benefits list — premium cards */}
-            <div className="space-y-3.5 mb-10">
-              {activeContent.benefits.map((benefit, idx) => (
-                <motion.div
-                  key={idx}
-                  className="flex items-start gap-3 p-3.5 rounded-xl bg-white border border-gold-muted/12 hover:border-gold/30 hover:shadow-[0_8px_24px_rgba(0,0,0,0.15)] transition-all duration-300 text-midnight"
-                  initial={{ opacity: 0, x: isRtl ? 12 : -12 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.15 + idx * 0.08, type: 'spring', stiffness: 80 }}
-                >
-                  <div className="w-8 h-8 rounded-lg bg-gold/10 flex items-center justify-center text-gold-hi shrink-0 mt-0.5">
-                    {benefit.icon}
-                  </div>
-                  <span className={`text-sm text-[#3A332A]/85 leading-relaxed font-normal ${isRtl ? 'font-noto' : 'font-lora'}`}>
-                    {benefit.text}
-                  </span>
-                </motion.div>
-              ))}
-            </div>
-
-            {/* Stats bar */}
-            <div className="grid grid-cols-3 gap-3 p-4 rounded-2xl bg-parchment border border-gold-muted/20 text-midnight relative overflow-hidden shadow-sm">
-              <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:30px_30px] opacity-[0.03] pointer-events-none" />
-              {activeContent.stats.map((stat, idx) => (
-                <div key={idx} className="text-center relative z-10">
-                  <div className={`text-lg font-bold text-navy leading-none mb-1 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                    {stat.value}
-                  </div>
-                  <div className={`text-[9px] uppercase tracking-wider text-stone/60 font-semibold ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                    {stat.label}
+              {/* Dedicated Left-Side Card: Optional Study Goals / Additional Message + Al-Azhar Seal */}
+              <div className="glass-dark-card border border-[#D4A843]/30 rounded-2xl p-4 flex flex-col gap-2.5">
+                <div className="flex items-center justify-between gap-3">
+                  <label
+                    htmlFor="home-message"
+                    className={`text-[12px] font-bold uppercase tracking-wider text-[#D4A843] ${isRtl ? 'font-cairo' : 'font-dm'}`}
+                  >
+                    {activeContent.message}
+                  </label>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <Image
+                      src="/logo-new.webp"
+                      alt=""
+                      aria-hidden="true"
+                      width={22}
+                      height={22}
+                      className="w-5 h-5 object-contain shrink-0"
+                    />
+                    <span className={`text-[11px] text-[#F2ECD8]/75 ${isRtl ? 'font-cairo' : 'font-dm italic'}`}>
+                      {isRtl ? 'سند متصل بالأزهر' : locale === 'fr' ? 'Certifié Al-Azhar' : 'Al-Azhar Certified'}
+                    </span>
                   </div>
                 </div>
-              ))}
-            </div>
+                <textarea
+                  id="home-message"
+                  name="message"
+                  value={formData.message}
+                  onChange={handleChange}
+                  rows={2}
+                  placeholder={activeContent.messagePlaceholder}
+                  className={`w-full bg-white/[0.08] border border-[#D4A843]/25 text-[#FDFAF3] px-3 py-2 rounded-xl text-[13px] focus:outline-none focus:border-[#D4A843] focus:bg-white/[0.12] transition-all duration-200 placeholder:text-[#F2ECD8]/55 resize-none ${isRtl ? 'font-cairo' : 'font-dm'}`}
+                />
+              </div>
+            </motion.div>
 
-            {/* Trust seal */}
-            <div className="mt-6 flex items-center gap-3 opacity-60">
-              <img src="/logo-new.webp" alt="Academy Seal" className="w-10 h-10 object-contain" />
-              <p className={`text-[11px] text-parchment/60 leading-relaxed ${isRtl ? 'font-noto' : 'font-lora italic'}`}>
-                {isRtl ? 'مجازون بسند متصل من الأزهر الشريف' : locale === 'fr' ? 'Certifiés par Al-Azhar Al-Sharif' : 'Certified under Al-Azhar Al-Sharif'}
-              </p>
-            </div>
-          </motion.div>
+            {/* RIGHT: Compact Single-Screen Booking Form */}
+            <motion.div className={`lg:col-span-1 ${isRtl ? 'lg:order-1' : 'lg:order-2'} w-full flex`} variants={itemVariants}>
+              <div className="w-full bg-white rounded-3xl border border-gold-muted/20 shadow-[0_20px_60px_rgba(0,0,0,0.28)] p-5 relative overflow-hidden text-midnight flex flex-col justify-between">
+                <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-gold-muted/20 via-gold-hi to-gold-muted/20" aria-hidden="true" />
 
-          {/* RIGHT: Booking Form — 50% width */}
-          <motion.div className={`lg:col-span-1 ${isRtl ? 'lg:order-1' : 'lg:order-2'} w-full`} variants={itemVariants}>
-            <div className="bg-white rounded-3xl border border-gold-muted/12 shadow-[0_20px_60px_rgba(139,115,85,0.1)] p-6 md:p-8 relative overflow-hidden">
-              {/* Top accent */}
-              <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-gold-muted/20 via-gold-hi to-gold-muted/20" />
-
-              {isSuccess ? (
-                <div className="text-center py-10 flex flex-col items-center">
-                  <div className="w-14 h-14 bg-gold/10 border border-gold rounded-full flex items-center justify-center text-gold mb-5 animate-pulse">
-                    <Sparkles size={24} />
+                {isSuccess ? (
+                  <div className="text-center py-10 flex flex-col items-center my-auto">
+                    <div className="w-14 h-14 bg-gold/15 border border-gold rounded-full flex items-center justify-center text-[#7A5C12] mb-4">
+                      <CheckCircle2 size={24} aria-hidden="true" />
+                    </div>
+                    <h3 className={`pf-type-h3 text-midnight font-bold mb-2 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
+                      {activeContent.successTitle}
+                    </h3>
+                    <p className={`text-[14px] text-[#3A332A] ${isRtl ? 'font-noto' : 'font-lora'}`}>
+                      {activeContent.successDesc}
+                    </p>
                   </div>
-                  <h4 className={`text-lg text-midnight font-bold mb-2 ${isRtl ? 'font-amiri' : 'font-cormorant font-semibold'}`}>
-                    {activeContent.successTitle}
-                  </h4>
-                  <p className={`text-xs text-stone/70 ${isRtl ? 'font-noto' : 'font-lora'}`}>
-                    {activeContent.successDesc}
-                  </p>
-                </div>
-              ) : (
-                <>
-                  <h3 className={`text-lg text-midnight font-bold mb-0.5 ${isRtl ? 'font-amiri font-bold' : 'font-cormorant font-semibold'}`}>
-                    {formTitleOverride || activeContent.formTitle}
-                  </h3>
-                  <p className={`text-[11px] text-stone/50 mb-6 ${isRtl ? 'font-noto' : 'font-lora'}`}>
-                    {formSubtitleOverride || activeContent.formSubtitle}
-                  </p>
-
-                  <form onSubmit={handleSubmit} className="space-y-3.5">
-                    {/* Row: First + Last Name */}
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <label htmlFor="firstName" className={labelClass}>{activeContent.firstName}</label>
-                        <input type="text" id="firstName" name="firstName" value={formData.firstName} onChange={handleChange}
-                          placeholder={isRtl ? 'عبدالله' : 'Abdullah'} required className={inputClass} />
-                      </div>
-                      <div>
-                        <label htmlFor="lastName" className={labelClass}>{activeContent.lastName}</label>
-                        <input type="text" id="lastName" name="lastName" value={formData.lastName} onChange={handleChange}
-                          placeholder={isRtl ? 'الفارسي' : 'Al-Farsi'} required className={inputClass} />
-                      </div>
+                ) : (
+                  <div>
+                    <div className="mb-3.5">
+                      <h3 className={`pf-type-h3 text-midnight font-bold mb-0.5 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
+                        {formTitleOverride || activeContent.formTitle}
+                      </h3>
+                      <p className={`text-[13px] text-[#4A4035] ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                        {formSubtitleOverride || activeContent.formSubtitle}
+                      </p>
                     </div>
 
-                    {/* Row: Email + Age */}
-                    <div className="grid grid-cols-3 gap-3">
-                      <div className="col-span-2">
-                        <label htmlFor="email" className={labelClass}>{activeContent.email}</label>
-                        <input type="email" id="email" name="email" value={formData.email} onChange={handleChange}
-                          placeholder="hello@example.com" required className={inputClass} />
+                    <div className="space-y-2.5">
+                      {/* Row 1: First + Last Name */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                          <label htmlFor="home-firstName" className={labelClass}>{activeContent.firstName}</label>
+                          <input
+                            type="text"
+                            id="home-firstName"
+                            name="firstName"
+                            value={formData.firstName}
+                            onChange={handleChange}
+                            placeholder={isRtl ? 'عبدالله' : 'Abdullah'}
+                            required
+                            className={inputClass}
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="home-lastName" className={labelClass}>{activeContent.lastName}</label>
+                          <input
+                            type="text"
+                            id="home-lastName"
+                            name="lastName"
+                            value={formData.lastName}
+                            onChange={handleChange}
+                            placeholder={isRtl ? 'الفارسي' : 'Al-Farsi'}
+                            required
+                            className={inputClass}
+                          />
+                        </div>
                       </div>
-                      <div>
-                        <label htmlFor="age" className={labelClass}>{activeContent.age}</label>
-                        <input type="number" id="age" name="age" value={formData.age} onChange={handleChange}
-                          placeholder="25" min="4" max="99" required className={inputClass} />
-                      </div>
-                    </div>
 
-                    {/* Row: Gender + Preferred Teacher */}
-                    <div className="grid grid-cols-2 gap-3">
+                      {/* Row 2: Email + Age */}
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div className="sm:col-span-2">
+                          <label htmlFor="home-email" className={labelClass}>{activeContent.email}</label>
+                          <input
+                            type="email"
+                            id="home-email"
+                            name="email"
+                            value={formData.email}
+                            onChange={handleChange}
+                            placeholder="hello@example.com"
+                            required
+                            className={inputClass}
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="home-age" className={labelClass}>{activeContent.age}</label>
+                          <input
+                            type="number"
+                            id="home-age"
+                            name="age"
+                            value={formData.age}
+                            onChange={handleChange}
+                            placeholder="25"
+                            min="4"
+                            max="99"
+                            required
+                            className={inputClass}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Row 3: Student Gender — Full-width single row (50% / 50%) */}
                       <div>
-                        <label className={labelClass}>{activeContent.gender}</label>
-                        <div className="flex gap-1.5">
+                        <span className={labelClass}>{activeContent.gender}</span>
+                        <div className="grid grid-cols-2 gap-2.5">
                           {(['male', 'female'] as const).map((g) => (
-                            <button key={g} type="button"
+                            <button
+                              key={g}
+                              type="button"
                               onClick={() => setFormData({ ...formData, gender: g })}
-                              className={`flex-1 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider border transition-all duration-200 cursor-pointer ${formData.gender === g
-                                ? 'bg-navy text-parchment border-navy shadow-sm'
-                                : 'bg-white text-stone/70 border-gold-muted/20 hover:border-gold/30'
-                                }`}
+                              className={`h-9 px-3 text-[13px] font-semibold rounded-xl border transition-all duration-200 cursor-pointer whitespace-nowrap ${
+                                formData.gender === g
+                                  ? 'bg-[#091521] text-parchment border-[#091521] shadow-sm'
+                                  : 'bg-white text-[#3A332A] border-gold-muted/25 hover:border-gold'
+                              }`}
                             >
                               {g === 'male' ? activeContent.male : activeContent.female}
                             </button>
                           ))}
                         </div>
                       </div>
+
+                      {/* Row 4: Preferred Teacher — Full-width single row underneath (3 equal buttons) */}
                       <div>
-                        <label className={labelClass}>{activeContent.preferredTeacher}</label>
-                        <div className="flex gap-1.5">
-                          {(['any', 'male', 'female'] as const).map((t) => (
-                            <button key={t} type="button"
-                              onClick={() => setFormData({ ...formData, preferredTeacher: t })}
-                              className={`flex-1 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider border transition-all duration-200 cursor-pointer ${formData.preferredTeacher === t
-                                ? 'bg-navy text-parchment border-navy shadow-sm'
-                                : 'bg-white text-stone/70 border-gold-muted/20 hover:border-gold/30'
-                                }`}
+                        <span className={labelClass}>{activeContent.preferredTeacher}</span>
+                        <div className="grid grid-cols-3 gap-2.5">
+                          {(['any', 'male', 'female'] as const).map((tPref) => (
+                            <button
+                              key={tPref}
+                              type="button"
+                              onClick={() => setFormData({ ...formData, preferredTeacher: tPref })}
+                              className={`h-9 px-3 text-[13px] font-semibold rounded-xl border transition-all duration-200 cursor-pointer whitespace-nowrap ${
+                                formData.preferredTeacher === tPref
+                                  ? 'bg-[#091521] text-parchment border-[#091521] shadow-sm'
+                                  : 'bg-white text-[#3A332A] border-gold-muted/25 hover:border-gold'
+                              }`}
                             >
-                              {t === 'any' ? activeContent.any : t === 'male' ? activeContent.male : activeContent.female}
+                              {tPref === 'any' ? activeContent.any : tPref === 'male' ? activeContent.male : activeContent.female}
                             </button>
                           ))}
                         </div>
                       </div>
-                    </div>
 
-                    {/* Row: Course */}
-                    <div>
-                      <label htmlFor="course" className={labelClass}>{activeContent.course}</label>
-                      <div className="relative">
-                        <select id="course" name="course" value={formData.course} onChange={handleChange} required
+                      {/* Row 5: Course */}
+                      <div>
+                        <label htmlFor="home-course" className={labelClass}>{activeContent.course}</label>
+                        <select
+                          id="home-course"
+                          name="course"
+                          value={formData.course}
+                          onChange={handleChange}
+                          required
                           title={activeContent.course}
-                          className={`${inputClass} appearance-none cursor-pointer`}
+                          className={`${inputClass} cursor-pointer`}
                         >
                           <option value="" disabled>{activeContent.course}</option>
                           {activeContent.courses.map((c) => (
                             <option key={c.value} value={c.value}>{c.label}</option>
                           ))}
                         </select>
-                        <ChevronDown className={`absolute top-1/2 -translate-y-1/2 w-4 h-4 text-stone/30 pointer-events-none ${isRtl ? 'left-3' : 'right-3'}`} />
                       </div>
-                    </div>
 
-                    {/* Row: Country (auto-detected) + WhatsApp */}
-                    <div className="grid grid-cols-5 gap-3">
-                      {/* Country — auto-detected with flag */}
-                      <div className="col-span-2">
-                        <label className={labelClass}>{activeContent.countryLabel}</label>
-                        <div className={`flex items-center gap-2 bg-parchment/40 border border-gold-muted/15 py-2.5 px-3.5 rounded-xl ${isRtl ? 'font-noto' : 'font-dm'}`}>
-                          <span className="text-lg leading-none">{country.flag}</span>
-                          <span className="text-[13px] text-midnight/80 font-medium truncate">{country.name}</span>
-                        </div>
-                        <input type="hidden" name="country" value={formData.country} />
-                      </div>
-                      {/* WhatsApp with dial code */}
-                      <div className="col-span-3">
-                        <label htmlFor="whatsapp" className={labelClass}>{activeContent.whatsapp}</label>
-                        <div className="relative">
-                          <div className={`absolute top-1/2 -translate-y-1/2 flex items-center gap-1 text-[12px] text-stone/50 font-semibold pointer-events-none ${isRtl ? 'right-3' : 'left-3'} ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                            <span className="text-sm">{country.flag}</span>
-                            <span>{country.dial}</span>
+                      {/* Row 6: Country (aligned h-9) + WhatsApp (aligned h-9) */}
+                      <div className="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
+                        <div className="sm:col-span-2">
+                          <span className={labelClass}>{activeContent.countryLabel}</span>
+                          <div className={`h-9 flex items-center gap-2 bg-parchment/45 border border-gold-muted/25 px-3 rounded-xl ${isRtl ? 'font-noto' : 'font-dm'}`}>
+                            <span className="text-[13px] leading-none" aria-hidden="true">{country.flag}</span>
+                            <span className="text-[13px] text-midnight font-medium truncate">{country.name}</span>
                           </div>
-                          <input type="tel" id="whatsapp" name="whatsapp" value={formData.whatsapp} onChange={handleChange}
-                            placeholder={isRtl ? '5XXXXXXXX' : '5XXXXXXXX'}
-                            title={activeContent.whatsapp}
-                            className={`${inputClass} ${isRtl ? 'pr-20' : 'pl-20'}`}
-                          />
+                          <input type="hidden" name="country" value={formData.country} />
+                        </div>
+                        <div className="sm:col-span-3">
+                          <label htmlFor="home-whatsapp" className={labelClass}>{activeContent.whatsapp}</label>
+                          <div className="h-9 flex items-center rounded-xl border border-gold-muted/25 bg-white overflow-hidden focus-within:border-gold focus-within:ring-2 focus-within:ring-gold/15">
+                            <span className={`h-full px-2.5 bg-parchment/45 border-e border-gold-muted/20 text-[12px] font-semibold text-[#3A332A] shrink-0 flex items-center gap-1 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                              <span aria-hidden="true">{country.flag}</span>
+                              <span>{country.dial}</span>
+                            </span>
+                            <input
+                              type="tel"
+                              id="home-whatsapp"
+                              name="whatsapp"
+                              value={formData.whatsapp}
+                              onChange={handleChange}
+                              placeholder="5XXXXXXXX"
+                              title={activeContent.whatsapp}
+                              className={`flex-1 min-w-0 h-full px-2.5 bg-transparent text-midnight text-[13px] border-0 focus:outline-none placeholder:text-[#4A4035]/60 ${isRtl ? 'font-noto' : 'font-dm'}`}
+                            />
+                          </div>
                         </div>
                       </div>
-                    </div>
 
-                    {/* Row: Message */}
-                    <div>
-                      <label htmlFor="message" className={labelClass}>{activeContent.message}</label>
-                      <textarea id="message" name="message" value={formData.message} onChange={handleChange} rows={2}
-                        placeholder={activeContent.messagePlaceholder}
-                        className={`${inputClass} resize-none`}
-                      />
+                      {/* Submit */}
+                      <button
+                        type="submit"
+                        disabled={isSubmitting}
+                        className="w-full btn-gold h-10 px-5 rounded-xl text-[13px] uppercase tracking-wider font-bold cursor-pointer shadow-md hover:scale-[1.01] active:scale-[0.99] transition-all duration-300 disabled:opacity-60 inline-flex items-center justify-center gap-2 mt-1.5"
+                      >
+                        {isSubmitting ? (
+                          <>
+                            <Loader2 size={15} className="animate-spin" aria-hidden="true" />
+                            <span>{isRtl ? 'جاري الإرسال...' : 'Submitting...'}</span>
+                          </>
+                        ) : (
+                          <>
+                            <span>{btnSubmitOverride || activeContent.btnSubmit}</span>
+                            {isRtl ? <ArrowLeft className="w-4 h-4" aria-hidden="true" /> : <ArrowRight className="w-4 h-4" aria-hidden="true" />}
+                          </>
+                        )}
+                      </button>
                     </div>
-
-                    {/* Submit */}
-                    <button type="submit" disabled={isSubmitting}
-                      className="w-full btn-gold py-3.5 rounded-xl text-[13px] uppercase tracking-wider font-bold cursor-pointer inline-flex items-center justify-center gap-2 shadow-lg shadow-gold/15 hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 disabled:opacity-60 mt-1"
-                    >
-                      {isSubmitting ? (
-                        <>
-                          <Loader2 size={15} className="animate-spin" />
-                          <span>{isRtl ? 'جاري الإرسال...' : 'Submitting...'}</span>
-                        </>
-                      ) : (
-                        <>
-                          <span>{btnSubmitOverride || activeContent.btnSubmit}</span>
-                          {isRtl ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
-                        </>
-                      )}
-                    </button>
-                  </form>
-                </>
-              )}
-            </div>
+                  </div>
+                )}
+              </div>
+            </motion.div>
           </motion.div>
-        </motion.div>
+        </form>
       </div>
     </section>
   );
