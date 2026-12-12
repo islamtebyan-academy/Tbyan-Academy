@@ -15,6 +15,12 @@ const bookingSchema = z.object({
   studentGoals: z.string().min(10),
   whatsapp: z.string().optional().nullable(),
   country: z.string().optional().nullable(),
+  billingCycle: z.enum(['monthly', 'quarterly']).optional().nullable(),
+  planId: z.enum(['starter', 'optimal', 'intensive']).optional().nullable(),
+  courseId: z.string().optional().nullable(),
+  courseTitle: z.string().optional().nullable(),
+  studyPrice: z.string().optional().nullable(),
+  assessmentFee: z.string().optional().nullable(),
 });
 
 export async function POST(request: Request) {
@@ -57,6 +63,21 @@ export async function POST(request: Request) {
     // Validate with Zod
     const validatedData = bookingSchema.parse(body);
 
+    const resolvedPlanId =
+      validatedData.planId ||
+      (validatedData.frequency === '1x'
+        ? 'starter'
+        : validatedData.frequency === '3x'
+          ? 'intensive'
+          : 'optimal');
+    const resolvedBilling = validatedData.billingCycle || 'monthly';
+    const planSummary = `${resolvedPlanId}_${validatedData.frequency}_${validatedData.duration}_${resolvedBilling}${
+      validatedData.studyPrice ? ` (${validatedData.studyPrice})` : ''
+    }`;
+    const formattedGoals = validatedData.courseTitle
+      ? `[Course: ${validatedData.courseTitle}${validatedData.courseId ? ` (${validatedData.courseId})` : ''}] ${validatedData.studentGoals}`
+      : validatedData.studentGoals;
+
     // Persist booking record inside Supabase database
     try {
       const supabase = await createClient();
@@ -73,9 +94,9 @@ export async function POST(request: Request) {
           timezone: validatedData.timezone,
           gender_preference: validatedData.genderPreference,
           age_group: validatedData.studentAge,
-          goals: validatedData.studentGoals,
+          goals: formattedGoals,
           status: 'pending',
-          subscription_plan: 'none',
+          subscription_plan: planSummary,
           subscription_status: 'pending'
         }]);
 
@@ -158,8 +179,10 @@ export async function POST(request: Request) {
           <li><strong>Email:</strong> ${validatedData.studentEmail}</li>
           <li><strong>Age Group:</strong> ${validatedData.studentAge}</li>
           <li><strong>Program:</strong> ${validatedData.program}</li>
+          ${validatedData.courseTitle ? `<li><strong>Selected Course:</strong> ${validatedData.courseTitle}${validatedData.courseId ? ` (${validatedData.courseId})` : ''}</li>` : ''}
           <li><strong>Frequency:</strong> ${validatedData.frequency}</li>
           <li><strong>Duration:</strong> ${validatedData.duration}</li>
+          <li><strong>Plan / Tuition:</strong> ${planSummary} · Assessment: ${validatedData.assessmentFee || 'Free ($0)'}</li>
           <li><strong>Time Zone:</strong> ${validatedData.timezone}</li>
           <li><strong>Teacher Preference:</strong> ${validatedData.genderPreference}</li>
         </ul>

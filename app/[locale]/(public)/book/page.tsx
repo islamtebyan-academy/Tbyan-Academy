@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import BookPageClient from '@/components/sections/BookPageClient';
@@ -51,7 +51,9 @@ export default async function BookPage({ params }: { params: Promise<{ locale: s
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: orgJsonLd }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: breadcrumbJsonLd }} />
-      <BookPageClient />
+      <Suspense fallback={null}>
+        <BookPageClient />
+      </Suspense>
     </>
   );
 }

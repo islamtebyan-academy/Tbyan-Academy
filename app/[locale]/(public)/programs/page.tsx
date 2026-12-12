@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import ProgramsPageClient from '@/components/sections/ProgramsPageClient';
@@ -76,7 +76,9 @@ export default async function ProgramsPage({ params }: { params: Promise<{ local
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: orgJsonLd }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: breadcrumbJsonLd }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: coursesJsonLd }} />
-      <ProgramsPageClient />
+      <Suspense fallback={null}>
+        <ProgramsPageClient />
+      </Suspense>
     </>
   );
 }

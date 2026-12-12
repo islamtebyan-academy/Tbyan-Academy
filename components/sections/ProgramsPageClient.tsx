@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useSearchParams } from 'next/navigation';
 import { useLocale } from 'next-intl';
 import { motion, AnimatePresence, type Variants } from 'framer-motion';
 import { createClient } from '@/lib/supabase/client';
@@ -1265,9 +1266,13 @@ const getTrackTitle = (track: string, locale: string): string => {
 
 export default function ProgramsPage() {
   const locale = useLocale();
+  const searchParams = useSearchParams();
   const isRtl = locale === 'ar';
 
-  const [selectedTrack, setSelectedTrack] = useState('quran');
+  const trackQuery = searchParams.get('track');
+  const [selectedTrack, setSelectedTrack] = useState(
+    trackQuery && ['quran', 'arabic', 'islamic', 'kids'].includes(trackQuery) ? trackQuery : 'quran',
+  );
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
   const [dbCourses, setDbCourses] = useState<DbCourse[]>([]);
 
@@ -1293,22 +1298,20 @@ export default function ProgramsPage() {
   }, []);
 
   useEffect(() => {
-    const raf = window.requestAnimationFrame(() => {
-      const params = new URLSearchParams(window.location.search);
-      const trackParam = params.get('track');
-      if (trackParam && ['quran', 'arabic', 'islamic', 'kids'].includes(trackParam)) {
-        setSelectedTrack(trackParam);
-      }
-    });
-    return () => window.cancelAnimationFrame(raf);
-  }, []);
+    if (trackQuery && ['quran', 'arabic', 'islamic', 'kids'].includes(trackQuery)) {
+      const raf = window.requestAnimationFrame(() => {
+        setSelectedTrack(trackQuery);
+      });
+      return () => window.cancelAnimationFrame(raf);
+    }
+  }, [trackQuery]);
 
   // Program-specific FAQs (concise 1-line triggers for fluid control metrics)
   const faqs = useMemo<FAQItem[]>(() => {
     if (locale === 'ar') {
       return [
         { q: 'الجمع بين القرآن والعربية؟', a: 'نعم بالتأكيد. تتيح الأكاديمية تصميم جداول مخصصة تجمع بين حصص التجويد وحصص اللغة العربية بالتكامل حسب رغبة الطالب.' },
-        { q: 'نظام التقييم والحصص؟', a: 'جميع دروسنا تقدم بشكل فردي 1-على-1 عبر زووم وتبدأ بحصة تقييم مجانية مدتها 30 دقيقة لتحديد مستواك وبناء خطتك.' },
+        { q: 'نظام التقييم والحصص؟', a: 'جميع دروسنا تقدم بشكل فردي 1-على-1 عبر زووم وتبدأ بحصة تقييم مجانية لتحديد مستواك وبناء خطتك.' },
         { q: 'شهادات إتمام معتمدة؟', a: 'نعم. تمنح الأكاديمية شهادة أكاديمية موقعة تفيد باجتياز الطالب للمستوى بنجاح بعد تخطي الاختبار التقييمي المقرر.' },
         { q: 'الحفظ والإجازة بالسند؟', a: 'يخضع طالب السند لبرنامج مكثف يبدأ بضبط المخارج ثم قراءة الختمة الكاملة غيبا على الشيخ المجاز لنيل الإجازة.' },
         { q: 'ملاءمة المناهج للأطفال؟', a: 'نعم، صمم مسار النشء ليناسب الأطفال من سن 5 سنوات عبر القاعدة النورانية الميسرة والوسائل التعليمية التفاعلية.' },
@@ -1318,7 +1321,7 @@ export default function ProgramsPage() {
     if (locale === 'fr') {
       return [
         { q: 'Coran et arabe ensemble ?', a: 'Oui, tout à fait. L\'académie conçoit des emplois du temps combinant cours de Tajwid et cours d\'arabe selon votre rythme.' },
-        { q: 'Déroulement des essais ?', a: 'Tous nos cours sont dispensés en privé 1-à-1 sur Zoom, débutant par un cours d\'essai gratuit de 30 minutes.' },
+        { q: 'Déroulement des essais ?', a: 'Tous nos cours sont dispensés en privé 1-à-1 sur Zoom, débutant par un cours d\'essai gratuit.' },
         { q: 'Certificats délivrés ?', a: 'Oui. L\'académie délivre un certificat officiel de fin d\'études signé après réussite de l\'examen de fin de niveau.' },
         { q: 'Parcours Hifz et Ijaza ?', a: 'Après mémorisation complète, l\'élève récite l\'intégralité du Coran devant un Sheikh certifié pour obtenir son Ijaza.' },
         { q: 'Adapté aux enfants ?', a: 'Oui, le parcours jeunesse dès 5 ans utilise la méthode Qaida Nuraniyyah et des supports illustrés adaptés.' },
@@ -1327,7 +1330,7 @@ export default function ProgramsPage() {
     }
     return [
       { q: 'Quran & Arabic together?', a: 'Yes, absolutely. We design customized schedules combining Tajweed and Arabic classes either together or on alternating days.' },
-      { q: 'How do 1-on-1 trials work?', a: 'All classes are taught live 1-on-1 via Zoom, starting with a 30-minute free assessment with an Al-Azhar scholar.' },
+      { q: 'How do 1-on-1 trials work?', a: 'All classes are taught live 1-on-1 via Zoom, starting with a free assessment with an Al-Azhar scholar.' },
       { q: 'Completion certificates?', a: 'Yes. The academy awards an official signed certificate of completion upon passing the assessment exam at the end of each level.' },
       { q: 'Hifz & Ijaza process?', a: 'Once memorization is secure, students recite the entire Quran from memory to a certified Sheikh to receive connected Ijaza.' },
       { q: 'Suitable for kids?', a: 'Yes, the youth path for ages 5+ uses the Qaida Nuraniyyah method and illustrated guides for engaging study.' },
@@ -1607,7 +1610,7 @@ export default function ProgramsPage() {
               </div>
               <div className="shrink-0 w-full md:w-auto">
                 <Link
-                  href={localePath(locale, `/book?topic=${selectedTrack}`)}
+                  href={localePath(locale, `/book?topic=${selectedTrack === 'kids' ? 'quran' : selectedTrack}`)}
                   className={`btn-gold pf-control rounded-full uppercase tracking-wider font-bold w-full md:w-auto hover:scale-[1.03] transition-transform ${isRtl ? 'font-cairo' : 'font-dm'}`}
                 >
                   {labels.btnTrackBook}
@@ -1962,7 +1965,7 @@ export default function ProgramsPage() {
           </motion.p>
           <motion.div variants={fadeInUp}>
             <Link
-              href={localePath(locale, `/book?topic=${selectedTrack}`)}
+              href={localePath(locale, `/book?topic=${selectedTrack === 'kids' ? 'quran' : selectedTrack}`)}
               className={`btn-gold pf-control rounded-full font-bold uppercase tracking-wider hover:scale-[1.03] active:scale-[0.97] transition-all duration-300 ${isRtl ? 'font-cairo' : 'font-dm'}`}
             >
               <span>{labels.btnTrackBook}</span>

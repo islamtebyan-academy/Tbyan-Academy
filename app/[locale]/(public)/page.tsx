@@ -54,7 +54,7 @@ export default async function HomePage({ params }: HomePageProps) {
   setRequestLocale(locale);
 
   // Fetch content settings from Supabase
-  const settings: Record<string, any> = {};
+  const settings: Record<string, Record<string, string | undefined> | undefined> = {};
 
   try {
     const supabase = createStaticClient();
@@ -256,13 +256,6 @@ export default async function HomePage({ params }: HomePageProps) {
           />
         );
       })()}
-      <HowItWorks 
-        tagOverride={getSetting('how_it_works_tag')}
-        whyTitleOverride={getSetting('how_it_works_why_title')}
-        formTitleOverride={getSetting('how_it_works_form_title')}
-        formSubtitleOverride={getSetting('how_it_works_form_subtitle')}
-        btnSubmitOverride={getSetting('how_it_works_btn_submit')}
-      />
       <PricingTeaser 
         titleOverride={getSetting('pricing_teaser_title')}
         subtitleOverride={getSetting('pricing_teaser_subtitle')}
@@ -295,6 +288,13 @@ export default async function HomePage({ params }: HomePageProps) {
         pricingPlan3Price30={getSetting('pricing_plan3_price_30')}
         pricingPlan3Price45={getSetting('pricing_plan3_price_45')}
         pricingPlan3Price60={getSetting('pricing_plan3_price_60')}
+      />
+      <HowItWorks 
+        tagOverride={getSetting('how_it_works_tag')}
+        whyTitleOverride={getSetting('how_it_works_why_title')}
+        formTitleOverride={getSetting('how_it_works_form_title')}
+        formSubtitleOverride={getSetting('how_it_works_form_subtitle')}
+        btnSubmitOverride={getSetting('how_it_works_btn_submit')}
       />
       <LatestArticles 
         tagOverride={getSetting('latest_articles_tag')}

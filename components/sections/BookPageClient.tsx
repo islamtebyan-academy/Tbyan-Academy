@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { motion, AnimatePresence, type Variants } from 'framer-motion';
 import { useForm, useWatch } from 'react-hook-form';
@@ -33,11 +33,13 @@ import {
   syncWhatsappWithCountryDial,
 } from '@/lib/countries';
 import {
-  getMonthlyTuition,
-  getPerClassTuition,
-  formatUsd,
+  PACKAGE_TO_FREQUENCY,
+  calculatePackageDisplay,
   formatLiveTimezoneComparison,
+  toDurationMinutes,
+  type PackageId,
 } from '@/lib/pricing';
+import { getBookingTrackForSlug, type BookingTrack } from '@/lib/course-routing';
 import { getThankYouPath, markAssessmentFormSubmitted } from '@/lib/gtag';
 
 const fadeInUp: Variants = {
@@ -73,10 +75,18 @@ const formSchema = z.object({
 
 type FormData = z.infer<typeof formSchema>;
 
+interface CourseContext {
+  id: string | null;
+  title: string;
+  track: BookingTrack;
+}
+
 export default function BookPageClient() {
   const t = useTranslations('Booking');
   const locale = useLocale();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const searchQueryString = searchParams.toString();
   const isRtl = locale === 'ar';
 
   const [currentStep, setCurrentStep] = useState(1);
@@ -85,6 +95,8 @@ export default function BookPageClient() {
   const [country, setCountry] = useState(DEFAULT_COUNTRY);
   const [detectedTz, setDetectedTz] = useState<string>('');
   const [isClientReady, setIsClientReady] = useState(false);
+  const [billingCycle, setBillingCycle] = useState<'monthly' | 'quarterly'>('monthly');
+  const [courseContext, setCourseContext] = useState<CourseContext | null>(null);
 
   const {
     register,
@@ -127,30 +139,82 @@ export default function BookPageClient() {
         // Fallback to UTC
       }
       setIsClientReady(true);
-
-      const params = new URLSearchParams(window.location.search);
-      const topicParam = (params.get('topic') || '').toLowerCase();
-      const courseParam = params.get('course') || '';
-      if (topicParam === 'arabic' || courseParam.toLowerCase().includes('arab') || courseParam.includes('عرب') || courseParam.includes('نحو')) {
-        setValue('program', 'arabic');
-      } else if (
-        topicParam === 'islamic' ||
-        /fiqh|creed|aqid|logic|usul|seerah|فقه|عقيدة|منطق/i.test(courseParam)
-      ) {
-        setValue('program', 'islamic');
-      }
-      if (courseParam.trim()) {
-        const prefix =
-          locale === 'ar'
-            ? `أرغب في دراسة مقرر: ${courseParam.trim()}.`
-            : locale === 'fr'
-              ? `Programme souhaité : ${courseParam.trim()}.`
-              : `Interested in studying: ${courseParam.trim()}.`;
-        setValue('studentGoals', prefix);
-      }
     });
     return () => window.cancelAnimationFrame(raf);
-  }, [locale, setValue]);
+  }, [setValue]);
+
+  useEffect(() => {
+    const raf = window.requestAnimationFrame(() => {
+      const params = new URLSearchParams(searchQueryString);
+      const trackParam = (params.get('track') || params.get('topic') || '').toLowerCase();
+      const courseIdParam = (params.get('courseId') || '').trim();
+      const courseParam = (params.get('course') || '').trim();
+      const planParam = (params.get('plan') || '').toLowerCase() as PackageId;
+      const freqParam = (params.get('frequency') || '').toLowerCase();
+      const durParam = (params.get('duration') || '').toLowerCase();
+      const billingParam = (params.get('billing') || '').toLowerCase();
+
+      // 1. Resolve canonical track (from explicit track or canonical courseId slug first; never rename tracks)
+      let resolvedTrack: BookingTrack = 'quran';
+      if (trackParam === 'arabic' || trackParam === 'islamic' || trackParam === 'quran') {
+        resolvedTrack = trackParam;
+      } else {
+        const trackFromSlug = getBookingTrackForSlug(courseIdParam);
+        if (trackFromSlug) {
+          resolvedTrack = trackFromSlug;
+        } else if (
+          courseParam.toLowerCase().includes('arab') ||
+          courseParam.includes('عرب') ||
+          courseParam.includes('نحو')
+        ) {
+          resolvedTrack = 'arabic';
+        } else if (/fiqh|creed|aqid|logic|usul|seerah|فقه|عقيدة|منطق/i.test(courseParam)) {
+          resolvedTrack = 'islamic';
+        }
+      }
+      setValue('program', resolvedTrack);
+
+      // 2. Preserve selected course context ONLY when coming from a course page
+      if (courseParam || courseIdParam) {
+        setCourseContext({
+          id: courseIdParam || null,
+          title: courseParam || courseIdParam,
+          track: resolvedTrack,
+        });
+        if (courseParam && !getValues('studentGoals')?.trim()) {
+          const prefix =
+            locale === 'ar'
+              ? `أرغب في دراسة مقرر: ${courseParam}.`
+              : locale === 'fr'
+                ? `Programme souhaité : ${courseParam}.`
+                : `Interested in studying: ${courseParam}.`;
+          setValue('studentGoals', prefix);
+        }
+      } else {
+        setCourseContext(null);
+      }
+
+      // 3. Apply selected pricing plan / frequency / duration / billing cycle
+      const resolvedFreq: '1x' | '2x' | '3x' =
+        freqParam === '1x' || freqParam === '2x' || freqParam === '3x'
+          ? freqParam
+          : planParam in PACKAGE_TO_FREQUENCY
+            ? PACKAGE_TO_FREQUENCY[planParam]
+            : '2x';
+      setValue('frequency', resolvedFreq);
+
+      const resolvedDuration: '30min' | '45min' | '60min' =
+        durParam === '30' || durParam === '30min'
+          ? '30min'
+          : durParam === '60' || durParam === '60min'
+            ? '60min'
+            : '45min';
+      setValue('duration', resolvedDuration);
+
+      setBillingCycle(billingParam === 'quarterly' ? 'quarterly' : 'monthly');
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [searchQueryString, locale, setValue, getValues]);
 
   const watched = useWatch({ control });
   const selectedProgram = watched.program || 'quran';
@@ -160,10 +224,42 @@ export default function BookPageClient() {
   const selectedAge = watched.studentAge || 'adult';
   const selectedTimezone = watched.timezone || 'UTC';
 
-  const monthlyTuition = getMonthlyTuition(selectedDuration, selectedFrequency);
-  const perClassTuition = getPerClassTuition(selectedDuration);
-  const monthlyPriceStr = formatUsd(monthlyTuition);
-  const perClassPriceStr = formatUsd(perClassTuition, true);
+  const currentPlanId: PackageId =
+    selectedFrequency === '1x'
+      ? 'starter'
+      : selectedFrequency === '3x'
+        ? 'intensive'
+        : 'optimal';
+  const planTierNames: Record<PackageId, string> = {
+    starter: isRtl ? 'الباقة الأساسية' : locale === 'fr' ? 'Formule Débutant' : 'Starter Plan',
+    optimal: isRtl ? 'الباقة القياسية' : locale === 'fr' ? 'Formule Standard' : 'Optimal Plan',
+    intensive: isRtl ? 'الباقة المكثفة' : locale === 'fr' ? 'Formule Intensive' : 'Intensive Plan',
+  };
+  const billingUnit =
+    billingCycle === 'quarterly'
+      ? isRtl
+        ? 'ربع سنوي'
+        : locale === 'fr'
+          ? 'trim.'
+          : 'quarter'
+      : isRtl
+        ? 'شهر'
+        : locale === 'fr'
+          ? 'mois'
+          : 'mo';
+
+  const planCalc = calculatePackageDisplay({
+    duration: toDurationMinutes(selectedDuration),
+    pkgId: currentPlanId,
+    billingCycle,
+    equivalentLabel: isRtl ? 'ما يعادل' : locale === 'fr' ? 'équiv.' : 'equiv.',
+    perMonthLabel: isRtl ? 'شهريا' : locale === 'fr' ? 'mois' : 'mo',
+    saveLabel: isRtl ? 'وفر' : locale === 'fr' ? 'Économisez' : 'Save',
+    perClassUnit: isRtl ? 'حصة' : locale === 'fr' ? 'séance' : 'class',
+  });
+  const activeCourse =
+    courseContext && courseContext.track === selectedProgram ? courseContext : null;
+
   const liveZoneTimes = isClientReady
     ? formatLiveTimezoneComparison(selectedTimezone, locale)
     : { localTime: '', cairoTime: '' };
@@ -242,10 +338,19 @@ export default function BookPageClient() {
   const onSubmit = async (data: FormData) => {
     setIsSubmitting(true);
     try {
+      const submissionPayload = {
+        ...data,
+        billingCycle,
+        planId: currentPlanId,
+        courseId: activeCourse?.id || null,
+        courseTitle: activeCourse?.title || null,
+        studyPrice: `${planCalc.amount}/${billingCycle === 'quarterly' ? 'quarter' : 'mo'} (${planCalc.perSession})`,
+        assessmentFee: '$0 (Free)',
+      };
       const response = await fetch('/api/booking', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
+        body: JSON.stringify(submissionPayload),
       });
       if (response.ok) {
         markAssessmentFormSubmitted({ source: 'book_page', track: data.program });
@@ -569,6 +674,14 @@ export default function BookPageClient() {
                     </span>
                     <span className="font-bold text-[#FDFAF3] truncate">{selectedTrackTitle}</span>
                   </div>
+                  {activeCourse && (
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[#F2ECD8]/65">
+                        {isRtl ? 'المقرر:' : locale === 'fr' ? 'Cours :' : 'Course:'}
+                      </span>
+                      <span className="font-semibold text-[#E8C97A] truncate">{activeCourse.title}</span>
+                    </div>
+                  )}
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[#F2ECD8]/65">
                       {isRtl ? 'الجدول:' : locale === 'fr' ? 'Rythme :' : 'Pace:'}
@@ -579,15 +692,15 @@ export default function BookPageClient() {
                   </div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[#F2ECD8]/65">
-                      {isRtl ? 'الاشتراك الشهري:' : locale === 'fr' ? 'Tarif mensuel :' : 'Monthly Plan:'}
+                      {isRtl ? 'خطة الدراسة:' : locale === 'fr' ? 'Forfait étude :' : 'Study Plan:'}
                     </span>
                     <span className="font-bold text-[#FDFAF3] lining-nums">
-                      {monthlyPriceStr}/{isRtl ? 'شهر' : locale === 'fr' ? 'mois' : 'mo'} ({perClassPriceStr}/{isRtl ? 'حصة' : locale === 'fr' ? 'séance' : 'class'})
+                      {planCalc.amount}/{billingUnit} ({planCalc.perSession})
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[#F2ECD8]/65">
-                      {isRtl ? 'جلسة التقييم:' : locale === 'fr' ? 'Évaluation :' : 'Diagnostic:'}
+                      {isRtl ? 'جلسة التقييم:' : locale === 'fr' ? 'Évaluation :' : 'Assessment:'}
                     </span>
                     <span className="font-bold text-[#4ADE80]">
                       {isRtl ? 'مجانية (0$)' : locale === 'fr' ? 'Gratuite (0 $)' : 'Free ($0)'}
@@ -710,6 +823,16 @@ export default function BookPageClient() {
                                   >
                                     {item.desc}
                                   </p>
+                                  {active && courseContext && courseContext.track === item.id && (
+                                    <p
+                                      className={`text-[11px] sm:text-[11.5px] leading-snug font-semibold text-[#FDFAF3] bg-white/10 border border-[#D4A843]/45 rounded-lg px-2 py-0.5 mt-1 truncate ${
+                                        isRtl ? 'font-cairo' : 'font-dm'
+                                      }`}
+                                      title={courseContext.title}
+                                    >
+                                      {courseContext.title}
+                                    </p>
+                                  )}
                                 </div>
                                 <span
                                   className={`sm:hidden w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
@@ -766,22 +889,44 @@ export default function BookPageClient() {
                           </div>
                         </div>
 
-                        {/* Live Tuition Preview Strip inside Step 1 */}
-                        <div className={`flex flex-wrap items-center justify-between gap-2 bg-[#FDFAF3] border border-[#D4A843]/35 rounded-xl px-3 py-2 text-[12.5px] ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                          <div className="flex items-center gap-1.5 font-bold text-midnight lining-nums">
-                            <span className="text-[#7A5C12]">
-                              {isRtl ? 'تكلفة الباقة الشهرية:' : locale === 'fr' ? 'Forfait mensuel :' : 'Selected Plan:'}
-                            </span>
+                        {/* Live Tuition & Billing Cycle Strip inside Step 1 */}
+                        <div className={`flex flex-wrap items-center justify-between gap-2 bg-[#FDFAF3] border border-[#D4A843]/35 rounded-xl px-3 py-2 text-[12px] sm:text-[12.5px] ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                          <div className="flex flex-wrap items-center gap-1.5 font-bold text-midnight lining-nums">
+                            <span className="text-[#7A5C12]">{planTierNames[currentPlanId]}:</span>
                             <span>
-                              {monthlyPriceStr}/{isRtl ? 'شهر' : locale === 'fr' ? 'mois' : 'mo'}
+                              {planCalc.amount}/{billingUnit}
                             </span>
                             <span className="text-[#4A4035] font-medium">
-                              ({perClassPriceStr}/{isRtl ? 'حصة' : locale === 'fr' ? 'séance' : 'class'})
+                              ({planCalc.perSession})
+                            </span>
+                            <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#065F46] border border-[#065F46]/20">
+                              {isRtl ? 'التقييم: $0 مجاناً' : locale === 'fr' ? 'Bilan : 0 $ Gratuit' : 'Assessment: $0 Free'}
                             </span>
                           </div>
-                          <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#065F46] border border-[#065F46]/20">
-                            {isRtl ? 'أول تقييم: مجاني' : locale === 'fr' ? '1er bilan : Gratuit' : '1st Assessment: Free'}
-                          </span>
+                          <div className="flex items-center gap-1 bg-white border border-gold-muted/25 rounded-full p-0.5">
+                            <button
+                              type="button"
+                              onClick={() => setBillingCycle('monthly')}
+                              className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold transition-colors cursor-pointer ${
+                                billingCycle === 'monthly'
+                                  ? 'bg-[#091521] text-[#D4A843]'
+                                  : 'text-[#4A4035] hover:text-midnight'
+                              }`}
+                            >
+                              {isRtl ? 'شهري' : locale === 'fr' ? 'Mensuel' : 'Monthly'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setBillingCycle('quarterly')}
+                              className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold transition-colors cursor-pointer ${
+                                billingCycle === 'quarterly'
+                                  ? 'bg-[#091521] text-[#D4A843]'
+                                  : 'text-[#4A4035] hover:text-midnight'
+                              }`}
+                            >
+                              {isRtl ? 'ربع سنوي -10%' : locale === 'fr' ? 'Trim. -10%' : 'Quarterly -10%'}
+                            </button>
+                          </div>
                         </div>
                       </motion.div>
                     )}
@@ -1030,14 +1175,23 @@ export default function BookPageClient() {
                             <span className="block text-[10.5px] uppercase tracking-wider text-[#7A5C12] font-bold">
                               {t('step1')}
                             </span>
-                            <span className="font-bold text-midnight">{selectedTrackTitle}</span>
+                            <span className="font-bold text-midnight block">{selectedTrackTitle}</span>
+                            {activeCourse && (
+                              <span className="text-[11.5px] font-semibold text-[#7A5C12] block mt-0.5 truncate">
+                                {activeCourse.title}
+                              </span>
+                            )}
                           </div>
                           <div className="bg-white rounded-xl p-2.5 border border-gold-muted/15">
                             <span className="block text-[10.5px] uppercase tracking-wider text-[#7A5C12] font-bold">
                               {t('frequency')} & {t('duration')}
                             </span>
-                            <span className="font-bold text-midnight lining-nums">
-                              {frequencyLabels[selectedFrequency]} · {durationLabels[selectedDuration]} · {monthlyPriceStr}/{isRtl ? 'شهر' : locale === 'fr' ? 'mois' : 'mo'} ({perClassPriceStr}/{isRtl ? 'حصة' : locale === 'fr' ? 'séance' : 'class'})
+                            <span className="font-bold text-midnight lining-nums block">
+                              {planTierNames[currentPlanId]} · {frequencyLabels[selectedFrequency]} · {durationLabels[selectedDuration]}
+                            </span>
+                            <span className="text-[11.5px] font-semibold text-[#065F46] block mt-0.5 lining-nums">
+                              {planCalc.amount}/{billingUnit} ({planCalc.perSession}) ·{' '}
+                              {isRtl ? 'التقييم الأول: $0' : locale === 'fr' ? '1er bilan : 0 $' : '1st Assessment: $0'}
                             </span>
                           </div>
                           <div className="bg-white rounded-xl p-2.5 border border-gold-muted/15">

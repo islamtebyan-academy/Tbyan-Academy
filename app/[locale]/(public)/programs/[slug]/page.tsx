@@ -20,6 +20,7 @@ import { CalendarCheckSvg, ManuscriptOpenSvg } from '@/components/ui/AcademyIcon
 import { MotionReveal, MotionStagger, MotionItem } from '@/components/ui/MotionReveal';
 import { resolveOptimizedImage } from '@/lib/images';
 import { buildPageMetadata, localePath, normalizeLocale } from '@/lib/seo';
+import { buildCourseBookingHref, getBookingTrackForSlug } from '@/lib/course-routing';
 
 import {
   CourseDbItem,
@@ -351,6 +352,14 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
 
   const isRtl = loc === 'ar';
   const labels = LABELS_BY_LOCALE[loc];
+  const fallbackTrack = getTrackFromSlug(slug);
+  const bookingTrack =
+    getBookingTrackForSlug(slug) ??
+    (fallbackTrack === 'arabic' ? 'arabic' : fallbackTrack === 'islamic' ? 'islamic' : 'quran');
+  const courseBookingHref = localePath(
+    loc,
+    buildCourseBookingHref({ slug, track: bookingTrack, title: course.title }),
+  );
 
   const steps = [
     {
@@ -359,8 +368,8 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
       desc: isRtl
         ? 'جلسة تعارف وتقييم مستوى عبر زووم لتحديد منطلق الدراسة وأهدافك.'
         : loc === 'fr'
-          ? 'Une séance Zoom de 30 minutes pour évaluer votre niveau et planifier vos objectifs.'
-          : 'A 30-minute Zoom session to evaluate your current level and map your study targets.',
+          ? 'Une séance Zoom pour évaluer votre niveau et planifier vos objectifs.'
+          : 'A Zoom session to evaluate your current level and map your study targets.',
     },
     {
       num: '02',
@@ -520,7 +529,7 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
                 <MotionItem>
                   <div className="flex flex-wrap items-center gap-3 pt-2">
                     <Link
-                      href={localePath(loc, `/book?course=${encodeURIComponent(course.title)}`)}
+                      href={courseBookingHref}
                       className={`btn-gold pf-control rounded-full uppercase tracking-wider font-bold hover:scale-[1.03] active:scale-[0.97] transition-all duration-300 ${
                         isRtl ? 'font-cairo' : 'font-dm'
                       }`}
@@ -969,7 +978,7 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
 
                 <div className="flex flex-col sm:flex-row gap-3.5 justify-center pt-1">
                   <Link
-                    href={localePath(loc, `/book?course=${encodeURIComponent(course.title)}`)}
+                    href={courseBookingHref}
                     className={`btn-gold pf-control rounded-full uppercase tracking-wider font-bold hover:scale-[1.03] active:scale-[0.97] transition-all duration-300 ${
                       isRtl ? 'font-cairo' : 'font-dm'
                     }`}

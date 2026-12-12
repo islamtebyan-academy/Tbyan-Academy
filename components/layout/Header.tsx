@@ -73,7 +73,12 @@ export default function Header() {
   const isBlogActive = pathname === blogUrl || pathname.startsWith(`${blogUrl}/`);
   const isContactActive = pathname === contactUrl;
 
-  const getCoursesData = () => {
+  const getCoursesData = (): Array<{
+    category: string;
+    href: string;
+    description: string;
+    items: Array<{ name: string; href: string | null }>;
+  }> => {
     if (locale === 'ar') {
       return [
         {
@@ -81,9 +86,9 @@ export default function Header() {
           href: `${programsUrl}?track=quran`,
           description: 'حفظ وإتقان كتاب الله بالأسانيد المتصلة.',
           items: [
-            { name: 'حفظ القرآن الكريم وتثبيته', href: `${programsUrl}?track=quran` },
-            { name: 'ضبط المخارج وأحكام التجويد', href: `${programsUrl}?track=quran` },
-            { name: 'القراءات المتواترة والإجازات', href: `${programsUrl}?track=quran` },
+            { name: 'حفظ القرآن الكريم وتثبيته', href: `${programsUrl}/quran-tajweed` },
+            { name: 'ضبط المخارج وأحكام التجويد', href: `${programsUrl}/quran-tajweed` },
+            { name: 'القراءات المتواترة والإجازات', href: `${programsUrl}/10-qiraat` },
           ],
         },
         {
@@ -91,9 +96,9 @@ export default function Header() {
           href: `${programsUrl}?track=arabic`,
           description: 'فهم لغة التنزيل وبناء الملكة اللغوية.',
           items: [
-            { name: 'التأسيس اللغوي ونور البيان', href: `${programsUrl}?track=arabic` },
-            { name: 'قواعد النحو والصرف (الآجرومية)', href: `${programsUrl}?track=arabic` },
-            { name: 'البلاغة والآداب الكلاسيكية', href: `${programsUrl}?track=arabic` },
+            { name: 'التأسيس اللغوي ونور البيان', href: null },
+            { name: 'قواعد النحو والصرف (الآجرومية)', href: `${programsUrl}/arabic-grammar` },
+            { name: 'البلاغة والآداب الكلاسيكية', href: `${programsUrl}/arabic-literature` },
           ],
         },
         {
@@ -101,9 +106,9 @@ export default function Header() {
           href: `${programsUrl}?track=islamic`,
           description: 'تحصيل منهجية متينة في الفقه والعقيدة.',
           items: [
-            { name: 'الفقه المذهبي (المذاهب الأربعة)', href: `${programsUrl}?track=islamic` },
-            { name: 'العقيدة الإسلامية والتوحيد', href: `${programsUrl}?track=islamic` },
-            { name: 'الحديث الشريف ومتون السنة', href: `${programsUrl}?track=islamic` },
+            { name: 'الفقه المذهبي (المذاهب الأربعة)', href: `${programsUrl}/islamic-fiqh` },
+            { name: 'العقيدة الإسلامية والتوحيد', href: `${programsUrl}/islamic-creed` },
+            { name: 'الحديث الشريف ومتون السنة', href: `${programsUrl}/hadith-sciences` },
           ],
         },
       ];
@@ -115,9 +120,9 @@ export default function Header() {
           href: `${programsUrl}?track=quran`,
           description: 'Mémorisation et récitation sous Isnad.',
           items: [
-            { name: 'Mémorisation & Hifz du Coran', href: `${programsUrl}?track=quran` },
-            { name: 'Règles du Tajwid & Makharij', href: `${programsUrl}?track=quran` },
-            { name: 'Récitations & Ijazat certifiées', href: `${programsUrl}?track=quran` },
+            { name: 'Mémorisation & Hifz du Coran', href: `${programsUrl}/quran-tajweed` },
+            { name: 'Règles du Tajwid & Makharij', href: `${programsUrl}/quran-tajweed` },
+            { name: 'Récitations & Ijazat certifiées', href: `${programsUrl}/10-qiraat` },
           ],
         },
         {
@@ -125,9 +130,9 @@ export default function Header() {
           href: `${programsUrl}?track=arabic`,
           description: 'Maîtriser la grammaire et la phonétique.',
           items: [
-            { name: 'Bases & Nour Al-Bayan', href: `${programsUrl}?track=arabic` },
-            { name: 'Grammaire & Morphologie', href: `${programsUrl}?track=arabic` },
-            { name: 'Rhétorique & Littérature', href: `${programsUrl}?track=arabic` },
+            { name: 'Bases & Nour Al-Bayan', href: null },
+            { name: 'Grammaire & Morphologie', href: `${programsUrl}/arabic-grammar` },
+            { name: 'Rhétorique & Littérature', href: `${programsUrl}/arabic-literature` },
           ],
         },
         {
@@ -135,9 +140,9 @@ export default function Header() {
           href: `${programsUrl}?track=islamic`,
           description: 'Jurisprudence, théologie et textes.',
           items: [
-            { name: 'Jurisprudence (Fiqh des 4 écoles)', href: `${programsUrl}?track=islamic` },
-            { name: 'Théologie Islamique (Aqidah)', href: `${programsUrl}?track=islamic` },
-            { name: 'Sciences du Hadith & Tafsir', href: `${programsUrl}?track=islamic` },
+            { name: 'Jurisprudence (Fiqh des 4 écoles)', href: `${programsUrl}/islamic-fiqh` },
+            { name: 'Théologie Islamique (Aqidah)', href: `${programsUrl}/islamic-creed` },
+            { name: 'Sciences du Hadith & Tafsir', href: `${programsUrl}/hadith-sciences` },
           ],
         },
       ];
@@ -148,9 +153,9 @@ export default function Header() {
         href: `${programsUrl}?track=quran`,
         description: 'Memorization and recitation with Isnad.',
         items: [
-          { name: 'Quran Memorization & Hifz', href: `${programsUrl}?track=quran` },
-          { name: 'Tajweed Rules & Articulation', href: `${programsUrl}?track=quran` },
-          { name: "Ten Qira'at & Certified Ijazat", href: `${programsUrl}?track=quran` },
+          { name: 'Quran Memorization & Hifz', href: `${programsUrl}/quran-tajweed` },
+          { name: 'Tajweed Rules & Articulation', href: `${programsUrl}/quran-tajweed` },
+          { name: "Ten Qira'at & Certified Ijazat", href: `${programsUrl}/10-qiraat` },
         ],
       },
       {
@@ -158,9 +163,9 @@ export default function Header() {
         href: `${programsUrl}?track=arabic`,
         description: 'Understand the language of the Quran.',
         items: [
-          { name: 'Foundations & Nour Al-Bayan', href: `${programsUrl}?track=arabic` },
-          { name: 'Grammar & Syntax (Nahw & Sarf)', href: `${programsUrl}?track=arabic` },
-          { name: 'Classical Rhetoric & Literature', href: `${programsUrl}?track=arabic` },
+          { name: 'Foundations & Nour Al-Bayan', href: null },
+          { name: 'Grammar & Syntax (Nahw & Sarf)', href: `${programsUrl}/arabic-grammar` },
+          { name: 'Classical Rhetoric & Literature', href: `${programsUrl}/arabic-literature` },
         ],
       },
       {
@@ -168,9 +173,9 @@ export default function Header() {
         href: `${programsUrl}?track=islamic`,
         description: 'Structured foundation in Fiqh & Creed.',
         items: [
-          { name: 'Madhhab Jurisprudence (Fiqh)', href: `${programsUrl}?track=islamic` },
-          { name: 'Orthodox Islamic Creed (Aqeedah)', href: `${programsUrl}?track=islamic` },
-          { name: 'Hadith Studies & Seerah', href: `${programsUrl}?track=islamic` },
+          { name: 'Madhhab Jurisprudence (Fiqh)', href: `${programsUrl}/islamic-fiqh` },
+          { name: 'Orthodox Islamic Creed (Aqeedah)', href: `${programsUrl}/islamic-creed` },
+          { name: 'Hadith Studies & Seerah', href: `${programsUrl}/hadith-sciences` },
         ],
       },
     ];
@@ -333,14 +338,21 @@ export default function Header() {
                             <ul className="flex flex-col gap-1.5">
                               {col.items.map((item, itemIdx) => (
                                 <li key={itemIdx}>
-                                  <Link
-                                    href={item.href}
-                                    onClick={() => setProgramsMenuOpen(false)}
-                                    className="text-[13px] font-medium text-[#091521] hover:text-[#7A5C12] transition-colors inline-flex items-center gap-2"
-                                  >
-                                    <span className="w-1.5 h-1.5 rounded-full bg-[#7A5C12]" aria-hidden="true" />
-                                    <span>{item.name}</span>
-                                  </Link>
+                                  {item.href ? (
+                                    <Link
+                                      href={item.href}
+                                      onClick={() => setProgramsMenuOpen(false)}
+                                      className="text-[13px] font-medium text-[#091521] hover:text-[#7A5C12] transition-colors inline-flex items-center gap-2"
+                                    >
+                                      <span className="w-1.5 h-1.5 rounded-full bg-[#7A5C12]" aria-hidden="true" />
+                                      <span>{item.name}</span>
+                                    </Link>
+                                  ) : (
+                                    <span className="text-[13px] font-medium text-[#4A4035]/80 inline-flex items-center gap-2">
+                                      <span className="w-1.5 h-1.5 rounded-full bg-[#7A5C12]/40" aria-hidden="true" />
+                                      <span>{item.name}</span>
+                                    </span>
+                                  )}
                                 </li>
                               ))}
                             </ul>
@@ -360,7 +372,7 @@ export default function Header() {
                           onClick={() => setProgramsMenuOpen(false)}
                           className="pf-control border border-[#7A5C12]/40 text-[#091521] hover:border-[#7A5C12] hover:text-[#7A5C12] rounded-full whitespace-nowrap"
                         >
-                          {isRtl ? 'كافة البرامج' : 'All Programs'}
+                          {isRtl ? 'كافة البرامج' : locale === 'fr' ? 'Tous les Programmes' : 'Explore All Programs'}
                         </Link>
                         <Link
                           href={bookUrl}
@@ -545,19 +557,41 @@ export default function Header() {
                     <Link
                       href={programsUrl}
                       onClick={() => setMobileMenuOpen(false)}
-                      className="text-[14px] font-medium py-1.5 px-3 rounded-lg text-[#091521] hover:bg-[#F2ECD8]"
+                      className="text-[14px] font-semibold py-1.5 px-3 rounded-lg text-[#091521] hover:bg-[#F2ECD8]"
                     >
-                      {t('programs')}
+                      {isRtl ? 'كافة البرامج' : locale === 'fr' ? 'Tous les Programmes' : 'Explore All Programs'}
                     </Link>
                     {getCoursesData().map((col, idx) => (
-                      <Link
-                        key={idx}
-                        href={col.href}
-                        onClick={() => setMobileMenuOpen(false)}
-                        className="text-[14px] font-medium py-1.5 px-3 rounded-lg text-[#091521] hover:bg-[#F2ECD8]"
-                      >
-                        {col.category}
-                      </Link>
+                      <div key={idx} className="flex flex-col gap-0.5 py-1">
+                        <Link
+                          href={col.href}
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="text-[14px] font-bold py-1.5 px-3 rounded-lg text-[#091521] hover:bg-[#F2ECD8]"
+                        >
+                          {col.category}
+                        </Link>
+                        <div className="flex flex-col gap-0.5 ps-4">
+                          {col.items.map((item, itemIdx) =>
+                            item.href ? (
+                              <Link
+                                key={itemIdx}
+                                href={item.href}
+                                onClick={() => setMobileMenuOpen(false)}
+                                className="text-[13px] font-medium py-1 px-3 rounded-lg text-[#4A4035] hover:text-[#7A5C12] hover:bg-[#F2ECD8]/60"
+                              >
+                                {item.name}
+                              </Link>
+                            ) : (
+                              <span
+                                key={itemIdx}
+                                className="text-[13px] font-medium py-1 px-3 text-[#4A4035]/75"
+                              >
+                                {item.name}
+                              </span>
+                            ),
+                          )}
+                        </div>
+                      </div>
                     ))}
                   </div>
                 )}

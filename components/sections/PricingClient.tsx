@@ -18,7 +18,7 @@ import {
 import { CalendarCheckSvg } from '@/components/ui/AcademyIcons';
 import ParallaxBackground from '@/components/ui/ParallaxBackground';
 import { localePath } from '@/lib/seo';
-import { calculatePackageDisplay } from '@/lib/pricing';
+import { PACKAGE_TO_FREQUENCY, calculatePackageDisplay } from '@/lib/pricing';
 
 const fadeInUp: Variants = {
   hidden: { opacity: 0, y: 24 },
@@ -610,7 +610,10 @@ export default function PricingClient({ settings, locale }: PricingClientProps) 
                     </div>
 
                     <Link
-                      href={localePath(locale, '/book')}
+                      href={localePath(
+                        locale,
+                        `/book?plan=${pkg.id}&frequency=${PACKAGE_TO_FREQUENCY[pkg.id]}&duration=${classDuration}min&billing=${billingCycle}`,
+                      )}
                       className={`w-full pf-control whitespace-nowrap rounded-full uppercase tracking-wider font-bold transition-all duration-300 hover:scale-[1.02] ${
                         pkg.featured
                           ? 'btn-gold shadow-md'

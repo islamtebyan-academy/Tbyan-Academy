@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
 import { Check, Calendar, RotateCcw, ShieldCheck } from 'lucide-react';
 import { localePath } from '@/lib/seo';
-import { calculatePackageDisplay } from '@/lib/pricing';
+import { PACKAGE_TO_FREQUENCY, calculatePackageDisplay } from '@/lib/pricing';
 
 interface PricingTeaserProps {
   titleOverride?: string;
@@ -216,7 +216,7 @@ export default function PricingTeaser({
                 : 'Honest Pricing, Clear Value'}
           </h2>
           <p
-            className={`pf-type-body pf-measure mx-auto text-[#3A332A] font-normal ${
+            className={`pf-type-body pf-measure mx-auto text-[#3A332A] font-normal whitespace-pre-line ${
               isRtl ? 'font-noto' : 'font-lora'
             }`}
           >
@@ -402,7 +402,10 @@ export default function PricingTeaser({
 
                   {/* CTA Button */}
                   <Link
-                    href={localePath(locale, '/book')}
+                    href={localePath(
+                      locale,
+                      `/book?plan=${pkg.id}&frequency=${PACKAGE_TO_FREQUENCY[pkg.id]}&duration=${classDuration}min&billing=${billingCycle}`,
+                    )}
                     className={`w-full pf-control whitespace-nowrap rounded-full font-bold transition-all duration-300 z-20 relative hover:scale-[1.02] active:scale-[0.98] ${
                       pkg.featured
                         ? 'btn-gold shadow-md'
