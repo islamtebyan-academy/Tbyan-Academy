@@ -565,9 +565,9 @@ const DEFAULTS_MAP: Record<string, Record<'ar' | 'en' | 'fr', string>> = {
   pricing_plan1_feat3: { ar: 'تعديل مرن ومستمر للمواعيد', en: 'Flexible reschedule policy', fr: 'Politique de report flexible' },
   pricing_plan1_feat4: { ar: 'دعم فني وتنسيق كامل للأوقات', en: 'Full coordinator support', fr: 'Soutien complet du coordinateur' },
   
-  pricing_plan1_price_30: { ar: '10', en: '10', fr: '10' },
-  pricing_plan1_price_45: { ar: '15', en: '15', fr: '15' },
-  pricing_plan1_price_60: { ar: '20', en: '20', fr: '20' },
+  pricing_plan1_price_30: { ar: '16', en: '16', fr: '16' },
+  pricing_plan1_price_45: { ar: '22', en: '22', fr: '22' },
+  pricing_plan1_price_60: { ar: '28', en: '28', fr: '28' },
 
   pricing_plan2_name: { ar: 'باقة التعليم المخصص (1-on-1)', en: 'Personalized Tutoring Pack', fr: 'Pack Éducation Personnalisée' },
   pricing_plan2_desc: {
@@ -580,9 +580,9 @@ const DEFAULTS_MAP: Record<string, Record<'ar' | 'en' | 'fr', string>> = {
   pricing_plan2_feat3: { ar: 'متابعة وتقارير دورية للتقدم', en: 'Regular progress reports and logs', fr: 'Rapports de progrès réguliers' },
   pricing_plan2_feat4: { ar: 'إمكانية تجميد أو تعديل المواعيد', en: 'Flexible booking and adjustments', fr: 'Horaires et réservations flexibles' },
   
-  pricing_plan2_price_30: { ar: '20', en: '20', fr: '20' },
-  pricing_plan2_price_45: { ar: '30', en: '30', fr: '30' },
-  pricing_plan2_price_60: { ar: '40', en: '40', fr: '40' },
+  pricing_plan2_price_30: { ar: '32', en: '32', fr: '32' },
+  pricing_plan2_price_45: { ar: '44', en: '44', fr: '44' },
+  pricing_plan2_price_60: { ar: '56', en: '56', fr: '56' },
 
   pricing_plan3_name: { ar: 'مسار السند المتصل المكثف', en: 'Intensive Isnad Track', fr: 'Parcours Isnad Intensif' },
   pricing_plan3_desc: {
@@ -595,9 +595,9 @@ const DEFAULTS_MAP: Record<string, Record<'ar' | 'en' | 'fr', string>> = {
   pricing_plan3_feat3: { ar: 'اختبارات نظرية وعلمية دورية', en: 'Periodic theoretical & practical exams', fr: 'Examens théoriques et pratiques périodiques' },
   pricing_plan3_feat4: { ar: 'أولوية قصوى لتنسيق المواعيد', en: 'Highest priority scheduling coordination', fr: 'Coordination prioritaire des horaires' },
 
-  pricing_plan3_price_30: { ar: '30', en: '30', fr: '30' },
-  pricing_plan3_price_45: { ar: '45', en: '45', fr: '45' },
-  pricing_plan3_price_60: { ar: '60', en: '60', fr: '60' },
+  pricing_plan3_price_30: { ar: '48', en: '48', fr: '48' },
+  pricing_plan3_price_45: { ar: '66', en: '66', fr: '66' },
+  pricing_plan3_price_60: { ar: '84', en: '84', fr: '84' },
 
   // Latest Articles defaults
   article1_tag: { ar: 'البحوث القرآنية', en: 'Quranic Studies', fr: 'Études Coraniques' },

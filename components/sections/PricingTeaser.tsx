@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
 import { Check, Calendar, RotateCcw, ShieldCheck } from 'lucide-react';
 import { localePath } from '@/lib/seo';
+import { calculatePackageDisplay } from '@/lib/pricing';
 
 interface PricingTeaserProps {
   titleOverride?: string;
@@ -80,24 +81,6 @@ export default function PricingTeaser({
 
   const [classDuration, setClassDuration] = useState<'30' | '45' | '60'>('30');
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'quarterly'>('monthly');
-
-  const prices = {
-    '30': {
-      starter: { monthly: 10, quarterly: 27 },
-      optimal: { monthly: 20, quarterly: 54 },
-      intensive: { monthly: 30, quarterly: 81 },
-    },
-    '45': {
-      starter: { monthly: 15, quarterly: 40.5 },
-      optimal: { monthly: 30, quarterly: 81 },
-      intensive: { monthly: 45, quarterly: 121.5 },
-    },
-    '60': {
-      starter: { monthly: 20, quarterly: 54 },
-      optimal: { monthly: 40, quarterly: 108 },
-      intensive: { monthly: 60, quarterly: 162 },
-    },
-  };
 
   const labels = {
     ar: {
@@ -188,8 +171,6 @@ export default function PricingTeaser({
   ];
 
   const getPackagePrice = (pkgId: 'starter' | 'optimal' | 'intensive') => {
-    const sessionsPerMonth = pkgId === 'starter' ? 4 : pkgId === 'optimal' ? 8 : 12;
-
     let priceSetting: string | undefined;
     if (pkgId === 'starter') {
       priceSetting = classDuration === '30' ? pricingPlan1Price30 : classDuration === '45' ? pricingPlan1Price45 : pricingPlan1Price60;
@@ -199,30 +180,16 @@ export default function PricingTeaser({
       priceSetting = classDuration === '30' ? pricingPlan3Price30 : classDuration === '45' ? pricingPlan3Price45 : pricingPlan3Price60;
     }
 
-    const staticMonthly = prices[classDuration][pkgId].monthly;
-    const baseMonthlyPrice = priceSetting ? parseFloat(priceSetting.replace(/[^0-9.]/g, '')) : staticMonthly;
-    const isNumeric = !isNaN(baseMonthlyPrice) && baseMonthlyPrice > 0;
-
-    const finalMonthlyPrice = isNumeric ? baseMonthlyPrice : staticMonthly;
-    const finalQuarterlyPrice = finalMonthlyPrice * 3 * 0.9;
-
-    if (billingCycle === 'monthly') {
-      const rate = (finalMonthlyPrice / sessionsPerMonth).toFixed(2);
-      return {
-        amount: `$${finalMonthlyPrice.toFixed(0)}`,
-        perSession: `$${rate}/${l.perSessionUnit}`,
-        savings: null,
-      };
-    }
-    const rate = (finalQuarterlyPrice / (sessionsPerMonth * 3)).toFixed(2);
-    const perMonthEquiv = (finalQuarterlyPrice / 3).toFixed(0);
-    const originalQuarterly = finalMonthlyPrice * 3;
-    const savings = originalQuarterly - finalQuarterlyPrice;
-    return {
-      amount: `$${finalQuarterlyPrice.toFixed(0)}`,
-      perSession: `$${rate}/${l.perSessionUnit}`,
-      savings: `${l.equivalent} $${perMonthEquiv}/${l.perMonth} (${l.save} $${savings.toFixed(0)})`,
-    };
+    return calculatePackageDisplay({
+      duration: classDuration,
+      pkgId,
+      billingCycle,
+      overrideMonthlySetting: priceSetting,
+      equivalentLabel: l.equivalent,
+      perMonthLabel: l.perMonth,
+      saveLabel: l.save,
+      perClassUnit: l.perSessionUnit,
+    });
   };
 
   return (

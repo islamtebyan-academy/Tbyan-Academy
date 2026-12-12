@@ -13,12 +13,12 @@ import {
   ShieldCheck,
   Calendar,
   RotateCcw,
-  Lock,
   HelpCircle,
 } from 'lucide-react';
 import { CalendarCheckSvg } from '@/components/ui/AcademyIcons';
 import ParallaxBackground from '@/components/ui/ParallaxBackground';
 import { localePath } from '@/lib/seo';
+import { calculatePackageDisplay } from '@/lib/pricing';
 
 const fadeInUp: Variants = {
   hidden: { opacity: 0, y: 24 },
@@ -67,30 +67,17 @@ export default function PricingClient({ settings, locale }: PricingClientProps) 
     return val && val.trim() !== '' ? val : fallback;
   };
 
-  const prices = {
-    '30': {
-      starter: { monthly: 10, quarterly: 27 },
-      optimal: { monthly: 20, quarterly: 54 },
-      intensive: { monthly: 30, quarterly: 81 },
-    },
-    '45': {
-      starter: { monthly: 15, quarterly: 40.5 },
-      optimal: { monthly: 30, quarterly: 81 },
-      intensive: { monthly: 45, quarterly: 121.5 },
-    },
-    '60': {
-      starter: { monthly: 20, quarterly: 54 },
-      optimal: { monthly: 40, quarterly: 108 },
-      intensive: { monthly: 60, quarterly: 162 },
-    },
-  };
-
   const content = {
     ar: {
       hero: {
         tag: 'رسوم شفافة وقيمة عادلة',
         title: 'الاشتراكات والخطط',
-        subtitle: 'صمم مسارك التعليمي المخصص دون التزامات طويلة الأجل. باقات مرنة تدعم ضبط التلقي وصيانة السند على يد نخبة من علماء الأزهر.',
+        subtitle: 'دروس فردية 1-على-1 في القرآن الكريم والتجويد والعربية الفصحى والعلوم الشرعية دون التزامات طويلة.',
+        entryPrice: '$16 / شهرياً',
+        entryDetail: 'بدءاً من $4 للحصة (30 د) · $5.50 (45 د) · $7 (60 د)',
+        freeBadge: 'أول جلسة تقييم مجانية 100%',
+        ctaBtn: 'احجز تقييمك المجاني',
+        legacyNote: 'ملاحظة: باقات $10 القديمة مخصصة للطلاب المسجلين حالياً فقط خلال فترة انتقالية (60–90 يوماً).',
       },
       plansHeading: 'باقات العضوية الأكاديمية',
       billing: {
@@ -145,8 +132,8 @@ export default function PricingClient({ settings, locale }: PricingClientProps) 
         subtitle: 'إجابات واضحة ومباشرة عن كافة التساؤلات المالية والأكاديمية المتعلقة بالتسجيل.',
         items: [
           {
-            q: 'أمان الدفع الإلكتروني؟',
-            a: 'تتم معالجة جميع عمليات الدفع بشكل آمن ومشفر بالكامل عبر بوابات دفع عالمية معتمدة مثل Stripe و PayPal ولا نحتفظ ببيانات بطاقتك على خوادمنا.',
+            q: 'كيف يتم دفع الرسوم وهل يوجد سداد داخل الموقع؟',
+            a: 'لا يوجد دفع إلكتروني داخل الموقع؛ جلستك التقييمية الأولى مجانية تماماً. وبعد التقييم، يتم ترتيب سداد الاشتراك مباشرة خارج الموقع مع المنسق بوسائل الدفع الدولية المناسبة لبلدك.',
           },
           {
             q: 'تغيير أو إلغاء الباقة؟',
@@ -178,7 +165,12 @@ export default function PricingClient({ settings, locale }: PricingClientProps) 
       hero: {
         tag: 'TRANSPARENT FEES & VALUE',
         title: 'Academic Memberships',
-        subtitle: 'Design your custom learning path without long-term commitments. Flexible plans to master Quran, Arabic, and Islamic sciences under Azhari scholars.',
+        subtitle: 'Live 1-on-1 Quran & Tajweed, Classical Arabic, and Islamic Studies with Al-Azhar scholars — zero long-term contracts.',
+        entryPrice: '$16 / month',
+        entryDetail: 'From $4 per 30-min class · $5.50 (45 min) · $7 (60 min)',
+        freeBadge: 'First 1-on-1 Assessment Free',
+        ctaBtn: 'Book Free Assessment',
+        legacyNote: 'Note: The retired $10 plan remains active exclusively for existing students during a 60–90 day transition.',
       },
       plansHeading: 'Choose Your Study Pace',
       billing: {
@@ -233,8 +225,8 @@ export default function PricingClient({ settings, locale }: PricingClientProps) 
         subtitle: 'Clear, direct answers to standard billing and academic questions.',
         items: [
           {
-            q: 'Payment security?',
-            a: 'All transactions are 100% securely processed and encrypted via leading gateways including Stripe and PayPal. We never store card numbers on our servers.',
+            q: 'How does payment work after the free assessment?',
+            a: 'There is no checkout or card collection on this site, and your first 1-on-1 diagnostic session is completely free. Once you choose your monthly plan after the assessment, your coordinator arranges payment off-site using the international payment method that suits you.',
           },
           {
             q: 'Cancel or change plan?',
@@ -266,7 +258,12 @@ export default function PricingClient({ settings, locale }: PricingClientProps) 
       hero: {
         tag: 'FRAIS TRANSPARENTS',
         title: 'Abonnements Académiques',
-        subtitle: 'Concevez votre cursus personnalisé sans engagement à long terme. Des plans flexibles avec des savants diplômés d\'Al-Azhar.',
+        subtitle: 'Cours particuliers 1-à-1 de Coran & Tajwid, arabe classique et sciences islamiques avec des diplômés d\'Al-Azhar.',
+        entryPrice: '16 $ / mois',
+        entryDetail: 'À partir de 4 $/séance (30 min) · 5,50 $ (45 min) · 7 $ (60 min)',
+        freeBadge: '1re évaluation diagnostique gratuite',
+        ctaBtn: 'Réserver mon essai gratuit',
+        legacyNote: 'Note : L\'ancien tarif à 10 $ est réservé uniquement aux élèves actuels pendant une transition de 60 à 90 jours.',
       },
       plansHeading: 'Choisissez Votre Rythme',
       billing: {
@@ -321,8 +318,8 @@ export default function PricingClient({ settings, locale }: PricingClientProps) 
         subtitle: 'Des réponses claires et précises à vos questions financières et académiques.',
         items: [
           {
-            q: 'Sécurité des paiements ?',
-            a: 'Toutes les transactions sont chiffrées via Stripe et PayPal. L\'académie ne stocke jamais vos numéros de carte bancaire.',
+            q: 'Comment s’effectue le règlement après l’essai ?',
+            a: 'Il n’y a aucun paiement sur ce site et votre première séance diagnostique est entièrement gratuite. Après l’évaluation, votre coordinateur convient avec vous hors site du moyen de paiement international le plus adapté.',
           },
           {
             q: 'Modifier ou annuler ?',
@@ -360,37 +357,24 @@ export default function PricingClient({ settings, locale }: PricingClientProps) 
   }));
 
   const getPackagePrice = (pkgId: 'starter' | 'optimal' | 'intensive') => {
-    const sessionsPerMonth = pkgId === 'starter' ? 4 : pkgId === 'optimal' ? 8 : 12;
     const priceKey = `pricing_${pkgId === 'starter' ? 'plan1' : pkgId === 'optimal' ? 'plan2' : 'plan3'}_price_${classDuration}`;
-    const priceSetting = getSetting(priceKey);
-
-    const staticMonthly = prices[classDuration][pkgId].monthly;
-    const baseMonthlyPrice = priceSetting ? parseFloat(priceSetting.replace(/[^0-9.]/g, '')) : staticMonthly;
-    const isNumeric = !isNaN(baseMonthlyPrice) && baseMonthlyPrice > 0;
-
-    const finalMonthlyPrice = isNumeric ? baseMonthlyPrice : staticMonthly;
-    const finalQuarterlyPrice = finalMonthlyPrice * 3 * 0.9;
-
-    if (billingCycle === 'monthly') {
-      const rate = (finalMonthlyPrice / sessionsPerMonth).toFixed(2);
-      return { amount: `$${finalMonthlyPrice.toFixed(0)}`, perSession: `$${rate}`, savings: null };
-    }
-    const rate = (finalQuarterlyPrice / (sessionsPerMonth * 3)).toFixed(2);
-    const perMonthEquiv = (finalQuarterlyPrice / 3).toFixed(0);
-    const savings = finalMonthlyPrice * 3 - finalQuarterlyPrice;
-    return {
-      amount: `$${finalQuarterlyPrice.toFixed(0)}`,
-      perSession: `$${rate}`,
-      savings: `${activeContent.billing.equivalent} $${perMonthEquiv}/${activeContent.billing.perMonth} (${activeContent.billing.save} $${savings.toFixed(0)})`,
-    };
+    return calculatePackageDisplay({
+      duration: classDuration,
+      pkgId,
+      billingCycle,
+      overrideMonthlySetting: getSetting(priceKey),
+      equivalentLabel: activeContent.billing.equivalent,
+      perMonthLabel: activeContent.billing.perMonth,
+      saveLabel: activeContent.billing.save,
+    });
   };
 
   return (
     <article className="relative min-h-screen bg-ivory text-ink overflow-x-clip">
-      {/* ── SECTION 1: HERO HEADER (DARK WITH PARALLAX PHOTOGRAPHY & MOTION) ── */}
-      <section className="relative min-h-[82vh] bg-[#091521] flex flex-col justify-center pt-32 pb-20 overflow-hidden">
+      {/* ── SECTION 1: FIRST-SCREEN PRICING HERO (PRICE + FREE ASSESSMENT + CTA ABOVE FOLD AT 390px) ── */}
+      <section className="relative bg-[#091521] flex flex-col justify-center pt-24 pb-8 sm:pt-28 sm:pb-12 overflow-hidden">
         <ParallaxBackground src="/images/about-us-bg.webp" className="md:bg-[length:100%_100%]" />
-        <div className="absolute inset-0 bg-gradient-to-b from-midnight/82 via-midnight/68 to-[#091521]/95 pointer-events-none z-0" aria-hidden="true" />
+        <div className="absolute inset-0 bg-gradient-to-b from-midnight/88 via-midnight/76 to-[#091521]/96 pointer-events-none z-0" aria-hidden="true" />
         <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:120px_120px] opacity-[0.04] filter invert pointer-events-none z-0" aria-hidden="true" />
         <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[420px] h-[280px] rounded-full bg-[#D4A843]/[0.09] blur-[120px] animate-soft-pulse pointer-events-none z-0" aria-hidden="true" />
 
@@ -400,14 +384,47 @@ export default function PricingClient({ settings, locale }: PricingClientProps) 
           initial="hidden"
           animate="visible"
         >
-          <motion.span variants={fadeInUp} className={`inline-block pf-type-micro uppercase tracking-[0.2em] text-[#D4A843] font-bold mb-4 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+          <motion.span variants={fadeInUp} className={`inline-block pf-type-micro uppercase tracking-[0.2em] text-[#D4A843] font-bold mb-2 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
             {activeContent.hero.tag}
           </motion.span>
-          <motion.h1 variants={fadeInUp} className={`pf-type-h1 text-parchment max-w-3xl mx-auto mb-5 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
+          <motion.h1 variants={fadeInUp} className={`pf-type-h1 text-parchment max-w-3xl mx-auto mb-2.5 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
             {activeContent.hero.title}
           </motion.h1>
-          <motion.p variants={fadeInUp} className={`text-[15px] md:text-[16px] leading-relaxed max-w-2xl mx-auto text-parchment/90 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+          <motion.p variants={fadeInUp} className={`text-[13.5px] sm:text-[15px] leading-relaxed max-w-2xl mx-auto text-parchment/90 mb-5 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
             {activeContent.hero.subtitle}
+          </motion.p>
+
+          {/* Compact First-Screen Entry Summary Card */}
+          <motion.div
+            variants={fadeInUp}
+            className="max-w-3xl mx-auto glass-dark-card border border-[#D4A843]/40 rounded-2xl p-4 sm:p-5 text-start flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xl"
+          >
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className={`text-2xl sm:text-[28px] font-bold font-cormorant lining-nums text-[#D4A843] leading-none`}>
+                  {activeContent.hero.entryPrice}
+                </span>
+                <span className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#D4A843]/18 border border-[#D4A843]/40 text-[#FDFAF3] ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                  <CheckCircle2 size={12} className="text-[#D4A843] shrink-0" aria-hidden="true" />
+                  <span>{activeContent.hero.freeBadge}</span>
+                </span>
+              </div>
+              <p className={`text-[12.5px] sm:text-[13px] text-[#F2ECD8]/90 font-medium ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                {activeContent.hero.entryDetail}
+              </p>
+            </div>
+
+            <Link
+              href={localePath(locale, '/book')}
+              className={`btn-gold pf-control whitespace-nowrap rounded-full uppercase tracking-wider font-bold shrink-0 w-full sm:w-auto justify-center hover:scale-[1.02] active:scale-[0.98] transition-all ${isRtl ? 'font-cairo' : 'font-dm'}`}
+            >
+              <CalendarCheckSvg className="w-4 h-4 text-[#091521] shrink-0" />
+              <span>{activeContent.hero.ctaBtn}</span>
+            </Link>
+          </motion.div>
+
+          <motion.p variants={fadeInUp} className={`text-[11.5px] text-[#F2ECD8]/75 max-w-2xl mx-auto mt-3 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+            {activeContent.hero.legacyNote}
           </motion.p>
         </motion.div>
 
@@ -762,17 +779,31 @@ export default function PricingClient({ settings, locale }: PricingClientProps) 
             viewport={{ once: true, margin: '-40px' }}
             className="flex flex-wrap items-center justify-center gap-6 mb-10"
           >
-            <div className="flex items-center gap-2 text-[#3A332A] pf-type-caption font-semibold font-dm">
-              <Lock size={16} className="text-[#7A5C12]" aria-hidden="true" />
-              <span>SSL Secure Checkout</span>
+            <div className={`flex items-center gap-2 text-[#3A332A] pf-type-caption font-semibold ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+              <CheckCircle2 size={16} className="text-[#7A5C12]" aria-hidden="true" />
+              <span>
+                {isRtl
+                  ? 'لا دفع على الموقع — بعد التقييم المجاني'
+                  : locale === 'fr'
+                    ? 'Aucun paiement sur site — Après l’essai'
+                    : 'No On-Site Payment — Arranged After Trial'}
+              </span>
             </div>
-            <div className="flex items-center gap-2 text-[#3A332A] pf-type-caption font-semibold font-dm">
+            <div className={`flex items-center gap-2 text-[#3A332A] pf-type-caption font-semibold ${isRtl ? 'font-cairo' : 'font-dm'}`}>
               <ShieldCheck size={16} className="text-[#7A5C12]" aria-hidden="true" />
-              <span>Azhari Certified Board</span>
+              <span>
+                {isRtl
+                  ? 'نخبة خريجي جامعة الأزهر'
+                  : locale === 'fr'
+                    ? 'Diplômés d’Al-Azhar vérifiés'
+                    : 'Al-Azhar Scholarly Faculty'}
+              </span>
             </div>
-            <div className="flex items-center gap-2 text-[#3A332A] pf-type-caption font-semibold font-dm">
+            <div className={`flex items-center gap-2 text-[#3A332A] pf-type-caption font-semibold ${isRtl ? 'font-cairo' : 'font-dm'}`}>
               <RotateCcw size={16} className="text-[#7A5C12]" aria-hidden="true" />
-              <span>Satisfaction Guarantee</span>
+              <span>
+                {isRtl ? 'ضمان الاسترداد والمرونة' : locale === 'fr' ? 'Garantie de satisfaction' : 'Satisfaction Guarantee'}
+              </span>
             </div>
           </motion.div>
 

@@ -245,7 +245,13 @@ export default function Footer({ verseOverride }: { verseOverride?: string }) {
                 </a>
                 <span className="text-[14px] inline-flex items-center gap-2 text-[#DDD0B3]">
                   <MapPin size={14} aria-hidden="true" className="text-[#D4A843] shrink-0" />
-                  <span>{isRtl ? 'القاهرة، مصر · أونلاين 24/7' : locale === 'fr' ? 'Le Caire · En ligne 24/7' : 'Cairo, Egypt · Online 24/7'}</span>
+                  <span>
+                    {isRtl
+                      ? 'القاهرة، مصر · حصص 24 ساعة وفق منطقتك الزمنية'
+                      : locale === 'fr'
+                        ? 'Le Caire · Cours 24h/24 selon votre fuseau'
+                        : 'Cairo, Egypt · Classes 24/7 (Any Timezone)'}
+                  </span>
                 </span>
               </li>
             </ul>

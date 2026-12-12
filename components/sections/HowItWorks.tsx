@@ -16,7 +16,14 @@ import {
   Shield,
   GraduationCap,
 } from 'lucide-react';
-import { detectCountry, DEFAULT_COUNTRY } from '@/lib/countries';
+import {
+  COUNTRIES,
+  detectCountry,
+  DEFAULT_COUNTRY,
+  findCountryByValue,
+  getCountryLabel,
+  syncWhatsappWithCountryDial,
+} from '@/lib/countries';
 import { getThankYouPath, markAssessmentFormSubmitted } from '@/lib/gtag';
 
 const containerVariants: Variants = {
@@ -77,6 +84,17 @@ export default function HowItWorks({
     });
     return () => window.cancelAnimationFrame(raf);
   }, []);
+
+  const handleCountryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const nextCountry = findCountryByValue(e.target.value) || DEFAULT_COUNTRY;
+    const prevDial = country.dial;
+    setCountry(nextCountry);
+    setFormData((prev) => ({
+      ...prev,
+      country: nextCountry.name,
+      whatsapp: syncWhatsappWithCountryDial(prev.whatsapp, prevDial, nextCountry.dial),
+    }));
+  };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -535,11 +553,19 @@ export default function HowItWorks({
                       {/* Row 6: Country (aligned h-9) + WhatsApp (aligned h-9) */}
                       <div className="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
                         <div className="sm:col-span-2">
-                          <span className={labelClass}>{activeContent.countryLabel}</span>
-                          <div className={`h-9 flex items-center gap-2 bg-parchment/45 border border-gold-muted/25 px-3 rounded-xl ${isRtl ? 'font-noto' : 'font-dm'}`}>
-                            <span className="text-[13px] leading-none" aria-hidden="true">{country.flag}</span>
-                            <span className="text-[13px] text-midnight font-medium truncate">{country.name}</span>
-                          </div>
+                          <label htmlFor="home-country" className={labelClass}>{activeContent.countryLabel}</label>
+                          <select
+                            id="home-country"
+                            value={country.code}
+                            onChange={handleCountryChange}
+                            className={`${inputClass} cursor-pointer px-2`}
+                          >
+                            {COUNTRIES.map((c) => (
+                              <option key={c.code} value={c.code}>
+                                {c.flag} {getCountryLabel(c, locale)}
+                              </option>
+                            ))}
+                          </select>
                           <input type="hidden" name="country" value={formData.country} />
                         </div>
                         <div className="sm:col-span-3">

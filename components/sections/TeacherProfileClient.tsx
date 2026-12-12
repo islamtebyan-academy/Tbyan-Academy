@@ -17,6 +17,7 @@ import {
   ArrowLeft,
   ArrowRight,
   ScrollText,
+  Clock,
 } from 'lucide-react';
 import { motion, Variants } from 'framer-motion';
 import { CalendarCheckSvg } from '@/components/ui/AcademyIcons';
@@ -441,6 +442,7 @@ export default function TeacherProfileClient({ settings, locale, slug }: Teacher
     ...(skills.length > 0
       ? [{ id: 'cv-skills', label: isRtl ? 'المهارات' : locale === 'fr' ? 'Compétences' : 'Skills' }]
       : []),
+    { id: 'cv-schedule', label: isRtl ? 'المواعيد' : locale === 'fr' ? 'Horaires' : 'Schedule' },
   ];
 
   return (
@@ -551,6 +553,24 @@ export default function TeacherProfileClient({ settings, locale, slug }: Teacher
                       </span>
                     </div>
                   </div>
+
+                  <div className="flex items-start gap-3 p-2.5 rounded-xl bg-[#FDFAF3] border border-[#7A5C12]/15">
+                    <div className="w-7 h-7 rounded-lg bg-[#D4A843]/15 border border-[#D4A843]/30 flex items-center justify-center text-[#7A5C12] shrink-0 mt-0.5">
+                      <Clock className="w-4 h-4" aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-[11px] uppercase tracking-wider text-[#7A5C12] font-bold block leading-tight mb-0.5">
+                        {isRtl ? 'الجدول المتاح' : locale === 'fr' ? 'Disponibilité' : 'Schedule Availability'}
+                      </span>
+                      <span className="text-[13px] text-[#091521] font-semibold leading-snug block">
+                        {isRtl
+                          ? 'مرن 24/7 حسب منطقتك الزمنية'
+                          : locale === 'fr'
+                            ? 'Flexible 24h/24 selon votre fuseau'
+                            : '24/7 Flexible by Student Timezone'}
+                      </span>
+                    </div>
+                  </div>
                 </div>
 
                 {/* Primary CTA Booking Button */}
@@ -564,6 +584,33 @@ export default function TeacherProfileClient({ settings, locale, slug }: Teacher
                   <span>{isRtl ? 'حجز حصة تقييم مع المعلم' : locale === 'fr' ? 'Réserver un Essai' : 'Book Assessment Session'}</span>
                   {isRtl ? <ArrowLeft size={14} aria-hidden="true" /> : <ArrowRight size={14} aria-hidden="true" />}
                 </Link>
+                {/* 7. Teaching Schedule & Timezone Coordination */}
+                <div id="cv-schedule" className="pt-6">
+                  <div className="flex items-center gap-2.5 mb-3.5">
+                    <div className="w-7 h-7 rounded-lg bg-gold/12 border border-gold/25 flex items-center justify-center text-[#7A5C12] shrink-0">
+                      <Clock size={15} aria-hidden="true" />
+                    </div>
+                    <h2 className={`text-[15px] font-bold text-[#091521] uppercase tracking-wider ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                      {isRtl ? 'جدولة الحصص والمناطق الزمنية' : locale === 'fr' ? 'Horaires & Fuseaux Horaires' : 'Teaching Schedule & Time Zones'}
+                    </h2>
+                  </div>
+                  <div className="bg-[#FDFAF3] border border-[#7A5C12]/20 rounded-2xl p-4 space-y-2">
+                    <p className={`text-[14px] text-[#091521] font-semibold ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                      {isRtl
+                        ? 'مواعيد مرنة على مدار 24 ساعة في جميع المناطق الزمنية (أمريكا، كندا، أوروبا، والخليج).'
+                        : locale === 'fr'
+                          ? 'Créneaux flexibles 24h/24 dans tous les fuseaux horaires (Amérique du Nord, Europe, Golfe).'
+                          : '24/7 Flexible 1-on-1 Scheduling Matched to US, Canada, UK, Europe & Global Time Zones'}
+                    </p>
+                    <p className={`text-[13.5px] text-[#4A4035] leading-relaxed ${isRtl ? 'font-noto' : 'font-lora'}`}>
+                      {isRtl
+                        ? 'تُحدد الحصص مباشرة بما يناسب وقتك المحلي بعد جلسة التقييم المجانية مع إمكانية الإلغاء أو إعادة الجدولة قبل 24 ساعة.'
+                        : locale === 'fr'
+                          ? 'Vos créneaux hebdomadaires sont fixés à votre heure locale juste après l’évaluation gratuite, avec report gratuit 24h à l’avance.'
+                          : 'Private weekly Zoom slots are coordinated to fit your exact local schedule immediately after your complimentary diagnostic session, with free rescheduling up to 24 hours in advance.'}
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
           </motion.div>
@@ -757,6 +804,33 @@ export default function TeacherProfileClient({ settings, locale, slug }: Teacher
                     </div>
                   </div>
                 )}
+                {/* 7. Teaching Schedule & Timezone Coordination */}
+                <div id="cv-schedule" className="pt-6">
+                  <div className="flex items-center gap-2.5 mb-3.5">
+                    <div className="w-7 h-7 rounded-lg bg-gold/12 border border-gold/25 flex items-center justify-center text-[#7A5C12] shrink-0">
+                      <Clock size={15} aria-hidden="true" />
+                    </div>
+                    <h2 className={`text-[15px] font-bold text-[#091521] uppercase tracking-wider ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                      {isRtl ? 'جدولة الحصص والمناطق الزمنية' : locale === 'fr' ? 'Horaires & Fuseaux Horaires' : 'Teaching Schedule & Time Zones'}
+                    </h2>
+                  </div>
+                  <div className="bg-[#FDFAF3] border border-[#7A5C12]/20 rounded-2xl p-4 space-y-2">
+                    <p className={`text-[14px] text-[#091521] font-semibold ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                      {isRtl
+                        ? 'مواعيد مرنة على مدار 24 ساعة في جميع المناطق الزمنية (أمريكا، كندا، أوروبا، والخليج).'
+                        : locale === 'fr'
+                          ? 'Créneaux flexibles 24h/24 dans tous les fuseaux horaires (Amérique du Nord, Europe, Golfe).'
+                          : '24/7 Flexible 1-on-1 Scheduling Matched to US, Canada, UK, Europe & Global Time Zones'}
+                    </p>
+                    <p className={`text-[13.5px] text-[#4A4035] leading-relaxed ${isRtl ? 'font-noto' : 'font-lora'}`}>
+                      {isRtl
+                        ? 'تُحدد الحصص مباشرة بما يناسب وقتك المحلي بعد جلسة التقييم المجانية مع إمكانية الإلغاء أو إعادة الجدولة قبل 24 ساعة.'
+                        : locale === 'fr'
+                          ? 'Vos créneaux hebdomadaires sont fixés à votre heure locale juste après l’évaluation gratuite, avec report gratuit 24h à l’avance.'
+                          : 'Private weekly Zoom slots are coordinated to fit your exact local schedule immediately after your complimentary diagnostic session, with free rescheduling up to 24 hours in advance.'}
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
           </motion.div>

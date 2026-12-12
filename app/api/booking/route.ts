@@ -107,6 +107,7 @@ export async function POST(request: Request) {
     // Send confirmation to the student
     const studentEmailResponse = await resend.emails.send({
       from: 'Islam Tebyan Academy <support@islamtebyan.com>',
+      replyTo: 'islamtebyan@gmail.com',
       to: validatedData.studentEmail,
       subject: 'Free Trial Session Scheduled — Islam Tebyan Academy',
       html: `

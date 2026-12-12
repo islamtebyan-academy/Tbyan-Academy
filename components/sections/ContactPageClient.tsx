@@ -23,9 +23,16 @@ import {
   Users,
 } from 'lucide-react';
 import ParallaxBackground from '@/components/ui/ParallaxBackground';
-import { detectCountry, DEFAULT_COUNTRY } from '@/lib/countries';
+import {
+  COUNTRIES,
+  detectCountry,
+  DEFAULT_COUNTRY,
+  findCountryByValue,
+  getCountryLabel,
+  syncWhatsappWithCountryDial,
+} from '@/lib/countries';
 import { getThankYouPath, gtag_report_conversion, markAssessmentFormSubmitted } from '@/lib/gtag';
-import { localePath } from '@/lib/seo';
+import { SUPPORT_EMAIL, localePath } from '@/lib/seo';
 
 const fadeInUp: Variants = {
   hidden: { opacity: 0, y: 24 },
@@ -123,7 +130,7 @@ const content = {
       email: {
         title: 'البريد الإلكتروني الرسمي',
         subtitle: 'للمراسلات الرسمية والشراكات العامة.',
-        value: 'support@islamtebyan.com',
+        value: SUPPORT_EMAIL,
         btn: 'نسخ البريد الإلكتروني',
       },
       supportWhatsapp: {
@@ -136,7 +143,7 @@ const content = {
       office: {
         title: 'المقر وساعات العمل',
         address: 'القاهرة، مصر',
-        hours: 'متاحون أونلاين 24/7 طوال الأسبوع',
+        hours: 'متاحون أونلاين 24 ساعة وفق منطقتك الزمنية',
       },
     },
     form: {
@@ -236,7 +243,7 @@ const content = {
       email: {
         title: 'Official Academy Email',
         subtitle: 'For inquiries and academic coordination.',
-        value: 'support@islamtebyan.com',
+        value: SUPPORT_EMAIL,
         btn: 'Copy Email',
       },
       supportWhatsapp: {
@@ -249,7 +256,7 @@ const content = {
       office: {
         title: 'Location & Hours',
         address: 'Cairo, Egypt',
-        hours: 'Available online 24/7',
+        hours: 'Classes 24/7 · Scheduled to your local timezone',
       },
     },
     form: {
@@ -349,7 +356,7 @@ const content = {
       email: {
         title: 'E-mail Officiel',
         subtitle: 'Pour demandes générales et partenariats.',
-        value: 'support@islamtebyan.com',
+        value: SUPPORT_EMAIL,
         btn: 'Copier l\'e-mail',
       },
       supportWhatsapp: {
@@ -362,7 +369,7 @@ const content = {
       office: {
         title: 'Bureau & Horaires',
         address: 'Le Caire, Égypte',
-        hours: 'Disponible en ligne 24h/24, 7j/7',
+        hours: 'Cours 24h/24 · Adaptés à votre fuseau horaire',
       },
     },
     form: {
@@ -425,6 +432,7 @@ export default function ContactPageClient() {
     register,
     handleSubmit,
     setValue,
+    getValues,
     watch,
     formState: { errors },
   } = useForm<BookingContactData>({
@@ -477,9 +485,20 @@ export default function ContactPageClient() {
   };
 
   const copyEmail = () => {
-    navigator.clipboard.writeText('support@islamtebyan.com');
+    navigator.clipboard.writeText(SUPPORT_EMAIL);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleCountrySelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const nextCountry = findCountryByValue(e.target.value) || DEFAULT_COUNTRY;
+    const prevDial = country.dial;
+    setCountry(nextCountry);
+    setValue('country', nextCountry.name, { shouldValidate: true });
+    setValue(
+      'whatsapp',
+      syncWhatsappWithCountryDial(getValues('whatsapp'), prevDial, nextCountry.dial),
+    );
   };
 
   const inputClass = `w-full h-9 bg-[#FDFAF3] border border-gold-muted/25 text-midnight px-3 rounded-xl text-[13px] focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/15 transition-all duration-200 placeholder:text-[#4A4035]/60 ${isRtl ? 'font-noto' : 'font-dm'}`;
@@ -751,7 +770,7 @@ export default function ContactPageClient() {
                       {activeContent.info.email.title}
                     </h3>
                     <a
-                      href="mailto:support@islamtebyan.com"
+                      href={`mailto:${SUPPORT_EMAIL}`}
                       className="text-[13px] font-semibold text-[#4A4035] hover:text-[#7A5C12] font-dm select-all block mt-0.5 truncate transition-colors"
                     >
                       {activeContent.info.email.value}
@@ -926,11 +945,19 @@ export default function ContactPageClient() {
 
                       <div className="grid grid-cols-5 gap-2">
                         <div className="col-span-2">
-                          <span className={labelClass}>{activeContent.form.countryLabel}</span>
-                          <div className={`h-9 flex items-center gap-1.5 bg-[#FDFAF3] border border-gold-muted/25 px-2.5 rounded-xl ${isRtl ? 'font-noto' : 'font-dm'}`}>
-                            <span className="text-[13px] leading-none" aria-hidden="true">{country.flag}</span>
-                            <span className="text-[12.5px] text-midnight font-medium truncate">{country.name}</span>
-                          </div>
+                          <label htmlFor="contact-country" className={labelClass}>{activeContent.form.countryLabel}</label>
+                          <select
+                            id="contact-country"
+                            value={country.code}
+                            onChange={handleCountrySelect}
+                            className={`${inputClass} cursor-pointer px-2`}
+                          >
+                            {COUNTRIES.map((c) => (
+                              <option key={c.code} value={c.code}>
+                                {c.flag} {getCountryLabel(c, locale)}
+                              </option>
+                            ))}
+                          </select>
                           <input type="hidden" {...register('country')} />
                         </div>
 

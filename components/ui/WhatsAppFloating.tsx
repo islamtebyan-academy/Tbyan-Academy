@@ -1,11 +1,18 @@
 'use client';
 
 import React from 'react';
+import { usePathname } from 'next/navigation';
 import { useLocale } from 'next-intl';
 import { gtag_report_conversion } from '@/lib/gtag';
 
 export default function WhatsAppFloating() {
   const locale = useLocale();
+  const pathname = usePathname() || '/';
+  const normalizedPath = pathname.replace(/^\/(en|ar|fr)(?=\/|$)/, '') || '/';
+
+  if (normalizedPath === '/book') {
+    return null;
+  }
   const tooltipText =
     locale === 'ar'
       ? 'تواصل معنا عبر واتساب'

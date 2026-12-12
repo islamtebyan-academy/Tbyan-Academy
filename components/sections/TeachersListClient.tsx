@@ -193,6 +193,59 @@ export default function TeachersListClient({ loc, copy, scholars }: TeachersList
           </motion.article>
         ))}
       </div>
+
+      {/* Female Al-Azhar Faculty Confirmation Banner (Preserving Privacy — No Public Photos/Names) */}
+      <motion.div
+        variants={fadeInUp}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, margin: '-40px' }}
+        className="mt-8 bg-[#091521] border border-[#D4A843]/35 rounded-3xl p-6 lg:p-8 text-start flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-lg relative overflow-hidden"
+      >
+        <div
+          className="absolute inset-0 bg-gradient-to-br from-[#162742] via-[#122038] to-[#091521] pointer-events-none"
+          aria-hidden="true"
+        />
+        <div className="relative z-10 max-w-2xl">
+          <span
+            className={`inline-block text-[11px] uppercase tracking-[0.18em] text-[#D4A843] font-bold mb-1.5 ${
+              isRtl ? 'font-cairo' : 'font-dm'
+            }`}
+          >
+            {isRtl ? 'قسم الأخوات والأطفال' : loc === 'fr' ? 'SECTION SŒURS & ENFANTS' : 'SISTERS & CHILDREN DIVISION'}
+          </span>
+          <h2 className={`text-[20px] font-bold text-[#FDFAF3] mb-1.5 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
+            {isRtl
+              ? 'معلمات أزهريات مجازات متاحات عند الطلب'
+              : loc === 'fr'
+                ? 'Enseignantes diplômées d’Al-Azhar disponibles sur demande'
+                : 'Female Al-Azhar Scholars Available on Request'}
+          </h2>
+          <p className={`text-[13.5px] text-[#F2ECD8]/85 leading-relaxed ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+            {isRtl
+              ? 'بالإضافة إلى الهيئة المنشورة أعلاه، تضم الأكاديمية معلمات أزهريات مجازات للتدريس وتقييم المستوى للأخوات والأطفال وفق جدولك المحلي على مدار 24 ساعة (لا تُنشر صورهن أو بياناتهن الشخصية حفاظاً على الخصوصية).'
+              : loc === 'fr'
+                ? 'En plus des profils présentés ci-dessus, des enseignantes certifiées d’Al-Azhar assurent les évaluations gratuites et les cours 24h/24 pour les sœurs et enfants (sans publication publique de photos par respect de leur confidentialité).'
+                : 'In addition to our featured male faculty above, certified female Al-Azhar scholars conduct both complimentary assessments and ongoing 24/7 classes for sisters and children across all time zones (private profiles are not published online out of respect for privacy).'}
+          </p>
+        </div>
+
+        <Link
+          href={localePath(loc, '/book')}
+          className={`relative z-10 btn-gold pf-control rounded-full whitespace-nowrap shrink-0 w-full md:w-auto justify-center hover:scale-[1.02] transition-transform ${
+            isRtl ? 'font-cairo' : 'font-dm'
+          }`}
+        >
+          <span>
+            {isRtl
+              ? 'اطلب التقييم مع معلمة'
+              : loc === 'fr'
+                ? 'Demander une enseignante'
+                : 'Request Female Scholar'}
+          </span>
+          {isRtl ? <ArrowLeft size={15} aria-hidden="true" /> : <ArrowRight size={15} aria-hidden="true" />}
+        </Link>
+      </motion.div>
     </div>
   );
 }

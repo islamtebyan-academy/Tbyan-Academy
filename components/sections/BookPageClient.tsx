@@ -23,7 +23,21 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { CalendarCheckSvg } from '@/components/ui/AcademyIcons';
-import { detectCountry, DEFAULT_COUNTRY } from '@/lib/countries';
+import {
+  COUNTRIES,
+  COMMON_TIMEZONES,
+  detectCountry,
+  DEFAULT_COUNTRY,
+  findCountryByValue,
+  getCountryLabel,
+  syncWhatsappWithCountryDial,
+} from '@/lib/countries';
+import {
+  getMonthlyTuition,
+  getPerClassTuition,
+  formatUsd,
+  formatLiveTimezoneComparison,
+} from '@/lib/pricing';
 import { getThankYouPath, markAssessmentFormSubmitted } from '@/lib/gtag';
 
 const fadeInUp: Variants = {
@@ -69,11 +83,14 @@ export default function BookPageClient() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [country, setCountry] = useState(DEFAULT_COUNTRY);
+  const [detectedTz, setDetectedTz] = useState<string>('');
+  const [isClientReady, setIsClientReady] = useState(false);
 
   const {
     register,
     handleSubmit,
     setValue,
+    getValues,
     control,
     formState: { errors },
     trigger,
@@ -102,10 +119,14 @@ export default function BookPageClient() {
       setValue('whatsapp', detected.dial + ' ');
       try {
         const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-        if (tz) setValue('timezone', tz);
+        if (tz) {
+          setDetectedTz(tz);
+          setValue('timezone', tz);
+        }
       } catch {
         // Fallback to UTC
       }
+      setIsClientReady(true);
 
       const params = new URLSearchParams(window.location.search);
       const topicParam = (params.get('topic') || '').toLowerCase();
@@ -137,6 +158,34 @@ export default function BookPageClient() {
   const selectedDuration = watched.duration || '45min';
   const selectedGender = watched.genderPreference || 'any';
   const selectedAge = watched.studentAge || 'adult';
+  const selectedTimezone = watched.timezone || 'UTC';
+
+  const monthlyTuition = getMonthlyTuition(selectedDuration, selectedFrequency);
+  const perClassTuition = getPerClassTuition(selectedDuration);
+  const monthlyPriceStr = formatUsd(monthlyTuition);
+  const perClassPriceStr = formatUsd(perClassTuition, true);
+  const liveZoneTimes = isClientReady
+    ? formatLiveTimezoneComparison(selectedTimezone, locale)
+    : { localTime: '', cairoTime: '' };
+
+  const timezoneOptions = Array.from(
+    new Set([
+      ...(detectedTz ? [detectedTz] : []),
+      ...(selectedTimezone && selectedTimezone !== detectedTz ? [selectedTimezone] : []),
+      ...COMMON_TIMEZONES,
+    ]),
+  );
+
+  const handleCountrySelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const nextCountry = findCountryByValue(e.target.value) || DEFAULT_COUNTRY;
+    const prevDial = country.dial;
+    setCountry(nextCountry);
+    setValue('country', nextCountry.name, { shouldValidate: true });
+    setValue(
+      'whatsapp',
+      syncWhatsappWithCountryDial(getValues('whatsapp'), prevDial, nextCountry.dial),
+    );
+  };
 
   const handleStepNavigation = async (targetStep: number) => {
     if (targetStep === currentStep || isSuccess) return;
@@ -289,21 +338,21 @@ export default function BookPageClient() {
   }`;
 
   return (
-    <section className="bg-[#FDFAF3] min-h-screen pt-24 lg:pt-28 pb-12 lg:pb-16 relative overflow-hidden">
+    <section className="bg-[#FDFAF3] min-h-screen pt-20 sm:pt-24 lg:pt-28 pb-8 sm:pb-12 lg:pb-16 relative overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-b from-[#FDFAF3] to-[#F2ECD8]" aria-hidden="true" />
       <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:100px_100px] opacity-[0.03] pointer-events-none" aria-hidden="true" />
 
       <div className="pf-wrap relative z-10">
         {/* Compact Page Header */}
         <motion.div
-          className="text-center mb-5 lg:mb-6"
+          className="text-center mb-3 sm:mb-5 lg:mb-6"
           variants={staggerContainer}
           initial="hidden"
           animate="visible"
         >
           <motion.span
             variants={fadeInUp}
-            className={`inline-block pf-type-micro uppercase tracking-[0.2em] text-[#7A5C12] font-bold mb-1.5 ${
+            className={`inline-block pf-type-micro uppercase tracking-[0.2em] text-[#7A5C12] font-bold mb-1 ${
               isRtl ? 'font-cairo' : 'font-dm'
             }`}
           >
@@ -311,13 +360,13 @@ export default function BookPageClient() {
           </motion.span>
           <motion.h1
             variants={fadeInUp}
-            className={`pf-type-h1 text-midnight font-bold mb-1.5 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}
+            className={`text-[28px] leading-tight sm:pf-type-h1 text-midnight font-bold mb-1 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}
           >
             {t('title')}
           </motion.h1>
           <motion.p
             variants={fadeInUp}
-            className={`text-[14px] md:text-[15px] max-w-3xl mx-auto text-[#3A332A] ${isRtl ? 'font-cairo' : 'font-dm'}`}
+            className={`hidden sm:block text-[14px] md:text-[15px] max-w-3xl mx-auto text-[#3A332A] ${isRtl ? 'font-cairo' : 'font-dm'}`}
           >
             {t('subtitle')}
           </motion.p>
@@ -329,7 +378,7 @@ export default function BookPageClient() {
           variants={fadeInUp}
           initial="hidden"
           animate="visible"
-          className="w-full mb-5"
+          className="w-full mb-3 sm:mb-5"
         >
           <div className="relative bg-white border border-gold-muted/25 rounded-2xl p-2 sm:p-2.5 shadow-[0_8px_24px_rgba(9,21,33,0.05)]">
             <div className="grid grid-cols-3 gap-2 sm:gap-3 relative z-10">
@@ -530,6 +579,22 @@ export default function BookPageClient() {
                   </div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[#F2ECD8]/65">
+                      {isRtl ? 'الاشتراك الشهري:' : locale === 'fr' ? 'Tarif mensuel :' : 'Monthly Plan:'}
+                    </span>
+                    <span className="font-bold text-[#FDFAF3] lining-nums">
+                      {monthlyPriceStr}/{isRtl ? 'شهر' : locale === 'fr' ? 'mois' : 'mo'} ({perClassPriceStr}/{isRtl ? 'حصة' : locale === 'fr' ? 'séance' : 'class'})
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[#F2ECD8]/65">
+                      {isRtl ? 'جلسة التقييم:' : locale === 'fr' ? 'Évaluation :' : 'Diagnostic:'}
+                    </span>
+                    <span className="font-bold text-[#4ADE80]">
+                      {isRtl ? 'مجانية (0$)' : locale === 'fr' ? 'Gratuite (0 $)' : 'Free ($0)'}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[#F2ECD8]/65">
                       {isRtl ? 'المعلم:' : locale === 'fr' ? 'Tuteur :' : 'Scholar:'}
                     </span>
                     <span className="font-semibold text-[#FDFAF3]">
@@ -541,7 +606,7 @@ export default function BookPageClient() {
             </aside>
 
             {/* RIGHT INTERACTIVE FORM PANEL (Integrated Inside Same Unified Card) */}
-            <div className="order-1 lg:order-2 lg:col-span-8 bg-white p-5 lg:p-7 flex flex-col justify-between text-start relative">
+            <div className="order-1 lg:order-2 lg:col-span-8 bg-white p-4 sm:p-5 lg:p-7 flex flex-col justify-between text-start relative">
               {isSuccess ? (
                 <div className="text-center py-12 flex flex-col items-center my-auto">
                   <div className="w-14 h-14 bg-gold/15 border border-gold rounded-full flex items-center justify-center text-[#7A5C12] mb-5">
@@ -575,13 +640,13 @@ export default function BookPageClient() {
                         animate={{ opacity: 1, x: 0 }}
                         exit={{ opacity: 0, x: isRtl ? 14 : -14 }}
                         transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                        className="space-y-4"
+                        className="space-y-3 sm:space-y-4"
                       >
                         <div>
-                          <h2 className={`pf-type-h3 font-bold text-midnight mb-0.5 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
+                          <h2 className={`text-[19px] sm:pf-type-h3 font-bold text-midnight mb-0.5 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
                             {t('step1')}
                           </h2>
-                          <p className={`text-[13px] text-[#4A4035] ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                          <p className={`hidden sm:block text-[13px] text-[#4A4035] ${isRtl ? 'font-cairo' : 'font-dm'}`}>
                             {isRtl
                               ? 'اختر مسارك الرئيسي وعدد الحصص المناسبة أسبوعياً.'
                               : locale === 'fr'
@@ -590,15 +655,15 @@ export default function BookPageClient() {
                           </p>
                         </div>
 
-                        {/* 3 Crisp Track Cards Side-by-Side */}
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        {/* 3 Crisp Track Cards Side-by-Side on Desktop, Compact Rows on Mobile */}
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
                           {programOptions.map((item) => {
                             const active = selectedProgram === item.id;
                             const IconComp = item.icon;
                             return (
                               <label
                                 key={item.id}
-                                className={`flex flex-col justify-between p-4 rounded-2xl border cursor-pointer transition-all duration-200 ${
+                                className={`flex flex-row sm:flex-col items-center sm:items-stretch justify-between gap-2.5 sm:gap-0 p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border cursor-pointer transition-all duration-200 ${
                                   active
                                     ? 'bg-[#091521] border-[#D4A843] text-[#FDFAF3] shadow-lg'
                                     : 'bg-[#FDFAF3] border-gold-muted/25 text-midnight hover:border-gold hover:bg-white'
@@ -612,56 +677,63 @@ export default function BookPageClient() {
                                   onChange={() => setValue('program', item.id)}
                                   className="sr-only"
                                 />
-                                <div className="flex items-center justify-between gap-2 mb-2.5">
+                                <div className="flex items-center justify-between gap-2 sm:mb-2.5 shrink-0 sm:w-full">
                                   <div
-                                    className={`w-8 h-8 rounded-xl flex items-center justify-center border ${
+                                    className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl flex items-center justify-center border ${
                                       active
                                         ? 'bg-[#D4A843] border-[#D4A843] text-[#091521]'
                                         : 'bg-white border-gold-muted/25 text-[#7A5C12]'
                                     }`}
                                   >
-                                    <IconComp className="w-4 h-4" aria-hidden="true" />
+                                    <IconComp className="w-3.5 h-3.5 sm:w-4 sm:h-4" aria-hidden="true" />
                                   </div>
                                   <span
-                                    className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ${
+                                    className={`hidden sm:flex w-5 h-5 rounded-full border items-center justify-center shrink-0 ${
                                       active ? 'border-[#D4A843] bg-[#D4A843]/20' : 'border-gold-muted/40 bg-white'
                                     }`}
                                   >
                                     {active && <span className="w-2.5 h-2.5 rounded-full bg-[#D4A843]" />}
                                   </span>
                                 </div>
-                                <div>
+                                <div className="flex-1 min-w-0">
                                   <p
-                                    className={`font-bold text-[14px] leading-snug mb-1 ${
+                                    className={`font-bold text-[13.5px] sm:text-[14px] leading-snug sm:mb-1 ${
                                       active ? 'text-[#D4A843]' : 'text-midnight'
                                     } ${isRtl ? 'font-cairo' : 'font-dm'}`}
                                   >
                                     {item.title}
                                   </p>
                                   <p
-                                    className={`text-[12px] leading-snug ${
+                                    className={`hidden sm:block text-[12px] leading-snug ${
                                       active ? 'text-[#F2ECD8]/85' : 'text-[#4A4035]'
                                     } ${isRtl ? 'font-cairo' : 'font-dm'}`}
                                   >
                                     {item.desc}
                                   </p>
                                 </div>
+                                <span
+                                  className={`sm:hidden w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
+                                    active ? 'border-[#D4A843] bg-[#D4A843]/20' : 'border-gold-muted/40 bg-white'
+                                  }`}
+                                >
+                                  {active && <span className="w-2 h-2 rounded-full bg-[#D4A843]" />}
+                                </span>
                               </label>
                             );
                           })}
                         </div>
 
                         {/* Weekly Frequency & Duration Side-by-Side */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-4 pt-0.5">
                           <div>
                             <span className={labelClass}>{t('frequency')}</span>
-                            <div className="grid grid-cols-3 gap-2">
+                            <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
                               {(['1x', '2x', '3x'] as const).map((freq) => (
                                 <button
                                   key={freq}
                                   type="button"
                                   onClick={() => setValue('frequency', freq)}
-                                  className={`h-9 px-2 rounded-xl border text-[12.5px] font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${
+                                  className={`h-8 sm:h-9 px-1.5 sm:px-2 rounded-xl border text-[12px] sm:text-[12.5px] font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${
                                     selectedFrequency === freq
                                       ? 'bg-[#091521] border-gold text-[#D4A843] shadow-sm'
                                       : 'bg-[#FDFAF3] border-gold-muted/25 text-midnight hover:border-gold'
@@ -675,13 +747,13 @@ export default function BookPageClient() {
 
                           <div>
                             <span className={labelClass}>{t('duration')}</span>
-                            <div className="grid grid-cols-3 gap-2">
+                            <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
                               {(['30min', '45min', '60min'] as const).map((dur) => (
                                 <button
                                   key={dur}
                                   type="button"
                                   onClick={() => setValue('duration', dur)}
-                                  className={`h-9 px-2 rounded-xl border text-[12.5px] font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${
+                                  className={`h-8 sm:h-9 px-1.5 sm:px-2 rounded-xl border text-[12px] sm:text-[12.5px] font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${
                                     selectedDuration === dur
                                       ? 'bg-[#091521] border-gold text-[#D4A843] shadow-sm'
                                       : 'bg-[#FDFAF3] border-gold-muted/25 text-midnight hover:border-gold'
@@ -692,6 +764,24 @@ export default function BookPageClient() {
                               ))}
                             </div>
                           </div>
+                        </div>
+
+                        {/* Live Tuition Preview Strip inside Step 1 */}
+                        <div className={`flex flex-wrap items-center justify-between gap-2 bg-[#FDFAF3] border border-[#D4A843]/35 rounded-xl px-3 py-2 text-[12.5px] ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                          <div className="flex items-center gap-1.5 font-bold text-midnight lining-nums">
+                            <span className="text-[#7A5C12]">
+                              {isRtl ? 'تكلفة الباقة الشهرية:' : locale === 'fr' ? 'Forfait mensuel :' : 'Selected Plan:'}
+                            </span>
+                            <span>
+                              {monthlyPriceStr}/{isRtl ? 'شهر' : locale === 'fr' ? 'mois' : 'mo'}
+                            </span>
+                            <span className="text-[#4A4035] font-medium">
+                              ({perClassPriceStr}/{isRtl ? 'حصة' : locale === 'fr' ? 'séance' : 'class'})
+                            </span>
+                          </div>
+                          <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#065F46] border border-[#065F46]/20">
+                            {isRtl ? 'أول تقييم: مجاني' : locale === 'fr' ? '1er bilan : Gratuit' : '1st Assessment: Free'}
+                          </span>
                         </div>
                       </motion.div>
                     )}
@@ -762,6 +852,15 @@ export default function BookPageClient() {
                           </div>
                         </div>
 
+                        {/* Female Scholar Reassurance Note */}
+                        <p className={`text-[11.5px] text-[#3A332A] bg-[#FBF6E8] border border-gold-muted/25 rounded-lg px-3 py-1.5 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                          {isRtl
+                            ? 'تتوفر معلمات أزهريات مجازات للأخوات والأطفال، ويمكن طلب إجراء جلسة التقييم الأولى مع معلمة مباشرة.'
+                            : locale === 'fr'
+                              ? 'Des enseignantes diplômées d’Al-Azhar sont disponibles sur demande pour les sœurs et enfants, dès la séance d’évaluation.'
+                              : 'Female Al-Azhar scholars are available upon request for sisters and children — your free assessment can also be with a female teacher.'}
+                        </p>
+
                         {/* Name & Email */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div>
@@ -800,19 +899,19 @@ export default function BookPageClient() {
                         {/* Country, WhatsApp, Timezone */}
                         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
                           <div className="sm:col-span-3">
-                            <span className={labelClass}>{t('countryLabel')}</span>
-                            <div
-                              className={`h-9 flex items-center gap-1.5 bg-[#FDFAF3] border border-gold-muted/25 px-2.5 rounded-xl ${
-                                isRtl ? 'font-cairo' : 'font-dm'
-                              }`}
+                            <label htmlFor="book-country" className={labelClass}>{t('countryLabel')}</label>
+                            <select
+                              id="book-country"
+                              value={country.code}
+                              onChange={handleCountrySelect}
+                              className={`${inputClass} cursor-pointer`}
                             >
-                              <span className="text-[13px] leading-none shrink-0" aria-hidden="true">
-                                {country.flag}
-                              </span>
-                              <span className="text-[12.5px] text-midnight font-medium truncate">
-                                {country.name}
-                              </span>
-                            </div>
+                              {COUNTRIES.map((c) => (
+                                <option key={c.code} value={c.code}>
+                                  {c.flag} {getCountryLabel(c, locale)}
+                                </option>
+                              ))}
+                            </select>
                             <input type="hidden" {...register('country')} />
                           </div>
 
@@ -848,17 +947,35 @@ export default function BookPageClient() {
                             <label htmlFor="book-timezone" className={labelClass}>
                               {t('timeZone')}
                             </label>
-                            <input
+                            <select
                               id="book-timezone"
-                              type="text"
                               {...register('timezone')}
-                              className={inputClass}
-                            />
+                              className={`${inputClass} cursor-pointer`}
+                            >
+                              {timezoneOptions.map((tz) => (
+                                <option key={tz} value={tz}>
+                                  {tz.replace(/_/g, ' ')}
+                                </option>
+                              ))}
+                            </select>
                             {errors.timezone && (
                               <p className="text-[#B91C1C] text-[11.5px] mt-1 font-semibold">{errors.timezone.message}</p>
                             )}
                           </div>
                         </div>
+
+                        {liveZoneTimes.localTime && (
+                          <p className={`text-[11.5px] text-[#4A4035] flex items-center gap-1.5 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                            <Clock size={12} className="text-[#7A5C12] shrink-0" aria-hidden="true" />
+                            <span>
+                              {isRtl
+                                ? `الحصص متاحة 24 ساعة حسب توقيتك (${selectedTimezone.replace(/_/g, ' ')}: الآن ${liveZoneTimes.localTime} · القاهرة ${liveZoneTimes.cairoTime})`
+                                : locale === 'fr'
+                                  ? `Cours flexibles 24h/24 sur votre fuseau (${selectedTimezone.replace(/_/g, ' ')} : ${liveZoneTimes.localTime} · Le Caire ${liveZoneTimes.cairoTime})`
+                                  : `Classes run 24/7 matched to your timezone (${selectedTimezone.replace(/_/g, ' ')}: now ${liveZoneTimes.localTime} · Cairo ${liveZoneTimes.cairoTime})`}
+                            </span>
+                          </p>
+                        )}
 
                         {/* Educational Goals */}
                         <div>
@@ -919,8 +1036,8 @@ export default function BookPageClient() {
                             <span className="block text-[10.5px] uppercase tracking-wider text-[#7A5C12] font-bold">
                               {t('frequency')} & {t('duration')}
                             </span>
-                            <span className="font-bold text-midnight">
-                              {frequencyLabels[selectedFrequency]} · {durationLabels[selectedDuration]}
+                            <span className="font-bold text-midnight lining-nums">
+                              {frequencyLabels[selectedFrequency]} · {durationLabels[selectedDuration]} · {monthlyPriceStr}/{isRtl ? 'شهر' : locale === 'fr' ? 'mois' : 'mo'} ({perClassPriceStr}/{isRtl ? 'حصة' : locale === 'fr' ? 'séance' : 'class'})
                             </span>
                           </div>
                           <div className="bg-white rounded-xl p-2.5 border border-gold-muted/15">
@@ -1010,7 +1127,7 @@ export default function BookPageClient() {
                         key="book-next-btn"
                         type="button"
                         onClick={handleNextStep}
-                        className={`btn-gold pf-control rounded-full uppercase tracking-wider font-bold cursor-pointer hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 ${
+                        className={`btn-gold pf-control w-full sm:w-auto justify-center rounded-full uppercase tracking-wider font-bold cursor-pointer hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 ${
                           isRtl ? 'font-cairo' : 'font-dm'
                         }`}
                       >
