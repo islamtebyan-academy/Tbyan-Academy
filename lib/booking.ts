@@ -57,22 +57,28 @@ export function parseBooking(body: unknown) {
 }
 
 export function studentRecord(data: ReturnType<typeof parseBooking>, key: string | null, quotedPrice?: string) {
-  const plan = data.frequency === '1x' ? 'starter' : data.frequency === '3x' ? 'intensive' : 'optimal';
+  // students_subscription_plan_check uses "standard" for the public Optimal tier.
+  // The short form supplies scheduling defaults, but the applicant chose no plan.
+  const plan = !data.billingCycle && !data.planId ? 'none'
+    : data.frequency === '1x' ? 'starter' : data.frequency === '3x' ? 'intensive' : 'standard';
   const preference = data.preferredTime ? '[Preferred time: ' + data.preferredTime + ']\n' : '';
+  const billing = data.billingCycle
+    ? `[Billing: ${data.billingCycle}${quotedPrice ? ' ' + quotedPrice : ''}]\n` : '';
   const course = data.courseTitle ? `[Course: ${data.courseTitle}${data.courseId ? ' (' + data.courseId + ')' : ''}] ` : '';
   const record = {
     full_name: data.studentName, email: data.studentEmail, phone: data.whatsapp || null,
     country: data.country || null, program: data.program, frequency: data.frequency,
     duration: data.duration, timezone: data.timezone, gender_preference: data.genderPreference,
     age_group: data.studentAge, goals: preference + course + data.studentGoals, status: 'pending',
-    subscription_plan: `${plan}_${data.frequency}_${data.duration}_${data.billingCycle || 'monthly'}${quotedPrice ? ' (' + quotedPrice + ')' : ''}`,
+    subscription_plan: plan,
     subscription_status: 'pending',
   };
   // Bind retries to the submitted values. A client cannot choose a student's primary key.
-  if (!key) return { ...record, id: randomUUID() };
+  const stored = { ...record, goals: billing + record.goals };
+  if (!key) return { ...stored, id: randomUUID() };
   // A retry is the same application even if an admin changed tuition since the first request.
-  const identity = { ...record, subscription_plan: record.subscription_plan.split(' (')[0] };
+  const identity = { ...record, billingCycle: data.billingCycle ?? null };
   const hash = createHash('sha256').update(z.uuid().parse(key)).update(JSON.stringify(identity)).digest('hex');
   const id = `${hash.slice(0, 8)}-${hash.slice(8, 12)}-8${hash.slice(13, 16)}-a${hash.slice(17, 20)}-${hash.slice(20, 32)}`;
-  return { ...record, id };
+  return { ...stored, id };
 }

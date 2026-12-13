@@ -21,8 +21,7 @@ export function labels(locale: string) {
     plan: {
       none: t('بدون باقة', 'No plan', 'Sans forfait'),
       starter: t('الأساسية', 'Starter', 'Initial'),
-      standard: t('القياسية', 'Standard', 'Standard'),
-      optimal: t('المثلى', 'Optimal', 'Optimal'),
+      standard: t('المثلى', 'Optimal', 'Optimal'),
       intensive: t('المكثفة', 'Intensive', 'Intensif'),
     },
     subscription: {
@@ -59,7 +58,8 @@ export function formatDate(date: string | null, locale: string, time = false) {
 }
 
 export function planName(value: string | null | undefined) {
-  return value?.split('_')[0] || 'none';
+  const plan = value?.split('_')[0] || 'none';
+  return plan === 'optimal' ? 'standard' : plan;
 }
 
 export function label(map: Record<string, string>, key: string) {
@@ -84,8 +84,10 @@ export function timeLabels(locale: string): Record<PreferredTime, string> {
   };
 }
 
-// Only the initial structured marker is metadata. Ordinary notes remain untouched.
+// Preserve the original quote independently of later subscription edits.
 export function schedulingNote(goals?: string | null) {
-  const match = goals?.match(/^\[Preferred time: (morning|afternoon|evening|flexible)\]\n/);
-  return { preference: match?.[1] as PreferredTime | undefined, notes: goals?.slice(match?.[0].length ?? 0) };
+  const billing = goals?.match(/^\[Billing: (monthly|quarterly)(?: (\$[^\]\r\n]+))?\]\n/) ?? undefined;
+  const rest = goals?.slice(billing?.[0].length ?? 0);
+  const match = rest?.match(/^\[Preferred time: (morning|afternoon|evening|flexible)\]\n/);
+  return { billing, preference: match?.[1] as PreferredTime | undefined, notes: rest?.slice(match?.[0].length ?? 0) };
 }

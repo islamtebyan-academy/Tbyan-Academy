@@ -11,7 +11,7 @@ import { isTraffic, readTraffic, reportPlan } from '../lib/traffic.ts';
 import { calculatePackageDisplay, parsePrice, resolveTuition } from '../lib/pricing.ts';
 import { findCountryByValue, suggestTimezone, syncWhatsappWithCountryDial, internationalPhone, validPhone } from '../lib/countries.ts';
 import { fireAssessmentFormConversionOnThankYou, markAssessmentFormSubmitted } from '../lib/gtag.ts';
-import { shortName, planName, formatDate, schedulingNote } from '../lib/portal.ts';
+import { shortName, labels, planName, formatDate, schedulingNote } from '../lib/portal.ts';
 
 const direct = {
   firstName: 'Test', lastName: 'Applicant', email: 'example@example.test',
@@ -27,6 +27,7 @@ const wizard = {
 test('Direct forms preserve the selected subject and keep phone out of goals', () => {
   const row = studentRecord(parseBooking(direct), null);
   assert.equal(row.program, 'islamic');
+  assert.equal(row.subscription_plan, 'none');
   assert.equal(row.age_group, 'child');
   assert.equal(row.phone, direct.whatsapp);
   assert.equal(row.goals.includes(row.phone), false);
@@ -34,10 +35,28 @@ test('Direct forms preserve the selected subject and keep phone out of goals', (
 });
 test('Wizard keeps the requested plan and controls status on the server', () => {
   const row = studentRecord(parseBooking({ ...wizard, status: 'active' }), null);
-  assert.equal(planName(row.subscription_plan), 'optimal');
+  assert.equal(row.subscription_plan, 'standard');
+  assert.equal(labels('en').plan[planName(row.subscription_plan)], 'Optimal');
   assert.equal(row.status, 'pending');
   assert.equal(row.subscription_status, 'pending');
   assert.ok(row.goals.includes(wizard.courseTitle));
+});
+test('Every booking tier fits the students check constraint and keeps billing out of the plan', () => {
+  const plans = {'1x':'starter', '2x':'standard', '3x':'intensive'};
+  for (const [frequency, expected] of Object.entries(plans)) {
+    for (const duration of ['30min','45min','60min']) {
+      const key = randomUUID();
+      const ids = new Set();
+      for (const billingCycle of ['monthly','quarterly']) {
+        const input = parseBooking({...wizard, frequency, duration, billingCycle});
+        const row = studentRecord(input, key, '$44/mo ($5.50/class)');
+        assert.equal(row.subscription_plan, expected);
+        assert.equal(schedulingNote(row.goals).billing[1], billingCycle);
+        ids.add(row.id);
+      }
+      assert.equal(ids.size, 2);
+    }
+  }
 });
 test('Only retries with the same request key and payload have the same primary key', () => {
   const key = randomUUID();
@@ -183,13 +202,14 @@ test('country, dial code and time zone follow a manual country change', () => {
 
 test('the preferred local time reaches student details and the submitted quote is ignored', () => {
   const key = randomUUID();
-  const data = parseBooking({...wizard, preferredTime:'evening',timezone:'America/Vancouver', planId:'starter',studyPrice:'$1'});
-  const row = studentRecord(data,key,'$44/mo');
-  assert.equal(row.subscription_plan,'optimal_2x_45min_monthly ($44/mo)');
-  assert.equal(studentRecord(data,key,'$54/mo').id,row.id);
+  const data = parseBooking({...wizard, preferredTime:'evening',timezone:'America/Vancouver', billingCycle:'monthly',planId:'starter',studyPrice:'$1'});
+  const row = studentRecord(data,key,'$44/mo ($5.50/class)');
+  assert.equal(row.subscription_plan,'standard');
+  assert.equal(schedulingNote(row.goals).billing[2], '$44/mo ($5.50/class)');
+  assert.equal(studentRecord(data,key,'$54/mo ($6.75/class)').id,row.id);
   assert.equal(schedulingNote(row.goals).preference,'evening');
   assert.ok(schedulingNote(row.goals).notes.includes(wizard.studentGoals));
-  assert.deepEqual(schedulingNote('Old notes'),{preference:undefined,notes:'Old notes'});
+  assert.deepEqual(schedulingNote('Old notes'),{billing:undefined,preference:undefined,notes:'Old notes'});
   assert.throws(()=>parseBooking({...wizard,preferredTime:'incorrect'}));
   assert.throws(()=>parseBooking({...wizard,timezone:'Wrong/Zone'}));
 });

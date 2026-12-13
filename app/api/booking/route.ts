@@ -54,18 +54,19 @@ export async function POST(request: Request) {
     const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
-    const { error } = await db.from('students').insert(record).abortSignal(AbortSignal.timeout(8000));
-    if (error) {
-      if (error.code === '23505') {
+    const { data: saved, error } = await db.from('students').insert(record).select('id')
+      .abortSignal(AbortSignal.timeout(8000)).single();
+    if (error || saved?.id !== record.id) {
+      if (error?.code === '23505') {
         // Only acknowledge a confirmed retry, never an unrelated unique conflict.
         const { data } = await db.from('students').select('id').eq('id', record.id)
           .abortSignal(AbortSignal.timeout(4000)).maybeSingle();
         if (data?.id === record.id) return Response.json({ success: true });
       }
-      console.error('Booking persistence failed', error.code);
+      console.error('Booking persistence failed', error?.code || 'unconfirmed');
       return Response.json({ success: false }, { status: 503 });
     }
-    after(() => notify(record));
+    after(() => notify(record).catch(() => console.warn('Booking saved but notification unavailable')));
     return Response.json({ success: true });
   } catch (error) {
     if (error instanceof ZodError) return Response.json({ success: false }, { status: 400 });

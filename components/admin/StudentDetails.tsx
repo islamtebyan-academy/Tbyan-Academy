@@ -52,9 +52,9 @@ export default function StudentDetails({ id, locale, onSaved, disabled }: {
     else router.refresh();
   }
   const options = (map: Record<string, string>) => Object.entries(map).map(([k,v]) => <option key={k} value={k}>{v}</option>);
-  const { preference, notes } = schedulingNote(record?.goals);
+  const { preference, notes, billing: requestedBilling } = schedulingNote(record?.goals);
   const plan = record?.subscription_plan as string | undefined;
-  const billing = plan?.match(/_(monthly|quarterly)(?: \((.*)\))?$/);
+  const billing = requestedBilling ?? plan?.match(/_(monthly|quarterly)(?: \((.*)\))?$/);
   const whatsapp = record?.phone?.replace(/\D/g, '');
   return (
     <>
