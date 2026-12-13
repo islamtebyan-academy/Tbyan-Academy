@@ -1,4 +1,6 @@
 import { QURAN_COURSE_ORDER } from '@/lib/quran-courses';
+import { ARABIC_COURSE_ORDER } from '@/lib/arabic-courses';
+import { ISLAMIC_COURSE_ORDER } from '@/lib/islamic-courses';
 import type { MetadataRoute } from 'next';
 import { createStaticClient } from '@/lib/supabase/server';
 import { locales } from '@/i18n';
@@ -38,9 +40,11 @@ const STATIC_COURSE_SLUGS = [
   'mushaf-script',
   'quranic-sciences-tafsir',
   'waqf-ibtida',
+  ...ARABIC_COURSE_ORDER,
   'arabic-grammar',
   'arabic-literature',
   'alfiya-ibn-malik',
+  ...ISLAMIC_COURSE_ORDER,
   'islamic-fiqh',
   'islamic-creed',
   'islamic-logic',

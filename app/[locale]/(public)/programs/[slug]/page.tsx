@@ -1,4 +1,6 @@
 import { QURAN_COURSE_ORDER, isQuranFoundation, isCombinedCourse } from '@/lib/quran-courses';
+import { ARABIC_COURSE_ORDER, isArabicFoundation, type ArabicCourse } from '@/lib/arabic-courses';
+import { ISLAMIC_COURSE_ORDER, isIslamicFoundation, type IslamicCourse } from '@/lib/islamic-courses';
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -40,9 +42,11 @@ export async function generateStaticParams() {
     'mushaf-script',
     'quranic-sciences-tafsir',
     'waqf-ibtida',
+    ...ARABIC_COURSE_ORDER,
     'arabic-grammar',
     'arabic-literature',
     'alfiya-ibn-malik',
+    ...ISLAMIC_COURSE_ORDER,
     'islamic-fiqh',
     'islamic-creed',
     'islamic-logic',
@@ -101,7 +105,10 @@ export async function generateMetadata({ params }: CourseDetailProps): Promise<M
     route: `/programs/${slug}`,
     title: staticCourse.title,
     description: staticCourse.tagline,
-    image: isQuranFoundation(slug) ? staticCourse.image : undefined,
+    image:
+      isQuranFoundation(slug) || isArabicFoundation(slug) || isIslamicFoundation(slug)
+        ? staticCourse.image
+        : undefined,
   });
 }
 
@@ -129,6 +136,12 @@ const getCourseIcon = (path: string) => {
 
 const getTrackFromSlug = (slug: string): string => {
   const s = slug.toLowerCase();
+  if (isIslamicFoundation(s)) {
+    return 'islamic';
+  }
+  if (isArabicFoundation(s)) {
+    return 'arabic';
+  }
   if (
     ['quran-tajweed', '10-qiraat', 'shatibiyyah-durrah', 'mushaf-script', 'quranic-sciences-tafsir', 'waqf-ibtida'].includes(s) ||
     s.includes('quran') ||
@@ -314,6 +327,275 @@ const QURAN_LABELS = {
   },
 };
 
+type FoundationOverride = {
+  action: string;
+  deliveryVal: string;
+  syllabus: string;
+  importance?: string;
+  certificationBadge: string;
+  certificateTitle: string;
+  certificateDesc: string;
+  seal: string;
+  feedback: string;
+  review: string;
+  liveStep?: string;
+};
+
+const ARABIC_LABELS: Record<'en' | 'ar' | 'fr', Record<ArabicCourse, FoundationOverride>> = {
+  en: {
+    'arabic-for-beginners': {
+      action: 'Book a Free Assessment',
+      deliveryVal: 'One-on-one on Zoom',
+      syllabus: 'Study material',
+      certificationBadge: 'Beginner roadmap',
+      certificateTitle: 'Step-by-step reading & writing from scratch',
+      certificateDesc:
+        'Designed for complete beginners with zero prior Arabic. Your tutor builds letter recognition, correct pronunciation, vowel marks (harakat), word joining, and simple reading and writing at your pace.',
+      seal: '1-on-1 beginner tutor',
+      feedback: 'Read aloud, practise writing, and build steady confidence each lesson.',
+      review: 'Check reading accuracy and simple sentence writing with your tutor to plan each next step.',
+      liveStep: 'Interactive 1-on-1 Zoom lessons with guided reading, writing practice, and live correction.',
+    },
+    'quranic-arabic': {
+      action: 'Book a Free Assessment',
+      deliveryVal: 'One-on-one on Zoom',
+      syllabus: 'Study material',
+      certificationBadge: 'How this course differs',
+      certificateTitle: 'Focused on meaning — distinct from Tajweed & Tafsir',
+      certificateDesc:
+        'Tajweed trains recitation pronunciation and rules; Tafsir explores scholarly exegesis and commentary. Quranic Arabic bridges the gap by teaching high-frequency Quranic words, 3-letter roots, and practical grammar so you understand verses directly.',
+      seal: 'Roots & verse meaning',
+      feedback: 'Spot recurring Quranic words and roots directly as you read.',
+      review: 'Apply newly learned roots and grammar structures to fresh passages from the Quran.',
+      liveStep: 'Live 1-on-1 Zoom classes analyzing real Quranic vocabulary, roots, and sentence patterns.',
+    },
+    'modern-standard-arabic': {
+      action: 'Book a Free Assessment',
+      deliveryVal: 'One-on-one on Zoom',
+      syllabus: 'Study material',
+      importance: 'Conversation & Live Oral Practice in Fusha',
+      certificationBadge: 'Live speaking every class',
+      certificateTitle: 'Modern Standard Arabic (Fusha) — not a local dialect',
+      certificateDesc:
+        'Every lesson dedicates real speaking and listening time to practical Fusha used across news, formal life, travel, and study. You converse aloud with your tutor from day one with immediate gentle correction — never a regional dialect.',
+      seal: 'Oral Fusha conversation',
+      feedback: 'Listen, respond aloud, and build natural everyday Fusha fluency.',
+      review: 'Practise unscripted everyday dialogues and track listening and speaking fluency with your tutor.',
+      liveStep: 'Live 1-on-1 Zoom speaking & listening practice in Modern Standard Arabic with real-time feedback.',
+    },
+  },
+  ar: {
+    'arabic-for-beginners': {
+      action: 'احجز تقييمًا مجانيًا',
+      deliveryVal: 'دروس فردية على Zoom',
+      syllabus: 'مادة الدراسة',
+      certificationBadge: 'مسار المبتدئين',
+      certificateTitle: 'تدرّج عملي من الحروف حتى الجمل البسيطة',
+      certificateDesc:
+        'مخصص لمن يبدأ العربية من الصفر دون خبرة سابقة. ينتقل معك المعلم خطوة بخطوة من أشكال الحروف وأصواتها والحركات إلى وصل الكلمات وقراءة وكتابة جمل بسيطة بثقة.',
+      seal: 'معلم فردي للمبتدئين',
+      feedback: 'اقرأ بصوت مسموع، تدرّب على الكتابة، وابنِ ثقتك في كل حصة.',
+      review: 'راجع دقة قراءتك وكتابة الجمل البسيطة مع معلمك لتحديد خطوة الدرس التالي.',
+      liveStep: 'دروس فردية تفاعلية عبر Zoom تجمع بين القراءة والكتابة والتصحيح الفوري بمرونة تامة.',
+    },
+    'quranic-arabic': {
+      action: 'احجز تقييمًا مجانيًا',
+      deliveryVal: 'دروس فردية على Zoom',
+      syllabus: 'مادة الدراسة',
+      certificationBadge: 'الفرق عن التجويد والتفسير',
+      certificateTitle: 'فهم لغة القرآن — وليس التجويد أو التفسير',
+      certificateDesc:
+        'كورس التجويد يختص بمخارج الحروف وأحكام التلاوة، والتفسير يتناول شرح المعاني العلمية للآيات. أما العربية لفهم القرآن فتركز على المفردات القرآنية الشائعة وجذور الكلمات والقواعد المبسطة لتفهم الجملة والآية مباشرة.',
+      seal: 'الجذور وفهم الآيات',
+      feedback: 'تعرّف على الكلمات القرآنية المتكررة وجذورها أثناء قراءتك مباشرة.',
+      review: 'طبّق الجذور والقواعد التي تعلمتها على آيات جديدة لقياس تطور فهمك المباشر.',
+      liveStep: 'حصص فردية عبر Zoom لتحليل مفردات القرآن الشائعة وجذورها وتراكيب الجمل عمليًا.',
+    },
+    'modern-standard-arabic': {
+      action: 'احجز تقييمًا مجانيًا',
+      deliveryVal: 'دروس فردية على Zoom',
+      syllabus: 'مادة الدراسة',
+      importance: 'قسم المحادثة والتدريب الشفهي بالفصحى الحديثة',
+      certificationBadge: 'تدريب شفهي في كل حصة',
+      certificateTitle: 'فصحى حديثة عملية — وليست لهجة محلية',
+      certificateDesc:
+        'يُخصَّص جزء أساسي في كل حصة للاستماع والمحادثة المباشرة بالفصحى الحديثة السليمة المستخدمة في الإعلام والتواصل والدراسة، عبر مواقف يومية عملية وتصحيح شفهي فوري — وليست عامية أو لهجة محلية.',
+      seal: 'محادثة فصحى مباشرة',
+      feedback: 'استمع وتحدث بصوت مسموع وابنِ طلاقة عملية في مواقف الحياة اليومية.',
+      review: 'مارس حوارات يومية حرة وتابع تطور الاستماع والطلاقة الشفهية مع معلمك.',
+      liveStep: 'حصص فردية عبر Zoom تركز على المحادثة المباشرة والاستماع بالفصحى مع تصحيح فوري.',
+    },
+  },
+  fr: {
+    'arabic-for-beginners': {
+      action: 'Réserver une évaluation gratuite',
+      deliveryVal: 'Cours individuel sur Zoom',
+      syllabus: 'Support de cours',
+      certificationBadge: 'Parcours débutant',
+      certificateTitle: 'Des lettres à vos premières phrases simples',
+      certificateDesc:
+        'Conçu pour les vrais débutants sans base préalable. Votre professeur vous guide des lettres, sons et voyelles (harakat) jusqu’à l’assemblage des mots et la lecture-écriture de phrases simples.',
+      seal: 'Tuteur débutant 1-à-1',
+      feedback: 'Lisez à voix haute, écrivez et gagnez en aisance à chaque cours.',
+      review: 'Vérifiez votre lecture et vos premières phrases écrites avec votre professeur à chaque étape.',
+      liveStep: 'Cours individuels interactifs sur Zoom mêlant lecture guidée, écriture et correction directe.',
+    },
+    'quranic-arabic': {
+      action: 'Réserver une évaluation gratuite',
+      deliveryVal: 'Cours individuel sur Zoom',
+      syllabus: 'Support de cours',
+      certificationBadge: 'En quoi ce cours diffère',
+      certificateTitle: 'Comprendre la langue — distinct du Tajwid et du Tafsir',
+      certificateDesc:
+        'Le Tajwid travaille la prononciation et les règles de récitation ; le Tafsir étudie l’exégèse approfondie. L’arabe coranique vous donne le vocabulaire fréquent, les racines et la grammaire utile pour comprendre directement les versets.',
+      seal: 'Racines et sens',
+      feedback: 'Reconnaissez les mots fréquents et leurs racines directement à la lecture.',
+      review: 'Appliquez les racines et structures apprises sur de nouveaux versets pour mesurer votre compréhension.',
+      liveStep: 'Cours particuliers sur Zoom centrés sur le vocabulaire coranique, les racines et les structures de phrases.',
+    },
+    'modern-standard-arabic': {
+      action: 'Réserver une évaluation gratuite',
+      deliveryVal: 'Cours individuel sur Zoom',
+      syllabus: 'Support de cours',
+      importance: 'Conversation orale et pratique en Fusha moderne',
+      certificationBadge: 'Pratique orale dès le 1er cours',
+      certificateTitle: 'Arabe Fusha moderne — et non un dialecte local',
+      certificateDesc:
+        'Chaque séance consacre un temps dédié à l’écoute et à la conversation vivante en arabe littéraire moderne (Fusha) pour les situations du quotidien, les études et les médias — jamais un dialecte régional.',
+      seal: 'Conversation en Fusha',
+      feedback: 'Écoutez, répondez à l’oral et développez une fluidité naturelle.',
+      review: 'Pratiquez des dialogues spontanés et suivez vos progrès en compréhension orale et expression.',
+      liveStep: 'Séances individuelles sur Zoom dédiées à l’écoute active et à la conversation en Fusha avec correction directe.',
+    },
+  },
+};
+
+const ISLAMIC_LABELS: Record<'en' | 'ar' | 'fr', Record<IslamicCourse, FoundationOverride>> = {
+  en: {
+    'islamic-studies-for-beginners': {
+      action: 'Book a Free Assessment',
+      deliveryVal: 'One-on-one on Zoom',
+      syllabus: 'Study material',
+      certificationBadge: 'For adult beginners',
+      certificateTitle: 'Broad beginner foundation — not specialized Fiqh',
+      certificateDesc:
+        'Built for adults with zero prior Islamic study. Covers core pillars of faith, daily worship, highlights from the Seerah, and practical ethics in clear everyday language — distinct from dedicated Madhhab Fiqh courses.',
+      seal: 'No prerequisites',
+      feedback: 'Ask questions freely and build clear, practical knowledge step by step.',
+      review: 'Review core concepts with your teacher and choose whether to advance into Fiqh, Creed, or Tafsir.',
+      liveStep: 'Interactive 1-on-1 Zoom lessons tailored to adult beginners with clear answers and flexible timing.',
+    },
+    'prophetic-seerah': {
+      action: 'Book a Free Assessment',
+      deliveryVal: 'One-on-one on Zoom',
+      syllabus: 'Study material',
+      certificationBadge: 'Historical scope',
+      certificateTitle: 'Makkah, Hijrah, Madinah & Early Islamic History',
+      certificateDesc:
+        'Covers the Prophetic biography from pre-Islamic Arabia and the Makkan years through the Hijrah and Madinan era, concluding with an introductory overview of the Rightly Guided Caliphs — a defined early scope rather than later centuries.',
+      seal: 'Structured timeline',
+      feedback: 'Connect historical events to authentic lessons for character and faith.',
+      review: 'Summarize key milestones across the Makkan, Madinan, and early post-Prophetic periods with your teacher.',
+      liveStep: 'Guided 1-on-1 Zoom sessions tracing authentic Seerah milestones and early historical context.',
+    },
+    'tafsir-for-beginners': {
+      action: 'Book a Free Assessment',
+      deliveryVal: 'One-on-one on Zoom',
+      syllabus: 'Study material',
+      certificationBadge: 'How this course differs',
+      certificateTitle: 'Clear verse meanings — distinct from Usul al-Tafsir',
+      certificateDesc:
+        'This course explains the meanings, themes, and daily guidance of selected surahs and verses in plain language. It is distinct from Quranic Sciences & Tafsir Principles, which focuses on academic rules and methodologies of exegesis.',
+      seal: 'Plain-language Tafsir',
+      feedback: 'Understand selected surahs clearly and reflect on their practical guidance.',
+      review: 'Revisit the core themes and lessons of each surah studied with your teacher.',
+      liveStep: 'Live 1-on-1 Zoom study explaining selected surahs and verses clearly with room for discussion.',
+    },
+  },
+  ar: {
+    'islamic-studies-for-beginners': {
+      action: 'احجز تقييمًا مجانيًا',
+      deliveryVal: 'دروس فردية على Zoom',
+      syllabus: 'مادة الدراسة',
+      certificationBadge: 'مدخل للبالغين',
+      certificateTitle: 'تأسيس عام ميسّر — وليس فقهًا متخصصًا',
+      certificateDesc:
+        'مخصص للبالغين دون اشتراط أي دراسة شرعية سابقة. يجمع أساسيات الإيمان والعبادات ولمحات من السيرة والأخلاق العملية بأسلوب واضح، ويختلف عن مقررات الفقه المذهبي المتخصصة.',
+      seal: 'بدون شروط مسبقة',
+      feedback: 'اطرح أسئلتك بحرية وابنِ فهمًا عمليًا واضحًا خطوة بخطوة.',
+      review: 'راجع المفاهيم الأساسية مع معلمك وحدد إن كنت تود التوسع لاحقًا في الفقه أو العقيدة أو التفسير.',
+      liveStep: 'دروس فردية ميسّرة عبر Zoom للبالغين مع مساحة للأسئلة وتنظيم مرن للمواعيد.',
+    },
+    'prophetic-seerah': {
+      action: 'احجز تقييمًا مجانيًا',
+      deliveryVal: 'دروس فردية على Zoom',
+      syllabus: 'مادة الدراسة',
+      certificationBadge: 'حدود الفترة المغطّاة',
+      certificateTitle: 'من مكة والهجرة إلى المدينة ومدخل التاريخ المبكر',
+      certificateDesc:
+        'يغطي المقرر السيرة النبوية من بيئة مكة وبداية الدعوة مرورًا بالهجرة والعهد المدني حتى اكتمال الرسالة، مع مدخل تعريفي للتاريخ الإسلامي المبكر في عصر الخلفاء الراشدين — دون التوسع في الدول والعصور اللاحقة.',
+      seal: 'تسلسل تاريخي واضح',
+      feedback: 'اربط المحطات النبوية بالدروس العملية في الإيمان والعمل والأخلاق.',
+      review: 'لخّص المحطات الكبرى في العهدين المكي والمدني والتاريخ المبكر مع معلمك.',
+      liveStep: 'جلسات فردية عبر Zoom لعرض محطات السيرة والتاريخ المبكر بتسلسل واضح وموثّق.',
+    },
+    'tafsir-for-beginners': {
+      action: 'احجز تقييمًا مجانيًا',
+      deliveryVal: 'دروس فردية على Zoom',
+      syllabus: 'مادة الدراسة',
+      certificationBadge: 'الفرق عن أصول التفسير',
+      certificateTitle: 'فهم معاني السور — وليس قواعد ومناهج التفسير',
+      certificateDesc:
+        'يركّز هذا المقرر على شرح معاني سور وآيات مختارة بلغة بسيطة ومباشرة وربطها بالعمل اليومي، ويختلف بوضوح عن كورس «علوم القرآن وأصول التفسير» الذي يدرس قواعد ومناهج المفسرين وأسباب النزول علميًا.',
+      seal: 'شرح ميسّر للآيات',
+      feedback: 'افهم مقاصد السور المختارة ومعاني آياتها بلغة واضحة ومباشرة.',
+      review: 'راجع أبرز الهدايات والمعاني المستفادة من كل سورة درستها مع معلمك.',
+      liveStep: 'حصص فردية عبر Zoom لشرح معاني السور والآيات المختارة بلغة مبسطة ونقاش مباشر.',
+    },
+  },
+  fr: {
+    'islamic-studies-for-beginners': {
+      action: 'Réserver une évaluation gratuite',
+      deliveryVal: 'Cours individuel sur Zoom',
+      syllabus: 'Support de cours',
+      certificationBadge: 'Débutants adultes',
+      certificateTitle: 'Base claire pour adultes — distinct du Fiqh spécialisé',
+      certificateDesc:
+        'Conçu pour les adultes sans étude préalable. Aborde les fondements de la foi, les adorations quotidiennes, des repères de la Sira et l’éthique pratique, sans se substituer à un cours spécialisé de jurisprudence.',
+      seal: 'Sans prérequis',
+      feedback: 'Posez vos questions librement et avancez à un rythme clair et structuré.',
+      review: 'Faites le point sur les acquis essentiels avec votre professeur pour choisir la suite.',
+      liveStep: 'Cours particuliers accessibles sur Zoom pour adultes avec échanges directs et horaires flexibles.',
+    },
+    'prophetic-seerah': {
+      action: 'Réserver une évaluation gratuite',
+      deliveryVal: 'Cours individuel sur Zoom',
+      syllabus: 'Support de cours',
+      certificationBadge: 'Période couverte',
+      certificateTitle: 'La Mecque, Hégire, Médine et premiers temps de l’Islam',
+      certificateDesc:
+        'Couvre la biographie prophétique de la période mecquoise à l’Hégire et Médine, suivie d’une introduction aux débuts de l’histoire islamique sous les Califes bien guidés — sans traiter les siècles ultérieurs.',
+      seal: 'Chronologie claire',
+      feedback: 'Reliez les étapes de la Sira aux enseignements pratiques du quotidien.',
+      review: 'Synthétisez les repères majeurs de La Mecque, de Médine et des débuts historiques avec votre professeur.',
+      liveStep: 'Séances individuelles sur Zoom suivant la chronologie authentique de la Sira et des débuts historiques.',
+    },
+    'tafsir-for-beginners': {
+      action: 'Réserver une évaluation gratuite',
+      deliveryVal: 'Cours individuel sur Zoom',
+      syllabus: 'Support de cours',
+      certificationBadge: 'Différence méthodologique',
+      certificateTitle: 'Sens des sourates — distinct des Principes d’Exégèse',
+      certificateDesc:
+        'Explique en langage simple le sens, les thèmes et les enseignements de sourates et versets choisis. Se distingue clairement du cours « Sciences du Coran & Principes d’Exégèse », dédié aux règles académiques de l’exégèse.',
+      seal: 'Tafsir accessible',
+      feedback: 'Comprenez clairement les sourates choisies et leurs enseignements pratiques.',
+      review: 'Reprenez les thèmes majeurs et les leçons retenues de chaque sourate étudiée.',
+      liveStep: 'Cours individuels sur Zoom dédiés à l’explication claire de sourates et versets choisis.',
+    },
+  },
+};
+
 export default async function CourseDetailPage({ params }: CourseDetailProps) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
@@ -379,7 +661,13 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
   }
 
   const isRtl = loc === 'ar';
-  const foundation = isQuranFoundation(slug) ? QURAN_LABELS[loc] : null;
+  const foundation: FoundationOverride | null = isQuranFoundation(slug)
+    ? QURAN_LABELS[loc]
+    : isArabicFoundation(slug)
+      ? ARABIC_LABELS[loc][slug]
+      : isIslamicFoundation(slug)
+        ? ISLAMIC_LABELS[loc][slug]
+        : null;
   const labels = { ...LABELS_BY_LOCALE[loc], ...foundation };
   const fallbackTrack = getTrackFromSlug(slug);
   const bookingTrack =
@@ -412,11 +700,11 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
     {
       num: '03',
       title: isRtl ? 'حصص فردية مباشرة' : loc === 'fr' ? 'Classes Privées en Direct' : 'Private Live Classes',
-      desc: isRtl
+      desc: foundation?.liveStep ?? (isRtl
         ? 'تلقٍ مباشر وصيانة للسند عبر غرف زووم خاصة، مع مرونة تامة في التعديل.'
         : loc === 'fr'
           ? 'Transmission directe et interactive via Zoom avec une flexibilité totale.'
-          : 'Direct traditional transmission in private 1-on-1 sessions with flexible scheduling.',
+          : 'Direct traditional transmission in private 1-on-1 sessions with flexible scheduling.'),
     },
     {
       num: '04',

@@ -16,6 +16,8 @@ import {
 import { ManuscriptOpenSvg } from '@/components/ui/AcademyIcons';
 import ParallaxBackground from '@/components/ui/ParallaxBackground';
 import { QURAN_COURSE_ORDER, isCombinedCourse, isQuranFoundation, quranCourse } from '@/lib/quran-courses';
+import { ARABIC_COURSE_ORDER, isArabicFoundation, arabicCourse } from '@/lib/arabic-courses';
+import { ISLAMIC_COURSE_ORDER, isIslamicFoundation, islamicCourse } from '@/lib/islamic-courses';
 import { localePath } from '@/lib/seo';
 import { resolveOptimizedImage } from '@/lib/images';
 
@@ -201,6 +203,28 @@ function quranCards(locale: 'ar' | 'en' | 'fr'): CourseData[] {
   });
 }
 
+function arabicCards(locale: 'ar' | 'en' | 'fr'): CourseData[] {
+  return ARABIC_COURSE_ORDER.map(slug => {
+    const { image, imageAlt, title, focus, tagline, path, duration, syllabus, level } = arabicCourse(locale, slug);
+    return {
+      slug, image, imageAlt, title, path, tagline: focus, desc: tagline,
+      iconName: slug === 'modern-standard-arabic' ? 'Languages' : slug === 'quranic-arabic' ? 'BookOpen' : 'Feather',
+      stats: { duration, syllabus, level },
+    };
+  });
+}
+
+function islamicCards(locale: 'ar' | 'en' | 'fr'): CourseData[] {
+  return ISLAMIC_COURSE_ORDER.map(slug => {
+    const { image, imageAlt, title, focus, tagline, path, duration, syllabus, level } = islamicCourse(locale, slug);
+    return {
+      slug, image, imageAlt, title, path, tagline: focus, desc: tagline,
+      iconName: slug === 'tafsir-for-beginners' ? 'BookOpen' : slug === 'prophetic-seerah' ? 'Compass' : 'ShieldCheck',
+      stats: { duration, syllabus, level },
+    };
+  });
+}
+
 const ACADEMIC_DATABASE: Record<string, Record<string, TrackData>> = {
   ar: {
     quran: {
@@ -278,9 +302,9 @@ const ACADEMIC_DATABASE: Record<string, Record<string, TrackData>> = {
       ]
     },
     arabic: {
-      title: 'اللسانيات واللغة العربية الفصحى',
-      subtitle: 'مسار علوم العربية: النحو والصرف والبلاغة',
-      desc: 'مسار منهجي لتأصيل الطلاب في علوم اللسان العربي؛ يغطي دراسة النحو، الصرف، الإعراب، البلاغة البيانية، وتذوق الأدب والشعر الفصيح من التأسيس إلى مستويات التمكين اللغوي.',
+      title: 'تعلّم اللغة العربية أونلاين',
+      subtitle: 'من الصفر والعربية لفهم القرآن والفصحى الحديثة حتى النحو والبلاغة',
+      desc: 'اختر نقطة البداية المناسبة لك في دروس فردية عبر Zoom: العربي من الصفر، العربية لفهم القرآن، الفصحى الحديثة والمحادثة، أو المسارات المتقدمة في النحو والصرف والبلاغة والألفية.',
       levels: [
         { num: '01', title: 'المستوى الأول: التأسيس والتكامل اللغوي', desc: 'بناء الثروة اللغوية الأساسية، والتدرب على المحادثة البسيطة، والتمكين من القراءة والكتابة الصحيحة للتراكيب العربية.' },
         { num: '02', title: 'المستوى الثاني: قواعد النحو وعلم الإعراب', desc: 'دراسة الجملة الاسمية والفعلية، والمرفوعات والمنصوبات والمجرورات من الأسماء، وتطبيق قواعد النحو على نصوص الفصحى.' },
@@ -303,6 +327,7 @@ const ACADEMIC_DATABASE: Record<string, Record<string, TrackData>> = {
         { name: 'متخصصو تعليم العربية لغير الناطقين بها', title: 'تدريس الفصحى بلغات التواصل المعاصرة', credentials: ['تأهيل أكاديمي لتعليم العربية لغير الناطقين بها', 'إتقان الشرح بالإنجليزية والفرنسية'], bio: 'يعملون على بناء مهارات القراءة والكتابة والتعبير الفصيح للدارسين حول العالم بأسلوب تطبيقي متدرج.' }
       ],
       courses: [
+        ...arabicCards('ar'),
         {
           image: '/images/course_arabic.png',
           iconName: 'Languages',
@@ -385,6 +410,7 @@ const ACADEMIC_DATABASE: Record<string, Record<string, TrackData>> = {
         { name: 'متخصصو العقيدة والحديث والسيرة', title: 'أصول الدين والعلوم الشرعية المسندة', credentials: ['خريجو كلية أصول الدين بجامعة الأزهر', 'شرح متون العقيدة ومصطلح الحديث'], bio: 'عناية بترسيخ العقيدة السنية الوسطية وعلوم الحديث والسيرة النبوية بأسلوب علمي رصين يناسب مستوى الطالب.' }
       ],
       courses: [
+        ...islamicCards('ar'),
         {
           image: '/images/course_fiqh.png',
           iconName: 'Scale',
@@ -600,9 +626,9 @@ const ACADEMIC_DATABASE: Record<string, Record<string, TrackData>> = {
       ]
     },
     arabic: {
-      title: 'Linguistique & Langue Arabe Littéraire',
-      subtitle: 'Sciences de la Langue : Syntaxe, Morphologie & Rhétorique',
-      desc: 'Un parcours d\'études rigoureux pour maîtriser la langue arabe classique ; de l\'apprentissage des bases de l\'écriture et de la grammaire jusqu\'à la rhétorique avancée, la poésie et l\'analyse stylistique du Coran.',
+      title: 'Apprendre l’Arabe en Ligne',
+      subtitle: 'Débutants, arabe coranique, Fusha & conversation, puis grammaire classique',
+      desc: 'Choisissez votre parcours en cours individuels sur Zoom : arabe pour débutants, arabe coranique, arabe moderne & conversation (Fusha), ou les disciplines avancées en syntaxe, morphologie et rhétorique.',
       levels: [
         { num: '01', title: 'Niveau 1 : Alphabétisation & Communication', desc: 'Apprentissage de la lecture, de l\'écriture et des règles de base de la communication quotidienne pour acquérir un premier vocabulaire.' },
         { num: '02', title: 'Niveau 2 : Syntaxe (Nahw) & Déclinaisons', desc: 'Étude de la structure de la phrase nominale et verbale, des déclinaisons (I\'rab) et de l\'application des règles sur les textes.' },
@@ -625,6 +651,7 @@ const ACADEMIC_DATABASE: Record<string, Record<string, TrackData>> = {
         { name: 'Spécialistes de l\'Arabe pour Non-Arabophones', title: 'Pédagogie bilingue et expression courante', credentials: ['Formation dédiée à l\'arabe langue étrangère', 'Explications claires en français et en anglais'], bio: 'Accompagnement pratique pour développer la lecture, la compréhension et l\'expression en arabe littéraire.' }
       ],
       courses: [
+        ...arabicCards('fr'),
         {
           image: '/images/course_arabic.png',
           iconName: 'Languages',
@@ -707,6 +734,7 @@ const ACADEMIC_DATABASE: Record<string, Record<string, TrackData>> = {
         { name: 'Spécialistes en Aqida, Hadith & Sira', title: 'Théologie sunnite et sciences prophétiques', credentials: ['Diplômés en Usul al-Din à Al-Azhar', 'Transmission des textes classiques de croyance'], bio: 'Étude structurée du dogme sunnite, des sciences du Hadith et de la Sira avec une approche académique équilibrée.' }
       ],
       courses: [
+        ...islamicCards('fr'),
         {
           image: '/images/course_fiqh.png',
           iconName: 'Scale',
@@ -922,9 +950,9 @@ const ACADEMIC_DATABASE: Record<string, Record<string, TrackData>> = {
       ]
     },
     arabic: {
-      title: 'Linguistics & Classical Arabic Language',
-      subtitle: 'Grammar, Morphology, Rhetoric & Literature',
-      desc: 'A structured, academic pathway to master the classical Arabic tongue (Fusha) ; covering grammar (Nahw), morphology (Sarf), eloquent rhetoric (Balaghah), and classical poetry and prose.',
+      title: 'Learn Arabic Online — Structured 1-on-1 Paths',
+      subtitle: 'Beginners, Quranic Arabic, Modern Standard Arabic & Classical Grammar',
+      desc: 'Choose the right starting point in private 1-on-1 Zoom lessons: start from scratch with Arabic for Beginners, study Quranic Arabic to understand verses, speak practical Fusha in Modern Standard Arabic & Conversation, or advance into Nahw, Sarf, Balaghah, and Alfiyyah.',
       levels: [
         { num: '01', title: 'Level 1: Foundational Arabic & Conversation', desc: 'Building basic vocabulary, listening skills, writing Arabic letters, and engaging in simple daily dialogues.' },
         { num: '02', title: 'Level 2: Arabic Syntax & Parsing (I\'rab)', desc: 'Studying the nominal and verbal sentence, noun declensions, grammatical signs, and parsing rules in texts.' },
@@ -947,6 +975,7 @@ const ACADEMIC_DATABASE: Record<string, Record<string, TrackData>> = {
         { name: 'Arabic for Non-Native Speakers Faculty', title: 'Bilingual Instruction for Global Learners', credentials: ['Specialized in Teaching Arabic as a Foreign Language', 'Fluent Guidance in English & French'], bio: 'Focused on building reading comprehension, grammar accuracy, and natural Fusha fluency for international students.' }
       ],
       courses: [
+        ...arabicCards('en'),
         {
           image: '/images/course_arabic.png',
           iconName: 'Languages',
@@ -1029,6 +1058,7 @@ const ACADEMIC_DATABASE: Record<string, Record<string, TrackData>> = {
         { name: 'Aqeedah, Hadith & Seerah Specialists', title: 'Usul al-Din & Prophetic Sciences Faculty', credentials: ['Al-Azhar Faculty of Usul al-Din Graduates', 'Classical Creed & Hadith Instruction'], bio: 'Dedicated to clear, balanced instruction in orthodox Sunni creed, Hadith sciences, and Prophetic biography.' }
       ],
       courses: [
+        ...islamicCards('en'),
         {
           image: '/images/course_fiqh.png',
           iconName: 'Scale',
@@ -1219,6 +1249,12 @@ function compactHeading(text: string, maxChars = 24): string {
 
 const getTrackFromSlug = (slug: string): string => {
   const s = slug.toLowerCase();
+  if (isIslamicFoundation(s)) {
+    return 'islamic';
+  }
+  if (isArabicFoundation(s)) {
+    return 'arabic';
+  }
   if (['quran-tajweed', '10-qiraat', 'shatibiyyah-durrah', 'mushaf-script', 'quranic-sciences-tafsir', 'waqf-ibtida'].includes(s) || s.includes('quran') || s.includes('tajweed') || s.includes('qiraat') || s.includes('recitation')) {
     return 'quran';
   }
@@ -1677,7 +1713,7 @@ export default function ProgramsPage() {
                       <div className="p-5">
                         <div className="flex items-start justify-between gap-3 mb-1.5">
                           <h3 className={`pf-type-h3 text-midnight font-bold group-hover:text-[#7A5C12] transition-colors duration-300 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
-                            {isQuranFoundation(course.slug) ? course.title : compactHeading(course.title, 20)}
+                            {isQuranFoundation(course.slug) || isArabicFoundation(course.slug) || isIslamicFoundation(course.slug) ? course.title : compactHeading(course.title, 20)}
                           </h3>
                           <div className="p-2 bg-gold-muted/10 rounded-xl border border-gold-muted/20 text-[#7A5C12] shrink-0">
                             {getIcon(course.iconName)}
@@ -1689,7 +1725,7 @@ export default function ProgramsPage() {
                         </span>
 
                         <p className={`pf-type-caption text-[#3A332A] mb-4 ${isRtl ? 'font-noto' : 'font-lora'}`}>
-                          {isQuranFoundation(course.slug) ? course.desc : compactCardCopy(course.desc, 54)}
+                          {isQuranFoundation(course.slug) || isArabicFoundation(course.slug) || isIslamicFoundation(course.slug) ? course.desc : compactCardCopy(course.desc, 54)}
                         </p>
 
                         <div className="grid grid-cols-3 gap-2 py-2.5 px-2 border-t border-b border-gold-muted/20 text-center bg-[#FDFAF3] rounded-xl">

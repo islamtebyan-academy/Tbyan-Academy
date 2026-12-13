@@ -1,4 +1,6 @@
 import { quranCourse } from '@/lib/quran-courses';
+import { arabicCourse } from '@/lib/arabic-courses';
+import { islamicCourse } from '@/lib/islamic-courses';
 
 export interface CourseDetailProps {
   params: Promise<{ locale: string; slug: string }>;
@@ -264,6 +266,75 @@ export const COURSES_DATABASE: Record<string, Record<string, CourseDbItem>> = {
         { title: "التطبيقات العملية المكثفة وسور المحاكاة", desc: "قراءة الطالب في السور الكبرى وتصويب الشيوخ لمواضع وقوفه وابتدائه لترسيخ الملكة الأدائية." }
       ]
     },
+    'arabic-for-beginners': {
+      ...arabicCourse('ar', 'arabic-for-beginners'),
+      importance: 'يبدأ كثير من الدارسين بتعلّم كلمات متفرقة دون إتقان الحروف وأصواتها، فيجدون صعوبة عند قراءة أي نص جديد. في هذا المسار الفردي يبني المعلم معك أساس القراءة والكتابة من الصفر: شكل الحرف وصوته وحركاته، ثم ربط الحروف لتكوين كلمات وقراءة وكتابة جمل عربية بسيطة بثقة.',
+      whatYouLearn: [
+        'التعرّف على الحروف العربية وأصواتها الصحيحة وأشكالها في أول الكلمة ووسطها وآخرها.',
+        'التمييز بين الحركات القصيرة (الفتحة والكسرة والضمة) وأصوات المد الطويلة.',
+        'قراءة السكون والشدة والتنوين واللام الشمسية والقمرية دون تعثر.',
+        'تكوين الكلمات من المقاطع الصوتية والتدرب على الإملاء والكتابة الواضحة.',
+        'قراءة وكتابة جمل عربية بسيطة ومفهومة للاستخدام اليومي والدراسي.',
+      ],
+      outcomes: [
+        { title: 'قراءة كلمات عربية جديدة', desc: 'تقرأ أي كلمة مشكولة بثبات عبر تمييز الحرف والحركة والوصل بين المقاطع.' },
+        { title: 'كتابة جمل بسيطة صحيحة', desc: 'تربط الحروف بشكل سليم وتكتب عبارات وجملًا قصيرة بخط واضح.' },
+        { title: 'انتقال سلس للمستوى التالي', desc: 'تكون مستعدًا للانتقال بثقة إلى العربية لفهم القرآن أو الفصحى الحديثة والمحادثة.' },
+      ],
+      relatedSlugs: ['quranic-arabic', 'modern-standard-arabic', 'arabic-grammar'],
+      studyPlan: [
+        { title: 'الحروف والأصوات', desc: 'التدرج في نطق الحروف العربية والتمييز بين المتشابهات في الرسم والصوت.' },
+        { title: 'الحركات وتكوين الكلمات', desc: 'الجمع بين الحروف والحركات القصيرة والمدود والسكون والشدة لتكوين كلمات كاملة.' },
+        { title: 'القراءة المتصلة والكتابة', desc: 'التدرب على قراءة السطور القصيرة وكتابة الكلمات والجمل البسيطة بتوجيه المعلم.' },
+        { title: 'تطبيق عملي على جمل يومية', desc: 'قراءة وكتابة فقرات قصيرة مشكولة وتحديد المسار الأنسب لخطوتك التالية.' },
+      ],
+    },
+    'quranic-arabic': {
+      ...arabicCourse('ar', 'quranic-arabic'),
+      importance: 'قد تقرأ القرآن بطلاقة ولكنك تعتمد على الترجمة لفهم معانيه. يركز هذا المسار على لغة النص القرآني نفسه: المفردات الأكثر تكرارًا في المصحف، ونظام الجذور الثلاثية، والقواعد المبسطة التي تكشف بنية الجملة والآية. وهو مسار لغوي يختلف بوضوح عن كورس التجويد (الذي يعالج النطق والمخارج) وعن دروس التفسير العلمي التفصيلي.',
+      whatYouLearn: [
+        'حفظ وفهم المفردات القرآنية الأكثر تكرارًا في السور اليومية والآيات الشائعة.',
+        'فهم نظام الجذور العربية وكيف يفتح الجذر الواحد معاني عشرات الكلمات في القرآن.',
+        'التعرّف على الضمائر وحروف الجر والربط وأثرها المباشر في معنى الآية.',
+        'قواعد مبسطة للجملة الاسمية والفعلية والفاعل والمفعول كما ترد في السياق القرآني.',
+        'تمييز الفروق اللغوية بين الأفعال والأسماء والمشتقات لفهم التراكيب مباشرة دون ترجمة حرفية.',
+      ],
+      outcomes: [
+        { title: 'فهم مباشر للكلمات الشائعة', desc: 'تلتقط معاني قطاع واسع من مفردات السور والآيات أثناء القراءة والصلاة.' },
+        { title: 'تفكيك الجذر وبناء المعنى', desc: 'ترد الكلمة الجديدة إلى جذرها اللغوي لتقريب معناها داخل سياق الآية.' },
+        { title: 'قراءة واعية لتراكيب الجملة', desc: 'تفهم العلاقة بين أطراف الجملة القرآنية وتميّز هذا التخصص عن التجويد والتفسير.' },
+      ],
+      relatedSlugs: ['arabic-for-beginners', 'arabic-grammar', 'modern-standard-arabic'],
+      studyPlan: [
+        { title: 'المفردات القرآنية المتكررة', desc: 'التركيز على أكثر الكلمات والحروف والضمائر دورانًا في آيات القرآن الكريم.' },
+        { title: 'الجذور وبناء الكلمة', desc: 'التدرب على استخراج الجذر الثلاثي وفهم كيف تتفرع منه الأفعال والأسماء.' },
+        { title: 'قواعد الجملة والآية', desc: 'قواعد مبسطة وعملية لفهم الجملة الاسمية والفعلية وحروف المعاني في السياق القرآني.' },
+        { title: 'التطبيق المباشر على سور مختارة', desc: 'قراءة آيات وسور مختارة وتحليل مفرداتها وتراكيبها لغويًا بمتابعة المعلم.' },
+      ],
+    },
+    'modern-standard-arabic': {
+      ...arabicCourse('ar', 'modern-standard-arabic'),
+      importance: 'صُمِّم هذا المسار لمن يريد التحدث والاستماع بالعربية الفصحى الحديثة العملية — أي الفصحى المعاصرة المستخدمة في التواصل والحوار والإعلام والدراسة، وليست لهجة محلية أو عامية. يبدأ التدريب الشفهي والمحادثة من أول حصة: تستمع إلى حوارات واضحة، وتبني جملًا لمواقف يومية، وتتحدث مباشرة مع معلمك مع تصحيح فوري للأداء والنطق.',
+      whatYouLearn: [
+        'التدريب الشفهي المباشر والمحادثة بالفصحى الحديثة في مواقف الحياة اليومية والتعارف والسفر والعمل.',
+        'مهارات الاستماع النشط وفهم الحوارات والأخبار والعروض التقديمية بالفصحى المعاصرة.',
+        'تكوين جمل عملية صحيحة للأسئلة والطلبات والتعبير عن الرأي بوضوح وسلاسة.',
+        'توسيع الثروة اللفظية اليومية والروابط التعبيرية المستخدمة في الحديث الطبيعي بالفصحى.',
+        'ضبط النطق وإيقاع الكلام وتقليل التردد أثناء التحدث عبر تمارين حوار موجهة.',
+      ],
+      outcomes: [
+        { title: 'محادثة يومية بالفصحى الحديثة', desc: 'تشارك في حوارات عملية واضحة بالفصحى السليمة دون الاعتماد على اللهجات المحلية.' },
+        { title: 'فهم سريع للمسموع', desc: 'تستوعب الأسئلة والحوارات والمقاطع الصوتية بالفصحى وترد عليها بثقة.' },
+        { title: 'طلاقة شفهية متدرجة', desc: 'تنتقل من حفظ الجمل الجاهزة إلى تكوين عباراتك الخاصة تلقائيًا في مواقف جديدة.' },
+      ],
+      relatedSlugs: ['arabic-for-beginners', 'quranic-arabic', 'arabic-grammar'],
+      studyPlan: [
+        { title: 'التعارف وجمل المواقف اليومية', desc: 'بدء المحادثة الشفهية فورًا عبر التحيات والتعريف بالنفس وأهم عبارات التواصل اليومي بالفصحى.' },
+        { title: 'الاستماع وبناء الحوار العملي', desc: 'الاستماع لمواقف حياتية (التسوق، السفر، الدراسة، العمل) وتطبيق حوارات تبادلية مع المعلم.' },
+        { title: 'توسيع التعبير والسرد بالفصحى', desc: 'الحديث عن الروتين والأحداث والآراء بجمل مترابطة وتصحيح مباشر للنطق والتراكيب.' },
+        { title: 'محادثة حرة ومواقف مفتوحة', desc: 'مناقشات موجهة وحرة بالفصحى الحديثة لرفع سرعة الاستجابة وثبات الطلاقة الشفهية.' },
+      ],
+    },
     'arabic-grammar': {
       title: "النحو والصرف العربي",
       tagline: "مفتاح فهم الوحيين واللسان العربي الأصيل",
@@ -347,6 +418,75 @@ export const COURSES_DATABASE: Record<string, Record<string, CourseDbItem>> = {
         { title: "دراسة حروف الجر والإضافة والتوابع وموانع الصرف", desc: "دراسة حروف الجر، والإضافة، وإعمال المصدر والأسماء المشتقة، والتوابع الأربعة، والمنع من الصرف." },
         { title: "الأبواب الصرفية الدقيقة والإعلال والإبدال والنسب", desc: "الوقوف على الأبواب الصرفية الكبرى كالتصغير، النسب، الإعلال بالنقل والقلب، والإبدال والوقف." }
       ]
+    },
+    'islamic-studies-for-beginners': {
+      ...islamicCourse('ar', 'islamic-studies-for-beginners'),
+      importance: 'يحتاج كثير من البالغين إلى مدخل منظم وموثوق لفهم أساسيات الإسلام دون الغوص المباشر في متون الفقه المذهبي المتخصصة. يجمع هذا المقرر أركان الإيمان وأساسيات العبادات اليومية ولمحات من السيرة النبوية والأخلاق العملية بلغة واضحة ودون اشتراط دراسة شرعية سابقة.',
+      whatYouLearn: [
+        'أساسيات الإيمان والعقيدة الإسلامية بصياغة واضحة ومباشرة تناسب البالغين.',
+        'أحكام العبادات اليومية العملية: الطهارة، الصلاة، الصيام، والزكاة دون تعقيد فقهي تخصصي.',
+        'محطات منتقاة من السيرة النبوية تُبرز الحكمة والرحمة والتطبيق العملي للهدي النبوي.',
+        'الأخلاق الإسلامية والآداب اليومية في الأسرة والعمل والتعامل مع الناس.',
+        'التمييز بين هذا المدخل العام وبين المسارات التخصصية اللاحقة في الفقه والعقيدة والتفسير.',
+      ],
+      outcomes: [
+        { title: 'تأسيس متوازن وواضح', desc: 'تبني صورة متماسكة وموثوقة لأساسيات الإيمان والعبادات دون ارتباك أو مصادر متفرقة.' },
+        { title: 'تطبيق عملي للعبادات والأخلاق', desc: 'تؤدي العبادات اليومية بثقة وتستحضر القيم والأخلاق الإسلامية في مواقف الحياة.' },
+        { title: 'جاهزية للتدرج العلمي', desc: 'تعرف خطوتك التالية بوضوح إذا أردت الانتقال لاحقًا إلى الفقه المذهبي أو العقيدة أو التفسير.' },
+      ],
+      relatedSlugs: ['prophetic-seerah', 'tafsir-for-beginners', 'islamic-fiqh'],
+      studyPlan: [
+        { title: 'أصول الإيمان ومعرفة الله', desc: 'مدخل واضح لأركان الإيمان واليقين ومعاني التوحيد بلغة ميسّرة.' },
+        { title: 'أساسيات العبادات اليومية', desc: 'شرح عملي للطهارة والصلاة والصيام والزكاة بأسلوب تطبيقي للمبتدئين.' },
+        { title: 'لمحات من السيرة والهدي النبوي', desc: 'مواقف مختارة من حياة النبي ﷺ تُبرز معالم الرحمة والثبات والحكمة.' },
+        { title: 'الأخلاق العملية وخطوة التدرج', desc: 'آداب التعامل اليومي والأسري، ومراجعة ما تعلمته لتحديد المسار التالي إن رغبت.' },
+      ],
+    },
+    'prophetic-seerah': {
+      ...islamicCourse('ar', 'prophetic-seerah'),
+      importance: 'تمنح دراسة السيرة النبوية فهمًا حيًا لمعاني الوحي ومراحل بناء المجتمع المسلم. يغطي هذا المقرر المحطات الرئيسية في السيرة من بيئة مكة وبداية البعثة مرورًا بالهجرة وتأسيس المجتمع المدني، مع مدخل تعريفي للتاريخ الإسلامي المبكر في عصر الخلفاء الراشدين — ضمن هذه الفترة المحددة فقط وفق المنهج المعتمد.',
+      whatYouLearn: [
+        'بيئة الجزيرة العربية قبل البعثة ونشأة النبي ﷺ ونزول الوحي في مكة.',
+        'محطات الدعوة المكية: الصبر على الأذى، الإسراء والمعراج، وبيعتا العقبة.',
+        'الهجرة النبوية وبناء المجتمع في المدينة المنورة: المسجد، المؤاخاة، والوثيقة.',
+        'أبرز المواقف والغزوات وصلح الحديبية وفتح مكة وحجة الوداع بالدروس المستفادة.',
+        'مدخل للتاريخ الإسلامي المبكر في عهد الخلفاء الراشدين الأربعة دون التوسع في العصور اللاحقة.',
+      ],
+      outcomes: [
+        { title: 'خريطة زمنية واضحة للسيرة', desc: 'ترتب الأحداث الكبرى من مكة إلى المدينة وتفهم سياقها التاريخي والتربوي.' },
+        { title: 'استخلاص الدروس العملية', desc: 'تربط مواقف السيرة بالثبات والحكمة والقيادة والأخلاق في حياتك المعاصرة.' },
+        { title: 'مدخل منضبط للتاريخ المبكر', desc: 'تتعرف إلى أبرز ملامح عصر الخلفاء الراشدين بوضوح في حدود الفترة التي يغطيها المقرر.' },
+      ],
+      relatedSlugs: ['islamic-studies-for-beginners', 'tafsir-for-beginners', 'islamic-fiqh'],
+      studyPlan: [
+        { title: 'العهد المكي وبداية الدعوة', desc: 'البيئة المكية، البعثة، الدعوة السرية والجهرية، وأبرز محطات الصبر والبناء.' },
+        { title: 'الهجرة وتأسيس المدينة', desc: 'أحداث الهجرة النبوية، بناء المسجد، المؤاخاة، وتنظيم العلاقات في المدينة.' },
+        { title: 'المحطات المدنية الكبرى واكتمال البلاغ', desc: 'الدروس المستفادة من المواقف الكبرى، صلح الحديبية، فتح مكة، وحجة الوداع.' },
+        { title: 'مدخل للتاريخ الإسلامي المبكر', desc: 'نظرة تمهيدية منظمة على عصر الخلفاء الراشدين (أبو بكر وعمر وعثمان وعلي رضي الله عنهم) كحد زمني نهائي لهذا المقرر.' },
+      ],
+    },
+    'tafsir-for-beginners': {
+      ...islamicCourse('ar', 'tafsir-for-beginners'),
+      importance: 'يقرأ كثير من المسلمين سورًا قصيرة وآيات متكررة يوميًا ويتوقون لفهم معانيها وهداياتها بلغة قريبة وواضحة. يقدّم هذا المقرر شرحًا مبسطًا لمعاني سور وآيات مختارة مباشرة مع المعلم، ويختلف بوضوح عن مقرر «علوم القرآن وأصول التفسير» الحالي الذي يختص بالقواعد العلمية ومناهج التفسير وأدوات المفسرين.',
+      whatYouLearn: [
+        'فهم معاني سورة الفاتحة وسور مختارة من جزء عمّ وبعض السور المكية والمدنية الشائعة.',
+        'توضيح معاني المفردات والتراكيب القرآنية بلغة بسيطة خالية من الاصطلاحات المعقدة.',
+        'معرفة السياق العام للآيات وأبرز أسباب النزول الموثّقة التي تُقرب المعنى.',
+        'استخراج مقاصد السورة والهدايات العملية التي تعين الطالب على التدبر والخشوع.',
+        'إدراك الفرق بين تفسير المعاني للمبتدئين وبين دراسة قواعد ومناهج التفسير في «علوم القرآن وأصول التفسير».',
+      ],
+      outcomes: [
+        { title: 'تدبر أعمق في الصلاة والتلاوة', desc: 'تستحضر معاني السور والآيات المختارة بوضوح أثناء القراءة والقيام.' },
+        { title: 'فهم متصل لموضوع السورة', desc: 'تربط بين بداية السورة وخاتمتها وتستوعب رسالتها الرئيسية بلغة مبسطة.' },
+        { title: 'تمييز واضح للمسار التخصصي', desc: 'تملك أساسًا متينًا إن أردت الانتقال لاحقًا إلى «علوم القرآن وأصول التفسير».' },
+      ],
+      relatedSlugs: ['islamic-studies-for-beginners', 'quranic-sciences-tafsir', 'prophetic-seerah'],
+      studyPlan: [
+        { title: 'مدخل ميسّر لفهم معاني السور', desc: 'كيف نقرأ التفسير المبسّط ونستفيد منه، مع توضيح الفرق عن مقرر أصول التفسير.' },
+        { title: 'تفسير الفاتحة وقصار السور', desc: 'شرح معاني سورة الفاتحة ومجموعة مختارة من قصار السور المألوفة في الصلاة.' },
+        { title: 'آيات مختارة في الإيمان والعبادة والأخلاق', desc: 'وقفات واضحة مع آيات مختارة وبيان سياقها ومعانيها العملية.' },
+        { title: 'تطبيق التدبر ومراجعة الفوائد', desc: 'تلخيص مقاصد السور المدروسة ومناقشة أبرز الدروس الحياتية مع المعلم.' },
+      ],
     },
     'islamic-fiqh': {
       title: "الفقه الإسلامي الأكاديمي",
@@ -582,6 +722,219 @@ export const COURSES_DATABASE: Record<string, Record<string, CourseDbItem>> = {
         { title: 'Reprise harmonieuse', desc: 'Exercices de reprise fluide en respectant la syntaxe arabe.' },
       ],
     },
+    'arabic-for-beginners': {
+      ...arabicCourse('fr', 'arabic-for-beginners'),
+      importance: 'Apprendre quelques mots isolés ne suffit pas pour déchiffrer un texte arabe nouveau. Dans ce parcours individuel sur Zoom, votre professeur construit pas à pas les bases solides de la lecture et de l’écriture : lettres, sons, voyelles (harakat), assemblage des mots et phrases simples.',
+      whatYouLearn: [
+        'Reconnaître chaque lettre arabe et ses formes au début, au milieu et à la fin du mot.',
+        'Prononcer correctement les voyelles brèves (fatha, kasra, damma) et les voyelles longues.',
+        'Lire le soukoun, la chadda, le tanwin et distinguer lettres solaires et lunaires.',
+        'Assembler les syllabes pour former des mots et pratiquer une écriture claire.',
+        'Lire et écrire des phrases simples du quotidien avec un accompagnement individuel.',
+      ],
+      outcomes: [
+        { title: 'Lire des mots nouveaux', desc: 'Déchiffrer tout mot vocalisé avec précision grâce à une maîtrise claire des sons.' },
+        { title: 'Écrire des phrases simples', desc: 'Relier correctement les lettres pour rédiger des expressions et phrases courtes.' },
+        { title: 'Transition fluide', desc: 'Poursuivre en confiance vers l’arabe coranique ou l’arabe moderne et la conversation.' },
+      ],
+      relatedSlugs: ['quranic-arabic', 'modern-standard-arabic', 'arabic-grammar'],
+      studyPlan: [
+        { title: 'Alphabet et phonétique', desc: 'Découverte des lettres arabes, de leurs sons propres et de leurs formes liées.' },
+        { title: 'Voyelles et assemblage des mots', desc: 'Combinaison des voyelles brèves, longues, soukoun et chadda dans des mots complets.' },
+        { title: 'Lecture fluide et écriture guidée', desc: 'Pratique de la lecture de courtes lignes et dictées simples avec votre professeur.' },
+        { title: 'Phrases du quotidien', desc: 'Lecture et rédaction de mini-textes vocalisés pour préparer l’étape suivante.' },
+      ],
+    },
+    'quranic-arabic': {
+      ...arabicCourse('fr', 'quranic-arabic'),
+      importance: 'Beaucoup savent lire le Coran tout en dépendant d’une traduction pour en saisir le sens. Ce cours cible directement la langue du Coran : vocabulaire le plus fréquent, racines trilitères et grammaire simplifiée des phrases et versets. Il se distingue clairement du Tajwid (prononciation) et du Tafsir (exégèse savante).',
+      whatYouLearn: [
+        'Mémoriser et comprendre le vocabulaire coranique le plus récurrent dans les sourates.',
+        'Comprendre le système des racines arabes pour relier des familles entières de mots.',
+        'Maîtriser les pronoms, prépositions et particules clés qui orientent le sens du verset.',
+        'Appliquer une grammaire simplifiée (phrase nominale et verbale) directement sur les versets.',
+        'Identifier les formes verbales et dérivées fréquentes sans traduction mot à mot.',
+      ],
+      outcomes: [
+        { title: 'Reconnaissance directe', desc: 'Comprendre une large part des mots courants lors de votre lecture du Coran.' },
+        { title: 'Analyse par racines', desc: 'Remonter à la racine d’un mot nouveau pour en saisir le sens en contexte.' },
+        { title: 'Compréhension de la phrase', desc: 'Suivre la structure grammaticale d’un verset tout en distinguant ce cours du Tajwid et du Tafsir.' },
+      ],
+      relatedSlugs: ['arabic-for-beginners', 'arabic-grammar', 'modern-standard-arabic'],
+      studyPlan: [
+        { title: 'Vocabulaire coranique fréquent', desc: 'Étude des mots, pronoms et particules les plus présents dans le Coran.' },
+        { title: 'Racines et dérivation', desc: 'Comprendre comment une même racine forme plusieurs verbes et noms coraniques.' },
+        { title: 'Grammaire utile du verset', desc: 'Règles claires sur la phrase nominale, verbale et les liaisons de sens.' },
+        { title: 'Application sur des sourates choisies', desc: 'Analyse linguistique guidée de passages coraniques en direct avec votre professeur.' },
+      ],
+    },
+    'modern-standard-arabic': {
+      ...arabicCourse('fr', 'modern-standard-arabic'),
+      importance: 'Conçu pour parler et comprendre l’arabe littéraire moderne pratique (Fusha) — et non un dialecte régional. La pratique orale et la conversation sont au cœur de chaque cours dès le premier jour : écoute active, dialogues concrets pour les situations quotidiennes et correction orale immédiate en direct sur Zoom.',
+      whatYouLearn: [
+        'Conversation guidée en Fusha moderne pour les situations réelles : présentations, voyage, études et vie quotidienne.',
+        'Compréhension orale progressive à travers dialogues, extraits audio et échanges en direct.',
+        'Construction de phrases naturelles pour poser des questions, répondre et exprimer un avis.',
+        'Vocabulaire pratique contemporain et connecteurs utiles pour parler avec aisance.',
+        'Correction immédiate de la prononciation et du rythme pour réduire les hésitations à l’oral.',
+      ],
+      outcomes: [
+        { title: 'Parler en Fusha au quotidien', desc: 'Tenir des conversations claires en arabe moderne standard sans recourir aux dialectes.' },
+        { title: 'Écoute active', desc: 'Comprendre des échanges courants et répondre avec naturel en temps réel.' },
+        { title: 'Aisance orale progressive', desc: 'Passer des phrases modèles à l’expression spontanée dans de nouveaux contextes.' },
+      ],
+      relatedSlugs: ['arabic-for-beginners', 'quranic-arabic', 'arabic-grammar'],
+      studyPlan: [
+        { title: 'Premiers dialogues en Fusha', desc: 'Salutations, présentations et échanges essentiels pratiqués à l’oral dès le premier cours.' },
+        { title: 'Écoute et mises en situation', desc: 'Jeux de rôles guidés pour le quotidien, le voyage, le travail et les études.' },
+        { title: 'Expression structurée', desc: 'Raconter sa journée, décrire des situations et argumenter avec des phrases liées.' },
+        { title: 'Conversation libre guidée', desc: 'Discussions ouvertes en Fusha moderne pour consolider fluidité et réactivité orale.' },
+      ],
+    },
+    'arabic-grammar': {
+      title: 'Syntaxe & Morphologie Arabes',
+      tagline: 'Clé des Textes Sacrés et de la Langue Classique',
+      path: 'Langue Arabe',
+      image: '/images/course_arabic.png',
+      duration: '50 h',
+      level: 'Intermédiaire',
+      syllabus: 'Ajurrumiyyah & Conjugaison',
+      importance: 'La grammaire (Nahw) et la morphologie (Sarf) forment l’ossature de l’arabe classique, indispensables pour lire avec justesse les textes savants et le Coran.',
+      whatYouLearn: [
+        'Maîtriser les règles fondamentales de l’Ajurrumiyyah et de l’analyse grammaticale (I’rab).',
+        'Comprendre les déclinaisons nominales et verbales en contexte.',
+        'Étudier les schèmes morphologiques et la conjugaison des verbes arabes.',
+      ],
+      outcomes: [
+        { title: 'Lecture juste', desc: 'Lire les textes classiques sans erreurs de vocalisation finale.' },
+        { title: 'Analyse syntaxique', desc: 'Identifier les fonctions grammaticales au sein de phrases complexes.' },
+      ],
+      relatedSlugs: ['quranic-arabic', 'modern-standard-arabic', 'arabic-for-beginners'],
+      studyPlan: [
+        { title: 'Fondements du Nahw', desc: 'Parties du discours et signes principaux de déclinaison.' },
+        { title: 'Phrase nominale et verbale', desc: 'Sujet, prédicat, compléments et modificateurs.' },
+        { title: 'Morphologie (Sarf)', desc: 'Schèmes verbaux, dérivations et exercices appliqués.' },
+      ],
+    },
+    'islamic-studies-for-beginners': {
+      ...islamicCourse('fr', 'islamic-studies-for-beginners'),
+      importance: 'De nombreux adultes recherchent une introduction claire et fiable à l’Islam sans aborder d’emblée un traité spécialisé de Fiqh. Ce cours réunit les fondements de la foi, les adorations quotidiennes, des repères de la Sira et l’éthique pratique, sans aucun prérequis.',
+      whatYouLearn: [
+        'Les piliers de la foi et les bases de la croyance expliqués avec clarté pour adultes.',
+        'La pratique essentielle des adorations quotidiennes (purification, prière, jeûne, zakat) sans jargon juridique complexe.',
+        'Des moments clés de la Sira prophétique éclairant la sagesse et le comportement du croyant.',
+        'L’éthique islamique appliquée à la famille, au travail et aux relations sociales.',
+        'La distinction entre cette base générale et les parcours spécialisés en Fiqh, Aqida ou Tafsir.',
+      ],
+      outcomes: [
+        { title: 'Des repères solides', desc: 'Construire une compréhension cohérente des bases de la religion sans sources dispersées.' },
+        { title: 'Pratique sereine', desc: 'Accomplir ses adorations quotidiennes avec confiance et appliquer l’éthique islamique.' },
+        { title: 'Orientation claire', desc: 'Choisir en connaissance de cause si vous souhaitez ensuite approfondir le Fiqh ou le Tafsir.' },
+      ],
+      relatedSlugs: ['prophetic-seerah', 'tafsir-for-beginners', 'islamic-fiqh'],
+      studyPlan: [
+        { title: 'Bases de la foi', desc: 'Découverte claire des piliers de la foi et du sens du monothéisme.' },
+        { title: 'Adorations quotidiennes essentielles', desc: 'Guide pratique de la purification, de la prière, du jeûne et de la zakat.' },
+        { title: 'Repères de la Sira', desc: 'Épisodes choisis de la vie du Prophète ﷺ et enseignements concrets.' },
+        { title: 'Éthique pratique et suite', desc: 'Bon comportement au quotidien et bilan pour choisir votre prochaine étape.' },
+      ],
+    },
+    'prophetic-seerah': {
+      ...islamicCourse('fr', 'prophetic-seerah'),
+      importance: 'La Sira éclaire le contexte de la révélation et la construction de la première communauté musulmane. Ce cours couvre la période mecquoise, l’Hégire et l’époque médinoise, suivies d’une introduction aux débuts de l’histoire islamique sous les Califes bien guidés — un cadre historique précis sans traiter les dynasties ultérieures.',
+      whatYouLearn: [
+        'L’Arabie préislamique, la jeunesse du Prophète ﷺ et les débuts de la révélation à La Mecque.',
+        'Les grandes étapes mecquoises : persévérance, voyage nocturne et serments d’Al-Aqaba.',
+        'L’Hégire et l’édification de Médine : mosquée, fraternisation et charte sociale.',
+        'Les moments décisifs de Médine, le traité d’Al-Houdaybiya, la conquête de La Mecque et le pèlerinage d’adieu.',
+        'Une introduction structurée aux débuts de l’histoire islamique (les quatre Califes bien guidés) dans les limites définies du programme.',
+      ],
+      outcomes: [
+        { title: 'Chronologie maîtrisée', desc: 'Situer clairement chaque étape majeure de La Mecque à Médine dans son contexte.' },
+        { title: 'Leçons vivantes', desc: 'Tirer de la Sira des principes pratiques de constance, de sagesse et d’éthique.' },
+        { title: 'Repères des débuts historiques', desc: 'Comprendre la transition vers l’époque des Califes bien guidés dans le cadre délimité du cours.' },
+      ],
+      relatedSlugs: ['islamic-studies-for-beginners', 'tafsir-for-beginners', 'islamic-fiqh'],
+      studyPlan: [
+        { title: 'Période mecquoise', desc: 'Contexte de La Mecque, début de la révélation et fondation spirituelle.' },
+        { title: 'Hégire et société médinoise', desc: 'Migration vers Médine, construction de la mosquée et organisation communautaire.' },
+        { title: 'Étapes majeures de Médine', desc: 'Défis, traité d’Al-Houdaybiya, ouverture de La Mecque et message final.' },
+        { title: 'Introduction aux débuts de l’histoire islamique', desc: 'Aperçu structuré de l’époque des quatre Califes bien guidés comme limite chronologique du programme.' },
+      ],
+    },
+    'tafsir-for-beginners': {
+      ...islamicCourse('fr', 'tafsir-for-beginners'),
+      importance: 'Beaucoup récitent des sourates chaque jour en souhaitant en comprendre clairement le sens. Ce cours explique en langage simple les thèmes et enseignements de sourates et versets choisis avec votre professeur, à la différence du cours « Sciences du Coran & Principes d’Exégèse » centré sur les règles méthodologiques du Tafsir.',
+      whatYouLearn: [
+        'Explication claire de sourate Al-Fatiha et de sourates choisies du Juz Amma et du Coran.',
+        'Sens des mots clés et des images coraniques dans un langage accessible aux débutants.',
+        'Contexte général des versets et circonstances authentiques de révélation utiles à la compréhension.',
+        'Thèmes centraux et enseignements pratiques à appliquer dans la prière et le quotidien.',
+        'Distinction nette entre la lecture guidée du sens et le cours avancé de méthodologie (Usul al-Tafsir).',
+      ],
+      outcomes: [
+        { title: 'Présence dans la prière', desc: 'Réciter des sourates choisies en comprenant clairement leurs messages essentiels.' },
+        { title: 'Vision d’ensemble d’une sourate', desc: 'Relier les thèmes d’une sourate de son ouverture à sa conclusion.' },
+        { title: 'Base vers l’approfondissement', desc: 'Aborder sereinement plus tard les Sciences du Coran & Principes d’Exégèse.' },
+      ],
+      relatedSlugs: ['islamic-studies-for-beginners', 'quranic-sciences-tafsir', 'prophetic-seerah'],
+      studyPlan: [
+        { title: 'Introduction au Tafsir accessible', desc: 'Comment aborder le sens des versets simplement, et différence avec Usul al-Tafsir.' },
+        { title: 'Al-Fatiha et sourates courtes', desc: 'Étude guidée du sens de sourates récitées quotidiennement.' },
+        { title: 'Passages choisis sur la foi et l’éthique', desc: 'Explication de versets majeurs et de leurs liens avec la vie quotidienne.' },
+        { title: 'Synthèse et réflexion', desc: 'Récapitulatif des thèmes clés et discussion des leçons pratiques avec le professeur.' },
+      ],
+    },
+    'islamic-fiqh': {
+      title: 'Jurisprudence Islamique (Fiqh)',
+      tagline: 'Adoration et Transactions selon les Écoles Reconnues',
+      path: 'Sciences Islamiques',
+      image: '/images/course_fiqh.png',
+      duration: '48 h',
+      level: 'Fondations',
+      syllabus: 'Manuels Agréés',
+      importance: 'Étude méthodique des règles juridiques des adorations et transactions selon l’une des quatre écoles sunnites reconnues.',
+      whatYouLearn: [
+        'Règles détaillées de purification, prière, jeûne et zakat selon votre école.',
+        'Principes des transactions licites et de la vie familiale.',
+        'Étude guidée d’un manuel classique reconnu.',
+      ],
+      outcomes: [
+        { title: 'Pratique rigoureuse', desc: 'Maîtriser les règles juridiques détaillées des adorations.' },
+        { title: 'Méthode classique', desc: 'Comprendre la logique d’un manuel de Fiqh authentique.' },
+      ],
+      relatedSlugs: ['islamic-studies-for-beginners', 'prophetic-seerah', 'tafsir-for-beginners'],
+      studyPlan: [
+        { title: 'Purification et prière', desc: 'Chapitres fondateurs du Fiqh des adorations.' },
+        { title: 'Jeûne, zakat et pèlerinage', desc: 'Conditions, piliers et cas pratiques.' },
+        { title: 'Transactions et vie quotidienne', desc: 'Règles de base des échanges et contrats.' },
+      ],
+    },
+    'quranic-sciences-tafsir': {
+      title: 'Sciences du Coran & Principes d’Exégèse',
+      tagline: 'Méthodologie du Tafsir et Révélation',
+      path: 'Coran & Tajwid',
+      image: '/images/pillar-study.png',
+      duration: '40 h',
+      level: 'Fondateur',
+      syllabus: 'Sciences du Coran',
+      importance: 'Étude académique des sciences entourant la révélation, la compilation du Coran et les règles méthodologiques de l’exégèse (Usul al-Tafsir).',
+      whatYouLearn: [
+        'Histoire de la révélation, distinction mecquois/médinois et compilation du Mushaf.',
+        'Causes de révélation (Asbab al-Nuzul) et règles d’interprétation.',
+        'Principales écoles et méthodologies classiques du Tafsir.',
+      ],
+      outcomes: [
+        { title: 'Outils méthodologiques', desc: 'Comprendre les critères savants d’une exégèse authentique.' },
+        { title: 'Lecture critique', desc: 'Distinguer les différentes approches des grands exégètes.' },
+      ],
+      relatedSlugs: ['tafsir-for-beginners', 'quran-tajweed', '10-qiraat'],
+      studyPlan: [
+        { title: 'Révélation et compilation', desc: 'Étapes de la descente et préservation du texte coranique.' },
+        { title: 'Règles d’Usul al-Tafsir', desc: 'Principes linguistiques et contextuels de l’exégèse.' },
+        { title: 'Écoles de Tafsir', desc: 'Présentation des méthodes exégétiques classiques.' },
+      ],
+    },
   },
   en: {
     'quran-reading': {
@@ -794,6 +1147,75 @@ export const COURSES_DATABASE: Record<string, Record<string, CourseDbItem>> = {
         { title: "Practical Recitation Drills", desc: "Personal checks by teachers to verify pauses during long assemblies and complex chapters." }
       ]
     },
+    'arabic-for-beginners': {
+      ...arabicCourse('en', 'arabic-for-beginners'),
+      importance: 'Many beginners memorize isolated phrases yet struggle whenever they see an unfamiliar Arabic word on the page. With a dedicated 1-on-1 Arabic tutor for beginners on Zoom, you build reading and writing from the ground up: letter shapes, distinct Arabic sounds, short and long vowels (harakat), joining letters into words, and reading and writing simple sentences.',
+      whatYouLearn: [
+        'Recognize all Arabic letters and how each letter connects at the beginning, middle, and end of a word.',
+        'Pronounce distinct Arabic sounds clearly alongside short vowels (fatha, kasra, damma) and long vowels.',
+        'Read sukun, shaddah, tanwin, and sun/moon letters accurately without guessing.',
+        'Build complete words from syllables and practise clean, legible beginner Arabic handwriting.',
+        'Read and write simple, practical Arabic sentences with step-by-step tutor feedback.',
+      ],
+      outcomes: [
+        { title: 'Decode unfamiliar words', desc: 'Read vocalized Arabic words independently by connecting letters and vowel marks accurately.' },
+        { title: 'Write simple sentences', desc: 'Join Arabic letters neatly and write short, clear sentences from dictation and prompts.' },
+        { title: 'Ready for the next stage', desc: 'Transition smoothly into Quranic Arabic or Modern Standard Arabic & Conversation.' },
+      ],
+      relatedSlugs: ['quranic-arabic', 'modern-standard-arabic', 'arabic-grammar'],
+      studyPlan: [
+        { title: 'Letters & Arabic sounds', desc: 'Learn letter names, shapes, and accurate pronunciation — including sounds new to English speakers.' },
+        { title: 'Vowels & joining words', desc: 'Combine short vowels, long vowels, sukun, and shaddah to form and read complete words.' },
+        { title: 'Guided reading & writing', desc: 'Practise reading short lines aloud and writing words and short phrases with live correction.' },
+        { title: 'Simple sentences in practice', desc: 'Read and write short everyday sentences and map out your next Arabic learning track.' },
+      ],
+    },
+    'quranic-arabic': {
+      ...arabicCourse('en', 'quranic-arabic'),
+      importance: 'You may already recite the Quran yet rely on translation to follow its message. This Quranic Arabic course focuses directly on language comprehension: high-frequency Quranic vocabulary, the 3-letter root system, and simplified grammar that unlocks sentence and verse structure. Unlike Tajweed (which trains pronunciation and recitation rules) or Tafsir (scholarly commentary), this course trains you to understand the Arabic text itself.',
+      whatYouLearn: [
+        'Master high-frequency Quranic vocabulary that makes up a large share of everyday surahs and verses.',
+        'Use the Arabic 3-letter root system to recognize related verbs, nouns, and meanings across the Mushaf.',
+        'Understand pronouns, prepositions, and key particles that shape the exact meaning of a verse.',
+        'Apply simplified nominal and verbal sentence grammar directly to Quranic passages.',
+        'Distinguish verb tenses, plural patterns, and common Quranic expressions without word-for-word translation.',
+      ],
+      outcomes: [
+        { title: 'Recognize recurring words', desc: 'Understand high-frequency Quranic words directly during recitation and prayer.' },
+        { title: 'Unlock meanings via roots', desc: 'Trace unfamiliar Quranic words back to their 3-letter roots to grasp their sense in context.' },
+        { title: 'Follow verse structure', desc: 'Read complete clauses and verses with clear awareness of how Quranic Arabic differs from Tajweed or Tafsir.' },
+      ],
+      relatedSlugs: ['arabic-for-beginners', 'arabic-grammar', 'modern-standard-arabic'],
+      studyPlan: [
+        { title: 'High-frequency Quranic words', desc: 'Build a core bank of the most repeated words, pronouns, and particles in the Quran.' },
+        { title: 'Arabic roots & word families', desc: 'Learn how one root unlocks dozens of related Quranic words and verb patterns.' },
+        { title: 'Essential grammar for verses', desc: 'Simplified, practical rules for nominal sentences, verbal sentences, and grammatical cues.' },
+        { title: 'Direct application to surahs', desc: 'Read selected surahs and analyze vocabulary and sentence flow live with your teacher.' },
+      ],
+    },
+    'modern-standard-arabic': {
+      ...arabicCourse('en', 'modern-standard-arabic'),
+      importance: 'Built for learners who want practical spoken and listening fluency in Modern Standard Arabic (Fusha) — the clear, universally understood Arabic used across media, study, travel, and formal communication, NOT a regional dialect. Conversation and oral practice start on day one: every Zoom lesson includes live listening, guided real-world dialogues, everyday expressions, and immediate pronunciation feedback.',
+      whatYouLearn: [
+        'Live oral conversation practice in Modern Standard Arabic (Fusha) for real-life situations, introductions, travel, and work.',
+        'Active listening comprehension using clear spoken dialogues and contemporary Fusha audio.',
+        'Building natural everyday sentences to ask questions, explain ideas, and respond smoothly.',
+        'Practical contemporary Fusha vocabulary and conversational connectors — never a local dialect.',
+        'Live pronunciation, rhythm, and speaking-confidence coaching to reduce hesitation.',
+      ],
+      outcomes: [
+        { title: 'Speak practical Fusha aloud', desc: 'Hold clear everyday conversations in Modern Standard Arabic understood across the Arab world.' },
+        { title: 'Confident listening skills', desc: 'Follow spoken questions, dialogues, and contemporary Fusha clips and respond in real time.' },
+        { title: 'Spontaneous oral fluency', desc: 'Move beyond memorized scripts to forming your own sentences naturally in new situations.' },
+      ],
+      relatedSlugs: ['arabic-for-beginners', 'quranic-arabic', 'arabic-grammar'],
+      studyPlan: [
+        { title: 'Everyday speaking foundations', desc: 'Start speaking Fusha from lesson one with greetings, introductions, and practical daily phrases.' },
+        { title: 'Listening & guided dialogues', desc: 'Practise real-world scenarios (daily routines, travel, shopping, study) through interactive role-play.' },
+        { title: 'Expanding natural expression', desc: 'Describe experiences, ask follow-up questions, and share opinions in connected Fusha sentences.' },
+        { title: 'Unscripted Fusha conversation', desc: 'Hold open-ended discussions with your tutor to build speed, clarity, and lasting oral confidence.' },
+      ],
+    },
     'arabic-grammar': {
       title: "Arabic Grammar & Morphology",
       tagline: "Keys to Classical Eloquence and Text Interpretation",
@@ -877,6 +1299,75 @@ export const COURSES_DATABASE: Record<string, Record<string, CourseDbItem>> = {
         { title: "Syllable analysis of verses 500 to 750", desc: "Genitives, noun agents, dependencies, numerals, and morphologic variables." },
         { title: "Advanced Morphology & Poetry completion", desc: "Advanced morphologic conversions, contractions, spelling standards, and poetry review." }
       ]
+    },
+    'islamic-studies-for-beginners': {
+      ...islamicCourse('en', 'islamic-studies-for-beginners'),
+      importance: 'Many adult learners want a clear, trustworthy foundation in Islam without jumping straight into specialized legal Fiqh treatises. Designed specifically for Islamic Studies for Adults and Learn Islam for Beginners, this course introduces core beliefs, everyday worship, highlights from the Prophetic Seerah, and practical Islamic ethics with zero prerequisites.',
+      whatYouLearn: [
+        'Core pillars of faith (Iman) and foundational Islamic beliefs explained clearly for adults.',
+        'Practical everyday worship essentials — purification, prayer, fasting, and zakat — without heavy legal jargon.',
+        'Selected milestones from the Prophetic Seerah highlighting mercy, wisdom, and practical example.',
+        'Islamic character, family ethics, and practical daily manners in modern life.',
+        'Clear guidance on how this broad beginner foundation differs from specialized Fiqh or Creed tracks.',
+      ],
+      outcomes: [
+        { title: 'Clear, grounded foundation', desc: 'Build a cohesive understanding of core beliefs and worship from verified Azhari teaching.' },
+        { title: 'Confident daily practice', desc: 'Perform daily acts of worship accurately and apply practical Islamic ethics with clarity.' },
+        { title: 'Clear next steps', desc: 'Decide calmly whether to move later into specialized Fiqh, Aqeedah, Seerah, or Tafsir.' },
+      ],
+      relatedSlugs: ['prophetic-seerah', 'tafsir-for-beginners', 'islamic-fiqh'],
+      studyPlan: [
+        { title: 'Foundations of faith', desc: 'Clear, accessible overview of the pillars of Iman and knowing Allah.' },
+        { title: 'Essential daily worship', desc: 'Step-by-step practical guide to purification, prayer, fasting, and charity for beginners.' },
+        { title: 'Highlights of the Prophetic Seerah', desc: 'Key moments from the life of the Prophet ﷺ that shape faith and character.' },
+        { title: 'Practical ethics & progression', desc: 'Everyday Islamic character and review to help you choose any specialized follow-up track.' },
+      ],
+    },
+    'prophetic-seerah': {
+      ...islamicCourse('en', 'prophetic-seerah'),
+      importance: 'Studying the Prophetic Seerah brings revelation and early Muslim community-building into clear historical focus. This Seerah & Islamic History course covers the major milestones from pre-Islamic Arabia and the Makkan period through the Hijrah and Madinan era, concluding with a structured introduction to the Rightly Guided Caliphs — clearly scoped to this foundational period rather than later dynasties.',
+      whatYouLearn: [
+        'Arabia before Islam, the early life of the Prophet ﷺ, and the beginning of revelation in Makkah.',
+        'Core Makkan milestones: perseverance through hardship, the Night Journey, and the pledges of Aqabah.',
+        'The Hijrah and establishing Madinah: building the mosque, brotherhood, and community charter.',
+        'Major Madinan events, the Treaty of Hudaybiyyah, the peaceful opening of Makkah, and the Farewell Pilgrimage.',
+        'An introductory overview of early Islamic history under the four Rightly Guided Caliphs (the defined chronological boundary of this course).',
+      ],
+      outcomes: [
+        { title: 'Clear historical timeline', desc: 'Trace key Seerah events accurately from Makkah through the Hijrah to Madinah.' },
+        { title: 'Practical spiritual lessons', desc: 'Draw authentic lessons in patience, leadership, mercy, and integrity for modern life.' },
+        { title: 'Early Islamic history context', desc: 'Understand the foundational post-Prophetic era of the Rightly Guided Caliphs within clear curriculum bounds.' },
+      ],
+      relatedSlugs: ['islamic-studies-for-beginners', 'tafsir-for-beginners', 'islamic-fiqh'],
+      studyPlan: [
+        { title: 'The Makkan era & revelation', desc: 'Pre-Islamic context, early Prophethood, private and public call, and resilience in Makkah.' },
+        { title: 'The Hijrah & building Madinah', desc: 'Migration to Madinah, establishing the mosque, brotherhood, and civic foundations.' },
+        { title: 'Major Madinan milestones', desc: 'Key events, Hudaybiyyah, the opening of Makkah, and the Farewell Sermon.' },
+        { title: 'Introduction to early Islamic history', desc: 'Structured introductory overview of the Rightly Guided Caliphs (Abu Bakr, Umar, Uthman, and Ali) marking the historical scope of this course.' },
+      ],
+    },
+    'tafsir-for-beginners': {
+      ...islamicCourse('en', 'tafsir-for-beginners'),
+      importance: 'Many Muslims recite short surahs and familiar verses every day while longing to understand their meaning clearly. Built for Tafseer for Beginners and Online Tafseer Classes, this course explains selected surahs and verses in plain, accessible language with your teacher — distinct from our Quranic Sciences & Tafsir Principles course, which focuses on academic rules and methodologies of exegesis (Usul al-Tafsir).',
+      whatYouLearn: [
+        'Clear verse-by-verse meaning of Surah Al-Fatihah, selected surahs from Juz Amma, and well-known passages.',
+        'Plain-language explanations of key Quranic terms and imagery without heavy technical terminology.',
+        'Essential historical context and verified occasions of revelation that illuminate the verse.',
+        'Core themes, coherence of each surah, and practical reflections for daily prayer and life.',
+        'How beginner Tafsir study differs from the academic rules taught in Quranic Sciences & Tafsir Principles.',
+      ],
+      outcomes: [
+        { title: 'Deeper focus in prayer', desc: 'Recite familiar surahs with clear awareness of their meanings and themes.' },
+        { title: 'Connected surah understanding', desc: 'Follow the message and flow of a complete surah from opening to close.' },
+        { title: 'Clear path to deeper study', desc: 'Build a warm foundation before optionally studying Quranic Sciences & Tafsir Principles.' },
+      ],
+      relatedSlugs: ['islamic-studies-for-beginners', 'quranic-sciences-tafsir', 'prophetic-seerah'],
+      studyPlan: [
+        { title: 'Accessible entry to Quran Tafsir', desc: 'How to study verse meanings clearly as a beginner, and how this differs from Usul al-Tafsir.' },
+        { title: 'Surah Al-Fatihah & short surahs', desc: 'Plain-language explanation of frequently recited surahs from Juz Amma.' },
+        { title: 'Selected passages on faith & character', desc: 'Guided study of inspiring Quranic passages and their practical lessons.' },
+        { title: 'Reflection & practical takeaways', desc: 'Reviewing key themes and discussing real-life application live with your teacher.' },
+      ],
     },
     'islamic-fiqh': {
       title: "Islamic Jurisprudence (Fiqh)",

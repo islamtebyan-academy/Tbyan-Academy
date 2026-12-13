@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import { localePath, normalizeLocale } from '@/lib/seo';
 
 interface RedirectProps {
   params: Promise<{ locale: string }>;
@@ -6,5 +7,5 @@ interface RedirectProps {
 
 export default async function ArabicRedirectPage({ params }: RedirectProps) {
   const { locale } = await params;
-  redirect(`/${locale}/programs?track=arabic`);
+  redirect(localePath(normalizeLocale(locale), '/programs?track=arabic'));
 }

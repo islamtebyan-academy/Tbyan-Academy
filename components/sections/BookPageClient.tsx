@@ -44,6 +44,8 @@ import {
 } from '@/lib/pricing';
 import { preferredTimes, timeLabels } from '@/lib/portal';
 import { isQuranFoundation, quranCourse } from '@/lib/quran-courses';
+import { isArabicFoundation, arabicCourse } from '@/lib/arabic-courses';
+import { isIslamicFoundation, islamicCourse } from '@/lib/islamic-courses';
 import { normalizeLocale } from '@/lib/seo';
 import { getBookingTrackForSlug, type BookingTrack } from '@/lib/course-routing';
 import { getThankYouPath, markAssessmentFormSubmitted } from '@/lib/gtag';
@@ -161,7 +163,11 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
       const courseIdParam = (params.get('courseId') || '').trim();
       const courseParam = isQuranFoundation(courseIdParam)
         ? quranCourse(normalizeLocale(locale), courseIdParam).title
-        : (params.get('course') || '').trim();
+        : isArabicFoundation(courseIdParam)
+          ? arabicCourse(normalizeLocale(locale), courseIdParam).title
+          : isIslamicFoundation(courseIdParam)
+            ? islamicCourse(normalizeLocale(locale), courseIdParam).title
+            : (params.get('course') || '').trim();
       const planParam = (params.get('plan') || '').toLowerCase() as PackageId;
       const freqParam = (params.get('frequency') || '').toLowerCase();
       const durParam = (params.get('duration') || '').toLowerCase();
@@ -171,6 +177,10 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
       let resolvedTrack: BookingTrack = 'quran';
       if (isQuranFoundation(courseIdParam)) {
         resolvedTrack = 'quran';
+      } else if (isArabicFoundation(courseIdParam)) {
+        resolvedTrack = 'arabic';
+      } else if (isIslamicFoundation(courseIdParam)) {
+        resolvedTrack = 'islamic';
       } else if (trackParam === 'arabic' || trackParam === 'islamic' || trackParam === 'quran') {
         resolvedTrack = trackParam;
       } else {

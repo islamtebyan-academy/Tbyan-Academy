@@ -1,4 +1,6 @@
 import { QURAN_COURSE_ORDER } from '@/lib/quran-courses';
+import { ARABIC_COURSE_ORDER } from '@/lib/arabic-courses';
+import { ISLAMIC_COURSE_ORDER } from '@/lib/islamic-courses';
 /**
  * Canonical course-slug to booking-track resolution and Header Mega Menu mapping.
  * Ensures course links and booking URLs always match published course routes cleanly.
@@ -19,6 +21,7 @@ const QURAN_COURSE_SLUGS = new Set([
 ]);
 
 const ARABIC_COURSE_SLUGS = new Set([
+  ...ARABIC_COURSE_ORDER,
   'arabic-grammar',
   'arabic-literature',
   'alfiya-ibn-malik',
@@ -28,6 +31,7 @@ const ARABIC_COURSE_SLUGS = new Set([
 ]);
 
 const ISLAMIC_COURSE_SLUGS = new Set([
+  ...ISLAMIC_COURSE_ORDER,
   'islamic-fiqh',
   'islamic-creed',
   'principles-of-fiqh',

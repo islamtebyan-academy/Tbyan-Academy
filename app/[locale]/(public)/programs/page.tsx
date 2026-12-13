@@ -1,4 +1,6 @@
 import { QURAN_COURSE_ORDER, quranCourse } from '@/lib/quran-courses';
+import { ARABIC_COURSE_ORDER, arabicCourse } from '@/lib/arabic-courses';
+import { ISLAMIC_COURSE_ORDER, islamicCourse } from '@/lib/islamic-courses';
 import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
@@ -58,11 +60,19 @@ export default async function ProgramsPage({ params }: { params: Promise<{ local
         const course = quranCourse(loc, slug);
         return { name: course.title, description: course.tagline, route: '/programs/' + slug };
       }),
+      ...ARABIC_COURSE_ORDER.map(slug => {
+        const course = arabicCourse(loc, slug);
+        return { name: course.title, description: course.tagline, route: '/programs/' + slug };
+      }),
       {
         name: loc === 'ar' ? 'النحو واللغة العربية' : loc === 'fr' ? 'Arabe Classique' : 'Classical Arabic Grammar',
         description: m.description,
         route: '/programs/arabic-grammar',
       },
+      ...ISLAMIC_COURSE_ORDER.map(slug => {
+        const course = islamicCourse(loc, slug);
+        return { name: course.title, description: course.tagline, route: '/programs/' + slug };
+      }),
       {
         name: loc === 'ar' ? 'الفقه الإسلامي' : loc === 'fr' ? 'Jurisprudence Islamique' : 'Islamic Jurisprudence (Fiqh)',
         description: m.description,

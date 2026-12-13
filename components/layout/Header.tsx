@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { QURAN_COURSE_ORDER, quranCourse } from '@/lib/quran-courses';
+import { ARABIC_COURSE_ORDER, arabicCourse } from '@/lib/arabic-courses';
+import { ISLAMIC_COURSE_ORDER, islamicCourse } from '@/lib/islamic-courses';
 import Logo from '../brand/Logo';
 import { CalendarCheckSvg } from '../ui/AcademyIcons';
 import { switchLocaleAndReload } from '@/lib/locale-nav';
@@ -77,6 +79,12 @@ export default function Header() {
   const quranLinks = QURAN_COURSE_ORDER.map(slug => ({
     name: quranCourse(normalizeLocale(locale), slug).title, href: programsUrl + '/' + slug,
   }));
+  const arabicLinks = ARABIC_COURSE_ORDER.map(slug => ({
+    name: arabicCourse(normalizeLocale(locale), slug).title, href: programsUrl + '/' + slug,
+  }));
+  const islamicLinks = ISLAMIC_COURSE_ORDER.map(slug => ({
+    name: islamicCourse(normalizeLocale(locale), slug).title, href: programsUrl + '/' + slug,
+  }));
 
   const getCoursesData = (): Array<{
     category: string;
@@ -100,7 +108,7 @@ export default function Header() {
           href: `${programsUrl}?track=arabic`,
           description: 'فهم لغة التنزيل وبناء الملكة اللغوية.',
           items: [
-            { name: 'التأسيس اللغوي ونور البيان', href: null },
+            ...arabicLinks,
             { name: 'قواعد النحو والصرف (الآجرومية)', href: `${programsUrl}/arabic-grammar` },
             { name: 'البلاغة والآداب الكلاسيكية', href: `${programsUrl}/arabic-literature` },
           ],
@@ -110,6 +118,7 @@ export default function Header() {
           href: `${programsUrl}?track=islamic`,
           description: 'تحصيل منهجية متينة في الفقه والعقيدة.',
           items: [
+            ...islamicLinks,
             { name: 'الفقه المذهبي (المذاهب الأربعة)', href: `${programsUrl}/islamic-fiqh` },
             { name: 'العقيدة الإسلامية والتوحيد', href: `${programsUrl}/islamic-creed` },
             { name: 'الحديث الشريف ومتون السنة', href: `${programsUrl}/hadith-sciences` },
@@ -133,7 +142,7 @@ export default function Header() {
           href: `${programsUrl}?track=arabic`,
           description: 'Maîtriser la grammaire et la phonétique.',
           items: [
-            { name: 'Bases & Nour Al-Bayan', href: null },
+            ...arabicLinks,
             { name: 'Grammaire & Morphologie', href: `${programsUrl}/arabic-grammar` },
             { name: 'Rhétorique & Littérature', href: `${programsUrl}/arabic-literature` },
           ],
@@ -143,6 +152,7 @@ export default function Header() {
           href: `${programsUrl}?track=islamic`,
           description: 'Jurisprudence, théologie et textes.',
           items: [
+            ...islamicLinks,
             { name: 'Jurisprudence (Fiqh des 4 écoles)', href: `${programsUrl}/islamic-fiqh` },
             { name: 'Théologie Islamique (Aqidah)', href: `${programsUrl}/islamic-creed` },
             { name: 'Sciences du Hadith & Tafsir', href: `${programsUrl}/hadith-sciences` },
@@ -165,7 +175,7 @@ export default function Header() {
         href: `${programsUrl}?track=arabic`,
         description: 'Understand the language of the Quran.',
         items: [
-          { name: 'Foundations & Nour Al-Bayan', href: null },
+          ...arabicLinks,
           { name: 'Grammar & Syntax (Nahw & Sarf)', href: `${programsUrl}/arabic-grammar` },
           { name: 'Classical Rhetoric & Literature', href: `${programsUrl}/arabic-literature` },
         ],
@@ -175,6 +185,7 @@ export default function Header() {
         href: `${programsUrl}?track=islamic`,
         description: 'Structured foundation in Fiqh & Creed.',
         items: [
+          ...islamicLinks,
           { name: 'Madhhab Jurisprudence (Fiqh)', href: `${programsUrl}/islamic-fiqh` },
           { name: 'Orthodox Islamic Creed (Aqeedah)', href: `${programsUrl}/islamic-creed` },
           { name: 'Hadith Studies & Seerah', href: `${programsUrl}/hadith-sciences` },
