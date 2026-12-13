@@ -125,14 +125,13 @@
 .portal .portal-button.primary { border-color:var(--color-navy); background:linear-gradient(110deg,var(--color-navy),var(--color-navy-brand)); box-shadow:0 4px 10px #0915211f }
 .portal .portal-button.primary:hover { background-color:var(--color-navy-pressed); filter:brightness(1.15) }
 .portal .portal-stack :is(input,select):not([type=hidden]) { border-color: #aa9e87; background-color:#ffffffa6; border-radius:.78rem }
-.portal .portal-row, .portal .admin-item { transition: background-color .18s }
-.portal .portal-row:hover,.portal .admin-item:hover { background-color:#f5e6bc45 }
+.portal .portal-row { transition: background-color .18s }
+.portal .portal-row:hover { background-color:#f5e6bc45 }
 .portal .portal-open { background:#ffffff90; border-color:#c1ad83; color:var(--color-navy); font-weight: 600 }
 .portal .portal-state { display:inline-flex; align-items:center; gap:.45rem; border-radius:2rem; font-size:.84rem; white-space:normal }
 .portal-state::before { content:''; display:inline-block; width:.4rem; height:.4rem; background:currentColor; border-radius: 50%; flex:none }
 .portal .portal-file { border: var(--edge); box-shadow: 0 2rem 6rem #0004; border-radius:1.4rem }
 .portal .portal-contact { background: linear-gradient(125deg,#f2ecd8b3,#fdfaf3); border-color:#e1d3ae }
-.portal .admin-cover { border:1px solid #d4a84347; background: radial-gradient(circle,#fdfaf3,#e9dcba); box-shadow: inset 0 0 0 4px #fff7 }
 .admin-form h2 svg { color: var(--accent) }
 .portal .admin-asset { box-shadow: inset 0 1px #fff,0 5px 18px #09152110; backdrop-filter: none }
 .portal .admin-asset img { border-radius:.85rem }

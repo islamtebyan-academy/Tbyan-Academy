@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { BookOpen, FileText, Pencil, Plus, SquareArrowOutUpRight } from 'lucide-react';
+import { BookOpen, CalendarDays, Clock3, FileText, GraduationCap, Link2, Pencil, Plus, SquareArrowOutUpRight, Tag } from 'lucide-react';
 import { requireAdmin } from '@/lib/admin-session';
 import { translate } from '@/lib/portal';
 import { deleteCourse } from '@/app/actions/courses';
@@ -62,40 +62,50 @@ export default async function Catalog({ locale, kind, filters }: {
           <Plus size={18}/>{courses ? t('إضافة مقرر', 'Add course', 'Ajouter un cours') : t('إضافة مقال', 'Add article', 'Ajouter un article')}
         </Link>
       </header>
-      <section className="portal-panel">
-        <div className="portal-section-head">
+      <section className="portal-stack">
+        <div className="portal-panel admin-catalog-toolbar">
           <nav className="admin-tabs" aria-label={t('حالة النشر', 'Publication status', 'État de publication')}>
             {tabs.map(([value, name]) => <Link key={value} href={catalogUrl(locale, kind, { view: value })} prefetch={false}
               aria-current={value === view ? 'page' : undefined}>{name}</Link>)}
           </nav>
-          {count !== null && <span className="portal-sub">{t('عدد النتائج', 'Results', 'Résultats')} · {count.toLocaleString('en-US')}</span>}
+          {count !== null && <span className="portal-sub"><span>{t('عدد النتائج', 'Results', 'Résultats')}</span> <strong>{count.toLocaleString('en-US')}</strong></span>}
         </div>
         {error ? <p role="alert" className="portal-error">{t('تعذّر تحميل القائمة. أعد تحميل الصفحة.', 'Unable to load the list. Reload the page.', 'Impossible de charger la liste. Actualisez la page.')}</p> :
-          !data?.length ? <p className="portal-empty">{t('لا توجد عناصر في هذه الصفحة.', 'No items on this page.', 'Aucun élément sur cette page.')}</p> :
-          data.map(row => {
+          !data?.length ? <p className="portal-panel portal-empty">{t('لا توجد عناصر في هذه الصفحة.', 'No items on this page.', 'Aucun élément sur cette page.')}</p> :
+          <div className="admin-cards">{data.map(row => {
             const name = text(row.title) || row.slug;
             const published = row.status === 'published';
-            const meta = courses ? [text(row.instructor), text(row.duration)] :
-              [row.category_key, row.date, row.read_time && row.read_time + t(' د قراءة', ' min read', ' min de lecture')];
+            const description = text(courses ? row.short_description : row.excerpt);
+            const meta = courses ? [
+              { icon: GraduationCap, value: text(row.instructor) },
+              { icon: Clock3, value: text(row.duration) },
+            ] : [
+              { icon: Tag, value: row.category_key },
+              { icon: CalendarDays, value: row.date },
+              { icon: Clock3, value: row.read_time && row.read_time + t(' د قراءة', ' min read', ' min de lecture') },
+            ];
             const action = courses ? deleteCourse : deleteArticle;
             return (
-              <article className="admin-item" key={row.id}>
+              <article className="portal-panel admin-item" key={row.id}>
+                <h2><bdi>{name}</bdi></h2>
                 <div className="admin-cover">
                   {row.image_url && /^(https:\/\/|\/[^/])/.test(row.image_url)
-                    ? <Image src={row.image_url} alt="" width={128} height={96} unoptimized/>
-                    : <Icon size={30} aria-hidden/>}
+                    ? <Image src={row.image_url} alt="" fill unoptimized={row.image_url.startsWith('https://')}
+                        sizes="(max-width: 720px) 100vw, (max-width: 1023px) 50vw, (max-width: 1330px) 38vw, 30vw"/>
+                    : <Icon size={44} aria-hidden/>}
+                  <span className="portal-state" data-state={published ? 'active' : 'inactive'}>{tabs[published ? 1 : 2][1]}</span>
                 </div>
                 <div className="admin-item-info">
-                  <div className="portal-actions">
-                    <h2><bdi>{name}</bdi></h2>
-                    <span className="portal-state" data-state={published ? 'active' : 'inactive'}>{tabs[published ? 1 : 2][1]}</span>
+                  {description && <p className="line-clamp-3">{description}</p>}
+                  <div className="admin-item-meta portal-sub">
+                    {meta.map(({ icon: MetaIcon, value }, index) => value ? (
+                      <span key={index}><MetaIcon size={17} aria-hidden/><bdi>{value}</bdi></span>
+                    ) : null)}
+                    <span><Link2 size={17} aria-hidden/><bdi dir="ltr">/{courses ? 'programs' : 'blog'}/{row.slug}</bdi></span>
                   </div>
-                  <p className="line-clamp-2">{text(courses ? row.short_description : row.excerpt)}</p>
-                  <p className="portal-sub">{meta.filter(Boolean).join(' · ')}</p>
-                  <bdi className="portal-sub" dir="ltr">/{courses ? 'programs' : 'blog'}/{row.slug}</bdi>
                 </div>
                 <div className="portal-actions admin-item-actions">
-                  <Link className="portal-button" prefetch={false} href={edit + 'id=' + row.id + '&tab=general'}><Pencil size={16}/>{t('تعديل','Edit','Modifier')}</Link>
+                  <Link className="portal-button primary" prefetch={false} href={edit + 'id=' + row.id + '&tab=general'}><Pencil size={16}/>{t('تعديل','Edit','Modifier')}</Link>
                   <Link className="portal-button" prefetch={false} href={edit + 'id=' + row.id + '&tab=content'}><FileText size={16}/>{t('المحتوى','Content','Contenu')}</Link>
                   {published && <a className="portal-button" target="_blank" rel="noreferrer" aria-label={t('معاينة ', 'Preview ', 'Aperçu ') + name}
                     href={'/' + locale + (courses ? '/programs/' : '/blog/') + encodeURIComponent(row.slug)}><SquareArrowOutUpRight size={16}/></a>}
@@ -103,8 +113,8 @@ export default async function Catalog({ locale, kind, filters }: {
                 </div>
               </article>
             );
-          })}
-        {(pages > 1 || page > 1) && <nav className="portal-pagination">
+          })}</div>}
+        {(pages > 1 || page > 1) && <nav className="portal-panel portal-pagination">
           {page > 1 && <Link prefetch={false} className="portal-button" href={catalogUrl(locale, kind, { view, page: String(page - 1) })}>{t('السابق', 'Previous', 'Précédent')}</Link>}
           <bdi>{page} / {pages}</bdi>
           {page < pages && <Link prefetch={false} className="portal-button" href={catalogUrl(locale, kind, { view, page: String(page + 1) })}>{t('التالي', 'Next', 'Suivant')}</Link>}

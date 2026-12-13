@@ -611,7 +611,7 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
 
                 <div className="mt-6 pt-4 border-t border-gold-muted/15 flex flex-wrap items-center justify-between gap-3">
                   <span className={`text-[12px] font-bold uppercase tracking-wider text-[#7A5C12] ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                    {isRtl ? 'إشراف علمي أزهري مباشر' : loc === 'fr' ? 'Supervision Académique Al-Azhar' : 'Direct Al-Azhar Academic Supervision'}
+                    {isRtl ? 'هيئة تدريس من خريجي الأزهر' : loc === 'fr' ? 'Supervision Académique Al-Azhar' : 'AL-AZHAR GRADUATE FACULTY'}
                   </span>
                   <span className={`text-[12px] font-semibold text-[#4A4035] ${isRtl ? 'font-cairo' : 'font-dm'}`}>
                     {course.duration} · {course.level}
