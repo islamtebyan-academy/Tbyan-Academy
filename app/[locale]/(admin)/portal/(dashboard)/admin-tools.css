@@ -50,9 +50,10 @@
 @supports (grid-template-rows: subgrid) {
   .admin-item { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0 }
 }
-.admin-item h2 { align-self: center; padding: 1rem var(--inset); line-height: 1.55; color: var(--color-navy-brand); text-wrap: balance }
+.admin-item h2 { align-self: start; padding: var(--inset) var(--inset) 0; line-height: 1.55; color: var(--color-navy-brand); text-wrap: balance }
 .admin-cover {
   position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 16/10;
+  border-radius: calc(1.25rem - 1px) calc(1.25rem - 1px) 0 0; overflow: hidden;
   color: var(--accent); background: radial-gradient(circle,#fdfaf3,#e9dcba);
 }
 .admin-cover img { object-fit: cover }
@@ -60,7 +61,7 @@
   position: absolute; inset-block-start: .875rem; inset-inline-start: var(--inset);
   border: 1px solid #ffffff85; box-shadow: 0 2px 10px #09152140;
 }
-.admin-item-info { display: flex; flex-direction: column; gap: .875rem; padding: var(--inset); line-height: 1.75 }
+.admin-item-info { display: flex; flex-direction: column; gap: .875rem; padding: .625rem var(--inset) var(--inset); line-height: 1.75 }
 .admin-item-meta { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-top: auto }
 .admin-item-meta span { display: flex; align-items: center; gap: .5rem; min-width: 0 }
 .admin-item-meta span:last-child { flex-basis: 100%; font-size: .8125rem }

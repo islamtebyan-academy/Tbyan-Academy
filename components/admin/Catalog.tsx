@@ -87,7 +87,6 @@ export default async function Catalog({ locale, kind, filters }: {
             const action = courses ? deleteCourse : deleteArticle;
             return (
               <article className="portal-panel admin-item" key={row.id}>
-                <h2><bdi>{name}</bdi></h2>
                 <div className="admin-cover">
                   {row.image_url && /^(https:\/\/|\/[^/])/.test(row.image_url)
                     ? <Image src={row.image_url} alt="" fill unoptimized={row.image_url.startsWith('https://')}
@@ -95,6 +94,7 @@ export default async function Catalog({ locale, kind, filters }: {
                     : <Icon size={44} aria-hidden/>}
                   <span className="portal-state" data-state={published ? 'active' : 'inactive'}>{tabs[published ? 1 : 2][1]}</span>
                 </div>
+                <h2><bdi>{name}</bdi></h2>
                 <div className="admin-item-info">
                   {description && <p className="line-clamp-3">{description}</p>}
                   <div className="admin-item-meta portal-sub">
