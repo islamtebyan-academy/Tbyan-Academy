@@ -4,7 +4,6 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
 import { Cormorant_Garamond, Plus_Jakarta_Sans, Cairo } from 'next/font/google';
 import { locales } from '@/i18n';
-import { GOOGLE_ADS_ID } from '@/lib/gtag';
 import { BRAND_NAME, SITE_ORIGIN, normalizeLocale } from '@/lib/seo';
 import '../globals.css';
 
@@ -79,42 +78,8 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
     ? cairo.variable
     : `${cormorantGaramond.variable} ${plusJakartaUi.variable}`;
 
-  const gaId = process.env.NEXT_PUBLIC_GA_ID?.trim();
-  const extraGaConfig =
-    gaId && gaId !== GOOGLE_ADS_ID ? `\n  gtag('config', '${gaId}');` : '';
-
-  const googleTagInitScript = `
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  window.gtag = gtag;
-  gtag('js', new Date());
-  gtag('config', '${GOOGLE_ADS_ID}');${extraGaConfig}
-  function gtag_report_conversion(url) {
-    void url;
-    var now = Date.now();
-    if (now - (window.__tebyanLastWaConv || 0) < 1000) return;
-    window.__tebyanLastWaConv = now;
-    gtag('event', 'conversion', {
-      'send_to': 'AW-18440732535/PqGrCKXtsoEdEPf-nNlE',
-      'transport_type': 'beacon'
-    });
-  }
-  window.gtag_report_conversion = gtag_report_conversion;
-`;
-
   return (
     <html lang={locale} dir={direction} className={fontClasses}>
-      <head>
-        {/* Single Google tag (gtag.js) for Google Ads AW-18440732535 */}
-        <script
-          async
-          src={`https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ADS_ID}`}
-        />
-        <script
-          id="google-tag-init"
-          dangerouslySetInnerHTML={{ __html: googleTagInitScript }}
-        />
-      </head>
       <body className="bg-ivory text-ink min-h-screen flex flex-col justify-between selection:bg-gold/20 selection:text-gold-muted antialiased">
         <NextIntlClientProvider messages={messages}>
           {children}

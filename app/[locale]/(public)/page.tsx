@@ -1,3 +1,5 @@
+import { getTuition } from '@/lib/public-content';
+import { publicTestimonials } from '@/lib/testimonials';
 import React from 'react';
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
@@ -53,14 +55,15 @@ export default async function HomePage({ params }: HomePageProps) {
   // Set the locale for static rendering optimization
   setRequestLocale(locale);
 
-  // Fetch content settings from Supabase
+  const tuitionPromise = getTuition();
   const settings: Record<string, Record<string, string | undefined> | undefined> = {};
 
   try {
     const supabase = createStaticClient();
     const { data: dbSettings } = await supabase
       .from('settings')
-      .select('*');
+      .select('key,value')
+      .abortSignal(AbortSignal.timeout(4000));
 
     if (dbSettings) {
       dbSettings.forEach((s) => {
@@ -71,6 +74,7 @@ export default async function HomePage({ params }: HomePageProps) {
     console.error('Error loading homepage settings from Supabase:', error);
   }
 
+  const tuition = await tuitionPromise;
   const stripAr = (v?: string) =>
     typeof v === 'string' && locale === 'ar'
       ? v.replace(/[\u0640\u064B-\u065F\u0670]/g, '')
@@ -227,36 +231,13 @@ export default async function HomePage({ params }: HomePageProps) {
         teacher3Ijazah2={getSetting('teacher3_ijazah2')}
         teacher3Image={getSetting('teacher3_image')}
       />
-      {(() => {
-        const testimonialsActiveIdsStr = getSetting('testimonials_active_ids');
-        let activeTestimonialIds = [1, 2, 3, 4, 5, 6];
-        if (testimonialsActiveIdsStr) {
-          const parsedIds = testimonialsActiveIdsStr
-            .split(',')
-            .map((id: string) => parseInt(id.trim(), 10))
-            .filter(Number.isInteger);
-          if (parsedIds.length > 0) {
-            activeTestimonialIds = parsedIds;
-          }
-        }
-
-        const dynamicTestimonialsList = activeTestimonialIds.map((id: number) => ({
-          name: getSetting(`testimonial${id}_name`),
-          role: getSetting(`testimonial${id}_role`),
-          persona: getSetting(`testimonial${id}_persona`),
-          quote: getSetting(`testimonial${id}_quote`),
-        }));
-
-        return (
-          <Testimonials 
-            tagOverride={getSetting('testimonials_tag')}
-            titleOverride={getSetting('testimonials_title')}
-            subtitleOverride={getSetting('testimonials_subtitle')}
-            testimonialsList={dynamicTestimonialsList}
-          />
-        );
-      })()}
-      <PricingTeaser 
+      <Testimonials
+        tagOverride={getSetting('testimonials_tag')}
+        titleOverride={getSetting('testimonials_title')}
+        subtitleOverride={getSetting('testimonials_subtitle')}
+        testimonialsList={publicTestimonials(getSetting)}
+      />
+      <PricingTeaser tuition={tuition}
         titleOverride={getSetting('pricing_teaser_title')}
         subtitleOverride={getSetting('pricing_teaser_subtitle')}
         trialRefundPolicyTitleOverride={getSetting('pricing_teaser_trial_refund_policy_title')}
@@ -267,27 +248,18 @@ export default async function HomePage({ params }: HomePageProps) {
         pricingPlan1Feat2={getSetting('pricing_plan1_feat2')}
         pricingPlan1Feat3={getSetting('pricing_plan1_feat3')}
         pricingPlan1Feat4={getSetting('pricing_plan1_feat4')}
-        pricingPlan1Price30={getSetting('pricing_plan1_price_30')}
-        pricingPlan1Price45={getSetting('pricing_plan1_price_45')}
-        pricingPlan1Price60={getSetting('pricing_plan1_price_60')}
         pricingPlan2Name={getSetting('pricing_plan2_name')}
         pricingPlan2Desc={getSetting('pricing_plan2_desc')}
         pricingPlan2Feat1={getSetting('pricing_plan2_feat1')}
         pricingPlan2Feat2={getSetting('pricing_plan2_feat2')}
         pricingPlan2Feat3={getSetting('pricing_plan2_feat3')}
         pricingPlan2Feat4={getSetting('pricing_plan2_feat4')}
-        pricingPlan2Price30={getSetting('pricing_plan2_price_30')}
-        pricingPlan2Price45={getSetting('pricing_plan2_price_45')}
-        pricingPlan2Price60={getSetting('pricing_plan2_price_60')}
         pricingPlan3Name={getSetting('pricing_plan3_name')}
         pricingPlan3Desc={getSetting('pricing_plan3_desc')}
         pricingPlan3Feat1={getSetting('pricing_plan3_feat1')}
         pricingPlan3Feat2={getSetting('pricing_plan3_feat2')}
         pricingPlan3Feat3={getSetting('pricing_plan3_feat3')}
         pricingPlan3Feat4={getSetting('pricing_plan3_feat4')}
-        pricingPlan3Price30={getSetting('pricing_plan3_price_30')}
-        pricingPlan3Price45={getSetting('pricing_plan3_price_45')}
-        pricingPlan3Price60={getSetting('pricing_plan3_price_60')}
       />
       <HowItWorks 
         tagOverride={getSetting('how_it_works_tag')}

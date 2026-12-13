@@ -3,13 +3,16 @@ import type { NextConfig } from 'next';
 
 const withNextIntl = createNextIntlPlugin('./i18n.ts');
 
+// Webpack's development runtime uses eval. Keep it out of production builds.
+const devScripts = process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : '';
+
 const contentSecurityPolicy = [
   "default-src 'self'",
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
   "object-src 'none'",
-  "script-src 'self' 'unsafe-inline' https://*.googletagmanager.com https://*.google-analytics.com https://*.doubleclick.net https://*.googleadservices.com https://www.google.com",
+  `script-src 'self' 'unsafe-inline'${devScripts} https://*.googletagmanager.com https://*.google-analytics.com https://*.doubleclick.net https://*.googleadservices.com https://www.google.com`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",

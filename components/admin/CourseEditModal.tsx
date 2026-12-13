@@ -1,27 +1,30 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import type { CourseEntry } from '@/lib/catalog-types';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { 
-  X, 
-  Settings, 
-  FileText, 
-  Globe, 
-  Check, 
+import {
+  X,
+  Settings,
+  FileText,
+  Globe,
+  Check,
   HelpCircle,
   Loader2
 } from 'lucide-react';
 import { saveCourse } from '@/app/actions/courses';
 
 interface CourseEditModalProps {
-  selectedCourse: any;
+  selectedCourse: CourseEntry | null;
   isNew: boolean;
   locale: string;
+  returnUrl: string;
   initialTab?: 'general' | 'content';
 }
 
-export default function CourseEditModal({ selectedCourse, isNew, locale, initialTab }: CourseEditModalProps) {
+export default function CourseEditModal({ selectedCourse, isNew, locale, returnUrl, initialTab }: CourseEditModalProps) {
   const router = useRouter();
   const isRtl = locale === 'ar';
   const [activeTab, setActiveTab] = useState<'general' | 'content'>(initialTab || 'general');
@@ -29,8 +32,6 @@ export default function CourseEditModal({ selectedCourse, isNew, locale, initial
   const [pending, setPending] = useState(false);
   const [previewUrl, setPreviewUrl] = React.useState<string | null>(selectedCourse?.image_url || null);
   const [imageSelected, setImageSelected] = useState(false);
-  const [currentStep, setCurrentStep] = useState(0);
-  const [closedLocally, setClosedLocally] = useState(false);
 
   // Outcomes state initialization
   const [outcomes, setOutcomes] = useState<{
@@ -42,8 +43,8 @@ export default function CourseEditModal({ selectedCourse, isNew, locale, initial
     const enOut = selectedCourse?.outcomes?.en || [];
     const frOut = selectedCourse?.outcomes?.fr || [];
     const maxLen = Math.max(arOut.length, enOut.length, frOut.length);
-    
-    const initial: any[] = [];
+
+    const initial = [];
     for (let i = 0; i < maxLen; i++) {
       initial.push({
         ar: { title: arOut[i]?.title || '', desc: arOut[i]?.desc || '' },
@@ -51,7 +52,7 @@ export default function CourseEditModal({ selectedCourse, isNew, locale, initial
         fr: { title: frOut[i]?.title || '', desc: frOut[i]?.desc || '' }
       });
     }
-    
+
     if (initial.length === 0) {
       initial.push({
         ar: { title: '', desc: '' },
@@ -72,8 +73,8 @@ export default function CourseEditModal({ selectedCourse, isNew, locale, initial
     const enPlan = selectedCourse?.study_plan?.en || [];
     const frPlan = selectedCourse?.study_plan?.fr || [];
     const maxLen = Math.max(arPlan.length, enPlan.length, frPlan.length);
-    
-    const initial: any[] = [];
+
+    const initial = [];
     for (let i = 0; i < maxLen; i++) {
       initial.push({
         ar: { title: arPlan[i]?.title || '', desc: arPlan[i]?.desc || '' },
@@ -81,7 +82,7 @@ export default function CourseEditModal({ selectedCourse, isNew, locale, initial
         fr: { title: frPlan[i]?.title || '', desc: frPlan[i]?.desc || '' }
       });
     }
-    
+
     if (initial.length === 0) {
       initial.push({
         ar: { title: '', desc: '' },
@@ -94,41 +95,24 @@ export default function CourseEditModal({ selectedCourse, isNew, locale, initial
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    if (file && file.size > 4 * 1024 * 1024) {
+      e.target.value = '';
+      setPreviewUrl(selectedCourse?.image_url || null);
+      setImageSelected(false);
+      setError(isRtl ? 'اختر صورة حتى 4 ميجابايت.' : 'Choose an image up to 4 MB.');
+      return;
+    }
     if (file) {
+      setError(null);
       const url = URL.createObjectURL(file);
       setPreviewUrl(url);
       setImageSelected(true);
     }
   };
 
-  // Setup animated progress steps during save
-  useEffect(() => {
-    if (!pending) {
-      setCurrentStep(0);
-      return;
-    }
-
-    if (imageSelected) {
-      // Step 0: Optimize (duration: 1.2s)
-      // Step 1: Upload (duration: 2.0s)
-      // Step 2: Save database
-      const t1 = setTimeout(() => {
-        setCurrentStep(1);
-      }, 1200);
-
-      const t2 = setTimeout(() => {
-        setCurrentStep(2);
-      }, 3200);
-
-      return () => {
-        clearTimeout(t1);
-        clearTimeout(t2);
-      };
-    } else {
-      // No image, start directly at step 0 (Save database)
-      setCurrentStep(0);
-    }
-  }, [pending, imageSelected]);
+  useEffect(() => () => {
+    if (previewUrl?.startsWith('blob:')) URL.revokeObjectURL(previewUrl);
+  }, [previewUrl]);
 
   // Helper to convert DB arrays/JSON back to textarea line items
   const getWhatYouLearnString = (lang: string) => {
@@ -136,15 +120,6 @@ export default function CourseEditModal({ selectedCourse, isNew, locale, initial
     const arr = selectedCourse.what_you_learn[lang];
     if (Array.isArray(arr)) {
       return arr.join('\n');
-    }
-    return '';
-  };
-
-  const getKeyValueString = (fieldKey: 'outcomes' | 'study_plan', lang: string) => {
-    if (!selectedCourse?.[fieldKey]?.[lang]) return '';
-    const arr = selectedCourse[fieldKey][lang];
-    if (Array.isArray(arr)) {
-      return arr.map((item: any) => `${item.title || ''} | ${item.desc || ''}`).join('\n');
     }
     return '';
   };
@@ -162,48 +137,31 @@ export default function CourseEditModal({ selectedCourse, isNew, locale, initial
         setError(result.error);
         setPending(false);
       } else {
-        // Success: hide instantly locally for premium feedback feel
-        setClosedLocally(true);
-        router.push(`/${locale}/portal/courses`);
-        router.refresh();
+        router.replace(returnUrl);
       }
-    } catch (err: any) {
-      setError(err?.message || 'Something went wrong');
+    } catch {
+      setError(isRtl ? 'تعذّر حفظ التعديلات.' : 'Unable to save changes.');
       setPending(false);
     }
   };
 
-  if (closedLocally) return null;
 
   return (
-    <div className={`fixed top-0 bottom-0 z-30 flex items-center justify-center p-0 bg-[#0d1624]/75 backdrop-blur-md animate-fade-in ${
-      isRtl 
-        ? 'right-0 md:right-68 lg:right-76 left-0' 
-        : 'left-0 md:left-68 lg:left-76 right-0'
-    }`}>
-      {/* Backdrop dismiss */}
-      <Link 
-        href={`/${locale}/portal/courses`}
-        className="absolute inset-0 cursor-default"
-      />
-
-      {/* Modal Panel taking full remaining screen space with padding */}
-      <div className="w-full h-full bg-gradient-to-b from-white to-[#FDFAF3] rounded-none relative flex flex-col text-start overflow-hidden animate-fade-up pattern-overlay">
+    <div className="portal-panel admin-editor" aria-busy={pending}>
         {/* Top Accent Gold Bar */}
         <div className="absolute top-0 left-0 right-0 h-[3.5px] bg-gradient-to-r from-gold-muted/20 via-gold-hi to-gold-muted/20 opacity-80 z-20" />
 
         {/* 1. Header (Static) */}
         <div className="flex items-center justify-between p-6 md:p-8 border-b border-gold/15 bg-white relative z-10 shrink-0">
           <div>
-            <h3 className="text-xl font-bold text-midnight font-primary flex items-center gap-2.5">
+            <h1 className="text-xl font-bold text-midnight font-primary flex items-center gap-2.5">
               <span>{isNew ? (isRtl ? 'إضافة كورس جديد للمنصة' : 'Create New Course') : (isRtl ? 'تعديل بيانات الكورس' : 'Edit Course Details')}</span>
-            </h3>
-            <p className="text-[10px] text-gold uppercase tracking-widest font-bold font-mono mt-0.5">
-              {isNew ? (isRtl ? 'مسودة كورس جديدة' : 'Syllabus Scaffolding') : `ID: ${selectedCourse.id.substring(0, 8)}...`}
-            </p>
+            </h1>
+
           </div>
           <Link
-            href={`/${locale}/portal/courses`}
+            href={returnUrl}
+            aria-label={isRtl ? 'إغلاق' : 'Close'}
             className="w-9 h-9 rounded-full bg-gold/5 border border-gold/20 hover:bg-gold/10 flex items-center justify-center text-stone hover:text-midnight transition-colors"
           >
             <X size={16} />
@@ -215,6 +173,7 @@ export default function CourseEditModal({ selectedCourse, isNew, locale, initial
           <button
             type="button"
             onClick={() => setActiveTab('general')}
+            aria-pressed={activeTab === 'general'}
             className={`flex items-center gap-2 py-4 px-4 text-xs font-bold font-ui transition-all border-b-2 -mb-[1px] ${
               activeTab === 'general'
                 ? 'border-gold text-gold-hi'
@@ -227,6 +186,7 @@ export default function CourseEditModal({ selectedCourse, isNew, locale, initial
           <button
             type="button"
             onClick={() => setActiveTab('content')}
+            aria-pressed={activeTab === 'content'}
             className={`flex items-center gap-2 py-4 px-4 text-xs font-bold font-ui transition-all border-b-2 -mb-[1px] ${
               activeTab === 'content'
                 ? 'border-gold text-gold-hi'
@@ -247,14 +207,21 @@ export default function CourseEditModal({ selectedCourse, isNew, locale, initial
         )}
 
         {/* Form Wrap */}
-        <form onSubmit={handleSubmit} encType="multipart/form-data" className="flex-grow flex flex-col min-h-0 relative z-10">
+        <form onSubmit={handleSubmit} onInvalid={event => {
+          const input = event.target as HTMLInputElement;
+          if (input.closest('.hidden')) {
+            event.preventDefault();
+            setActiveTab('general');
+            requestAnimationFrame(() => input.focus());
+          }
+        }} encType="multipart/form-data" className="flex-grow flex flex-col min-h-0 relative z-10">
           {selectedCourse && <input type="hidden" name="courseId" value={selectedCourse.id} />}
           <input type="hidden" name="locale" value={locale} />
           {selectedCourse?.image_url && <input type="hidden" name="existingImageUrl" value={selectedCourse.image_url} />}
 
           {/* 3. Form Body (Scrollable & Scrollbar-free) */}
-          <div className="flex-grow overflow-y-auto no-scrollbar p-6 md:p-8 space-y-6">
-            
+          <div className="flex-grow overflow-y-auto p-6 md:p-8 space-y-6">
+
             {/* --- TAB A: General Settings --- */}
             <div className={activeTab === 'general' ? 'space-y-6' : 'hidden'}>
               {/* Basic Route / Slug & Status */}
@@ -481,7 +448,7 @@ export default function CourseEditModal({ selectedCourse, isNew, locale, initial
                 <div className="flex items-center gap-4 bg-[#FDFAF3]/30 p-4 border border-gold/10 rounded-2xl">
                   {previewUrl && (
                     <div className="relative w-16 h-16 rounded-xl overflow-hidden shrink-0 border border-gold/20 shadow-inner bg-white">
-                      <img src={previewUrl} alt="Thumbnail" className="w-full h-full object-cover" />
+                      <Image unoptimized width={64} height={64} src={previewUrl} alt="Thumbnail" className="w-full h-full object-cover" />
                       {imageSelected && (
                         <div className="absolute inset-0 bg-gold/10 flex items-center justify-center backdrop-blur-[0.5px]">
                           <span className="bg-gold text-midnight text-[8px] font-bold px-1.5 py-0.5 rounded shadow-sm">
@@ -491,18 +458,18 @@ export default function CourseEditModal({ selectedCourse, isNew, locale, initial
                       )}
                     </div>
                   )}
-                  <div className="flex-grow space-y-1">
+                  <div className="min-w-0 flex-grow space-y-1">
                     <input
                       type="file"
                       id="imageFile"
                       name="imageFile"
-                      accept="image/*"
+                      accept="image/jpeg,image/png,image/webp,image/avif"
                       onChange={handleImageChange}
                       title={isRtl ? 'صورة الكورس أو البرنامج' : 'Course Thumbnail Image'}
                       className="w-full text-xs text-stone/65 file:bg-gold/15 file:hover:bg-gold/20 file:border-none file:text-gold-hi file:px-3 file:py-1.5 file:rounded-lg file:mr-3 file:font-semibold file:cursor-pointer focus:outline-none font-ui"
                     />
                     <span className="block text-[9px] text-stone/45 font-ui">
-                      {imageSelected 
+                      {imageSelected
                         ? (isRtl ? 'تم اختيار الصورة وجاهزة للحفظ والرفع تلقائياً' : 'Image selected and ready for upload.')
                         : (isRtl ? 'يفضل مقاس 1200x800 بكسل' : 'Recommended resolution: 1200x800px')
                       }
@@ -544,7 +511,7 @@ export default function CourseEditModal({ selectedCourse, isNew, locale, initial
 
             {/* --- TAB B: Page Content --- */}
             <div className={activeTab === 'content' ? 'space-y-6' : 'hidden'}>
-              
+
               {/* Info alert about syntax formatting */}
               <div className="bg-[#FDFAF3] border border-gold-hi/20 rounded-2xl p-4 text-xs leading-relaxed text-[#3A332A] font-ui space-y-2 text-start">
                 <div className="font-bold text-gold-hi flex items-center gap-1.5">
@@ -552,13 +519,13 @@ export default function CourseEditModal({ selectedCourse, isNew, locale, initial
                   <span>{isRtl ? 'توجيهات تنسيق المحتوى التفصيلي' : 'Formatting Guidelines'}</span>
                 </div>
                 <p>
-                  {isRtl 
-                    ? '1. سكاشن (ماذا ستتعلم): اكتب كل نقطة في سطر منفصل.' 
+                  {isRtl
+                    ? '1. سكاشن (ماذا ستتعلم): اكتب كل نقطة في سطر منفصل.'
                     : '1. What you learn: Type each bullet point on a separate line.'}
                 </p>
                 <p>
-                  {isRtl 
-                    ? '2. سكاشن (المخرجات التعليمية) و(الخطة الدراسية): اكتبها بتنسيق "العنوان الرئيسي | الشرح التفصيلي" (كل عنوان وشرح في سطر منفصل يفصل بينهما الرمز |).' 
+                  {isRtl
+                    ? '2. سكاشن (المخرجات التعليمية) و(الخطة الدراسية): اكتبها بتنسيق "العنوان الرئيسي | الشرح التفصيلي" (كل عنوان وشرح في سطر منفصل يفصل بينهما الرمز |).'
                     : '2. Outcomes & Study Plan: Use the format "Title | Description", writing one item per line (separated by the | symbol).'}
                 </p>
                 <div className="font-mono bg-white border border-gold/10 p-2 rounded-lg text-[10px] text-stone/75 select-all">
@@ -930,7 +897,7 @@ export default function CourseEditModal({ selectedCourse, isNew, locale, initial
               )}
             </div>
             <Link
-              href={`/${locale}/portal/courses`}
+              href={returnUrl}
               className="px-6 py-3.5 bg-gold-muted/5 hover:bg-gold-muted/10 text-stone border border-gold-muted/15 rounded-xl text-xs font-semibold text-center transition-colors font-ui"
             >
               {isRtl ? 'إلغاء' : 'Cancel'}
@@ -938,86 +905,7 @@ export default function CourseEditModal({ selectedCourse, isNew, locale, initial
           </div>
         </form>
 
-        {/* Premium Step-by-Step Loading Overlay */}
-        {pending && (
-          <div className="absolute inset-0 z-50 flex flex-col items-center justify-center p-6 bg-[#0d1624]/90 backdrop-blur-md animate-fade-in font-ui text-center">
-            <div className="max-w-xs w-full space-y-6">
-              <Loader2 className="animate-spin text-gold w-12 h-12 mx-auto" />
-              
-              <div className="space-y-1">
-                <h4 className="text-sm font-bold text-white uppercase tracking-wider font-primary">
-                  {isRtl ? 'جاري حفظ البيانات وتحديث الموقع' : 'Saving Changes & Updating Catalog'}
-                </h4>
-                <p className="text-[10px] text-gold uppercase font-mono tracking-widest">
-                  {isRtl ? 'منصة تعليم التبيان' : 'Tebyan Academy Cms'}
-                </p>
-              </div>
-
-              {/* Step Indicators */}
-              <div className="bg-white/5 border border-white/10 rounded-2xl p-4 text-start space-y-3">
-                {imageSelected ? (
-                  <>
-                    {/* Step 1: Optimize */}
-                    <div className="flex items-center gap-2 text-xs">
-                      <div className={`w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-bold ${
-                        currentStep > 0 
-                          ? 'bg-gold text-midnight' 
-                          : currentStep === 0 
-                            ? 'bg-gold/20 text-gold animate-pulse border border-gold/40' 
-                            : 'bg-white/10 text-white/40'
-                      }`}>
-                        {currentStep > 0 ? '✓' : '1'}
-                      </div>
-                      <span className={currentStep === 0 ? 'text-gold font-semibold' : currentStep > 0 ? 'text-white/60' : 'text-white/40'}>
-                        {isRtl ? 'جاري معالجة وتحسين الصورة...' : 'Compressing & optimizing image...'}
-                      </span>
-                    </div>
-
-                    {/* Step 2: Upload */}
-                    <div className="flex items-center gap-2 text-xs">
-                      <div className={`w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-bold ${
-                        currentStep > 1 
-                          ? 'bg-gold text-midnight' 
-                          : currentStep === 1 
-                            ? 'bg-gold/20 text-gold animate-pulse border border-gold/40' 
-                            : 'bg-white/10 text-white/40'
-                      }`}>
-                        {currentStep > 1 ? '✓' : '2'}
-                      </div>
-                      <span className={currentStep === 1 ? 'text-gold font-semibold' : currentStep > 1 ? 'text-white/60' : 'text-white/40'}>
-                        {isRtl ? 'جاري رفع الملف إلى التخزين السحابي...' : 'Uploading image to cloud storage...'}
-                      </span>
-                    </div>
-
-                    {/* Step 3: Database Save */}
-                    <div className="flex items-center gap-2 text-xs">
-                      <div className={`w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-bold ${
-                        currentStep === 2 
-                          ? 'bg-gold/20 text-gold animate-pulse border border-gold/40' 
-                          : 'bg-white/10 text-white/40'
-                      }`}>
-                        {currentStep === 2 ? '●' : '3'}
-                      </div>
-                      <span className={currentStep === 2 ? 'text-gold font-semibold' : 'text-white/40'}>
-                        {isRtl ? 'جاري حفظ التعديلات في قاعدة البيانات...' : 'Saving database records...'}
-                      </span>
-                    </div>
-                  </>
-                ) : (
-                  <div className="flex items-center gap-2 text-xs">
-                    <div className="w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-bold bg-gold/20 text-gold animate-pulse border border-gold/40">
-                      ●
-                    </div>
-                    <span className="text-gold font-semibold">
-                      {isRtl ? 'جاري حفظ التعديلات في قاعدة البيانات...' : 'Saving database records...'}
-                    </span>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
+        {pending && <div role="status" className="admin-saving"><Loader2 className="animate-spin" size={24}/>{isRtl ? 'جارٍ حفظ التعديلات…' : 'Saving changes…'}</div>}
     </div>
   );
 }

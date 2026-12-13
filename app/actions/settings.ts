@@ -1,101 +1,68 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
-import { createClient } from '@/lib/supabase/server';
+import { parsePrice, priceKeys } from '@/lib/pricing';
+import { revalidatePath, updateTag } from 'next/cache';
+import { getAdminSession } from '@/lib/admin-session';
+import { storeImage } from '@/lib/portal-media';
+import { translate } from '@/lib/portal';
 
 export async function saveSettings(formData: FormData) {
-  const supabase = await createClient();
-
-  // 1. Verify auth
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) {
-    return { error: 'Unauthorized.' };
-  }
-
-  const locale = formData.get('locale') as string || 'en';
-
-  // We will iterate through keys submitted in formData
-  const keys = Array.from(formData.keys()).filter(
-    (k) => !k.startsWith('$') && k !== 'locale'
-  );
-
-  // Group fields by setting key. Fields are named like: "keyName__locale" (e.g. "hero_tagline__ar")
-  const groupedData: Record<string, Record<string, string>> = {};
-
-  for (const field of keys) {
-    if (field.includes('__')) {
-      const [keyName, lang] = field.split('__');
-      if (!groupedData[keyName]) {
-        groupedData[keyName] = {};
-      }
-      
-      const val = formData.get(field);
-      
-      if (val instanceof File) {
-        if (val.size > 0 && val.type.startsWith('image/')) {
-          // Generate unique filename
-          const cleanName = val.name.replace(/[^a-zA-Z0-9.]/g, '_');
-          const fileName = `${Date.now()}_${cleanName}`;
-
-          // Upload to storage
-          const { error: uploadError } = await supabase.storage
-            .from('media')
-            .upload(`uploads/${fileName}`, val, {
-              cacheControl: '3600',
-              upsert: true
-            });
-
-          if (uploadError) {
-            console.error("Upload error inside settings save:", uploadError);
-            return { error: `Failed to upload image: ${uploadError.message}` };
-          }
-
-          // Get public URL
-          const { data: { publicUrl } } = supabase.storage
-            .from('media')
-            .getPublicUrl(`uploads/${fileName}`);
-
-          groupedData[keyName][lang] = publicUrl;
-        }
-      } else if (val !== undefined && val !== null && val.trim() !== '') {
-        groupedData[keyName][lang] = val;
-      }
+  const session = await getAdminSession();
+  if (!session) return { error: 'Unauthorized.' };
+  const locale = String(formData.get('locale') || 'en');
+  const t = translate(locale);
+  const failed = { error: t('تعذّر حفظ القسم. حدّث الصفحة وحاول مرة أخرى.', 'Cannot save the section. Reload and try again.', 'Enregistrement impossible. Actualisez et réessayez.') };
+  const grouped = new Map<string, Record<string, string>>();
+  const languages = new Set<string>();
+  for (const [field, value] of formData) {
+    if (field === 'locale' || field.startsWith('$')) continue;
+    const match = /^([a-zA-Z][\w-]{0,119})__(ar|en|fr)$/.exec(field);
+    if (!match) continue;
+    const [, key, lang] = match;
+    if (priceKeys.includes(key)) {
+      const amount = parsePrice(value);
+      if (!amount) return { error: t('أدخل سعرًا موجبًا بالدولار بمنزلتين عشريتين كحد أقصى.', 'Use a positive USD price with up to two decimal places.', 'Indiquez un prix positif en dollars avec deux décimales maximum.') };
+      const price = String(amount);
+      grouped.set(key, { ar: price, en: price, fr: price });
+      for (const language of ['ar','en','fr']) languages.add(language);
+      continue;
     }
-  }
-
-  // Upsert each key/value into database
-  for (const [keyName, langObj] of Object.entries(groupedData)) {
-    // 1. Fetch existing value from DB
-    const { data: existing } = await supabase
-      .from('settings')
-      .select('value')
-      .eq('key', keyName)
-      .single();
-
-    const mergedValue = {
-      ...(existing?.value || {}),
-      ...langObj
-    };
-
-    const { error } = await supabase
-      .from('settings')
-      .upsert({
-        key: keyName,
-        value: mergedValue,
-        updated_at: new Date().toISOString()
-      });
-
-    if (error) {
-      return { error: `Failed to save ${keyName}: ${error.message}` };
+    let text: string;
+    if (value instanceof File) {
+      if (!value.size) continue;
+      const result = await storeImage(session.db, value, locale, 'uploads');
+      if (!result.url) return { error: result.error || failed.error };
+      text = result.url;
+    } else {
+      if (!value.trim() && !/^testimonial\d+_(name|role|persona|quote)$/.test(key)) continue;
+      text = value;
     }
+    grouped.set(key, { ...grouped.get(key), [lang]: text });
+    languages.add(lang);
   }
 
-  // Revalidate public layouts/pages
-  revalidatePath(`/${locale}`);
-  revalidatePath(`/${locale}/about`);
-  revalidatePath(`/${locale}/teachers`);
-  revalidatePath(`/${locale}/teachers/[slug]`);
-  
+  const keys = [...grouped.keys()];
+  if (!keys.length) return { error: t('لا توجد قيم للحفظ.', 'No values to save.', 'Aucune valeur à enregistrer.') };
+  const { data, error } = await session.db.from('settings').select('key,value').in('key', keys);
+  if (error) return failed;
+  const previous = new Map(data.map(row => [row.key, row.value]));
+  const updated = new Date().toISOString();
+  const rows = keys.map(key => ({ key, value: { ...previous.get(key), ...grouped.get(key) }, updated_at: updated }));
+  const { error: writeError } = await session.db.from('settings').upsert(rows, { onConflict: 'key' });
+  if (writeError) return failed;
+
+  const pricesChanged = keys.some(key => priceKeys.includes(key));
+  if (pricesChanged) updateTag('academy-tuition');
+  for (const lang of languages) {
+    if (pricesChanged) revalidatePath('/' + lang + '/book');
+    revalidatePath('/' + lang);
+    if (keys.some(key => key.startsWith('footer_'))) revalidatePath('/' + lang, 'layout');
+    if (keys.some(key => key.startsWith('about_'))) revalidatePath('/' + lang + '/about');
+    if (keys.some(key => key.startsWith('teacher'))) {
+      revalidatePath('/' + lang + '/teachers');
+      revalidatePath('/' + lang + '/teachers/[slug]', 'page');
+    }
+    if (keys.some(key => key.startsWith('pricing'))) revalidatePath('/' + lang + '/pricing');
+  }
   return { success: true };
 }
-

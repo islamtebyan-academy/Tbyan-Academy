@@ -1,0 +1,102 @@
+.portal-actions, .portal-follow, .portal-follow strong, .admin-tabs, .admin-tabs > * {
+  display: flex; align-items: center; flex-wrap: wrap; gap: .625rem;
+}
+.portal-follow {
+  background: linear-gradient(110deg,#fff3cd,#ffdc82); border-inline-start: 4px solid var(--amber);
+  border-radius: .5rem; padding: .875rem var(--space); font-weight: 600;
+}
+.portal-follow span { flex: 1 1 18rem }
+.portal-follow bdi { display: inline-block }
+.portal-follow strong { color: var(--accent) }
+.portal-follow:hover strong { text-decoration: underline }
+[dir=rtl] .portal-follow strong svg { transform: scaleX(-1) }
+.portal-button.danger { color: var(--ruby); border-color: #e13234; background:#fff7f4 }
+.portal-button.danger:not(:disabled):hover { background: var(--ruby); color:white; border-color: var(--ruby) }
+.admin-confirm { max-width: 26rem; padding: var(--space); overflow-wrap: anywhere }
+.admin-confirm h3, .admin-item h2, .admin-form h2 { font-size: 1.1875rem; font-weight: 700 }
+.admin-confirm p { margin-block: 1rem }
+.admin-confirm .portal-actions { justify-content: flex-end }
+.admin-tabs { gap: .375rem }
+.admin-tabs > * {
+  min-height: 44px; border-radius: .5rem; padding: .5rem .875rem;
+  font-size: .925rem; font-weight: 600; color: var(--muted); justify-content: center;
+}
+.admin-tabs > *:hover { background: var(--color-parchment) }
+.admin-tabs [aria-current], .admin-tabs [aria-pressed=true] { background: var(--color-navy); color: white }
+.admin-item, .admin-profile {
+  display: grid; align-items: center; padding: var(--space); gap: 1.25rem;
+  grid-template-columns: 8rem minmax(0,1fr) auto; overflow-wrap: anywhere;
+}
+.admin-item + .admin-item, .admin-profile + .admin-profile { border-top: 1px solid var(--line) }
+.admin-cover { background: var(--color-parchment); color: var(--accent); display: grid; place-items: center; aspect-ratio: 4/3; border-radius: .625rem; overflow: hidden }
+.admin-cover img { width: 100%; height: 100%; object-fit: cover }
+.admin-item-info { display: grid; gap: .3rem }
+.admin-item-info > bdi { justify-self: start }
+.admin-item-actions { gap: .5rem }
+.admin-item-actions .portal-button { min-width: 44px; padding-inline: .75rem }
+.admin-editor { position: relative; display: flex; flex-direction: column; overflow: hidden; height: calc(100dvh - 5rem); min-height: 40rem }
+.admin-editor > div:not(.admin-saving), .admin-editor form > div:last-child { flex-wrap: wrap; padding-inline: var(--space) }
+.admin-editor form > div:last-child { padding-block: .875rem }
+.admin-editor :is(button,a), .cms-editor-container button { min-height: 42px }
+.admin-editor [aria-pressed=true], .admin-editor button[type=submit], .cms-editor-container form button.bg-gold {
+  background: var(--color-navy); color: white; box-shadow: none; transform: none;
+}
+.admin-editor :is(input,textarea,select) { border-color: #978c7c }
+.admin-editor :is(input,textarea)::placeholder { color: #655e54 }
+.admin-editor, .cms-editor-container { overflow-wrap: anywhere }
+.admin-saving {
+  position: absolute; inset: 0; z-index: 20; display: flex; align-items: center;
+  justify-content: center; gap: 1rem; background: #fffefae8; font-weight: 700;
+}
+.admin-forms, .admin-gallery { display: grid; gap: var(--space); grid-template-columns: repeat(auto-fit,minmax(min(100%,21rem),1fr)); align-items: start }
+.admin-form, .admin-asset, .admin-cms-controls { display: grid; align-content: start; gap: 1rem; padding: var(--space); min-width: 0 }
+.admin-form label, .admin-cms-controls label { display: grid; gap: .375rem; font-weight: 600; min-width: 0 }
+.admin-form .portal-button { justify-self: start }
+.admin-profile { grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto }
+.admin-profile > div { display: grid; gap: .375rem }
+.admin-gallery { grid-template-columns: repeat(auto-fill,minmax(min(100%,16rem),1fr)); align-items: stretch }
+.admin-asset { gap: .625rem; padding: 1rem; overflow-wrap: anywhere }
+.admin-asset img { width: 100%; height: 10rem; object-fit: contain; background: var(--color-ivory); border-radius: .5rem }
+.admin-asset .portal-actions { justify-content: space-between }
+.admin-upload { grid-template-columns: minmax(0,1fr) auto; align-items: end }
+.admin-upload :is(p, .portal-actions) { grid-column: 1 / -1 }
+.admin-upload input[type=file] { width: 100%; padding: .5rem; font-weight: 500 }
+.admin-upload input::file-selector-button { border: none; padding: .25rem .625rem; background: var(--color-parchment); margin-inline-end: .625rem; cursor: pointer }
+.admin-cms-controls label { grid-template-columns: max-content minmax(0,22rem); align-items: center; gap: 1rem; border-top: 1px solid var(--line); padding-top: 1rem }
+.cms-editor-container form { border-color: var(--line); border-radius: .875rem; box-shadow: none }
+.cms-editor-container form > div:first-child { padding: var(--space); background: var(--panel) }
+.cms-editor-container form > div:first-child h3 { font-size: 1.2rem }
+.admin-cms-controls select { background: white; border: 1px solid #928679; border-radius: .55rem; padding: .5rem .875rem; min-width: 0; min-height: 44px }
+@container (max-width: 52rem) {
+  .admin-item { grid-template-columns: 7rem minmax(0,1fr); gap: 1rem }
+  .admin-item-actions { grid-column: 2 }
+}
+@container (max-width: 37rem) {
+  .portal-follow { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: start }
+  .portal-follow svg { margin-top: .175rem }
+  .portal-follow strong { grid-column: 2 }
+  .portal-follow bdi { display: block; font-weight: 500 }
+  .admin-item { grid-template-columns: 4rem minmax(0,1fr); align-items: start; gap: .75rem }
+  .admin-item-actions { grid-column: 1 / -1 }
+  .admin-tabs > * { padding-inline: .625rem; flex-grow: 1 }
+  .admin-profile, .admin-upload, .admin-cms-controls label { grid-template-columns: minmax(0,1fr) }
+  .admin-editor { height: auto; min-height: 0 }
+  .admin-editor form > div:last-child, .admin-editor form > div:last-child > div { flex-direction: row; flex-wrap: wrap; gap: .5rem }
+  .admin-editor form > div:last-child :is(a,button) { padding: .625rem .75rem }
+  .admin-editor form > .overflow-y-auto { padding: 1rem; overflow: visible }
+}
+@media (max-width: 1023px) { .admin-editor { height: auto } }
+@media (min-width: 64rem) and (max-height: 50rem) {
+  .portal-sidebar { padding-block: .75rem; gap: .75rem }
+  .portal-sidebar .portal-account { padding-block: .625rem }
+  .portal-sidebar .portal-nav { gap: .125rem }
+  .admin-editor { height: calc(100dvh - 6rem); min-height: 36rem }
+}
+.cms-editor-container .admin-hero { background-color: var(--color-navy) }
+.cms-editor-container .admin-hero :is(input,textarea)::placeholder { color: #e1dbc9 }
+@container (max-width: 37rem) {
+  .cms-editor-container .admin-hero { padding: 5rem 1rem 1.5rem }
+  .cms-editor-container .admin-tabs { display: grid; grid-template-columns: 1fr 1fr }
+  .cms-editor-container .admin-tabs button { line-height: 1.45; padding: .5rem; gap: .25rem; font-size: .875rem }
+  .cms-editor-container .admin-tabs button svg { display: none }
+}

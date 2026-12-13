@@ -91,7 +91,7 @@ export function markAssessmentFormSubmitted(meta?: {
  * Google Ads Assessment Form Submit conversion strictly once per real submission.
  */
 export function fireAssessmentFormConversionOnThankYou(): boolean {
-  if (typeof window === 'undefined') return false;
+  if (typeof window === 'undefined' || typeof window.gtag !== 'function') return false;
 
   let raw: string | null = null;
   try {

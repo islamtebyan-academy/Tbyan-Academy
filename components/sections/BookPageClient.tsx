@@ -1,5 +1,7 @@
 'use client';
 
+import { useBooking } from './useBooking';
+
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -26,6 +28,7 @@ import { CalendarCheckSvg } from '@/components/ui/AcademyIcons';
 import {
   COUNTRIES,
   COMMON_TIMEZONES,
+  zonesFor, suggestTimezone, internationalPhone, validPhone,
   detectCountry,
   DEFAULT_COUNTRY,
   findCountryByValue,
@@ -37,8 +40,9 @@ import {
   calculatePackageDisplay,
   formatLiveTimezoneComparison,
   toDurationMinutes,
-  type PackageId,
+  type PackageId, type Tuition, planFor,
 } from '@/lib/pricing';
+import { preferredTimes, timeLabels } from '@/lib/portal';
 import { getBookingTrackForSlug, type BookingTrack } from '@/lib/course-routing';
 import { getThankYouPath, markAssessmentFormSubmitted } from '@/lib/gtag';
 
@@ -63,6 +67,7 @@ const formSchema = z.object({
   program: z.enum(['quran', 'arabic', 'islamic']),
   frequency: z.enum(['1x', '2x', '3x']),
   duration: z.enum(['30min', '45min', '60min']),
+  preferredTime: z.enum(preferredTimes),
   timezone: z.string().min(1, 'Timezone is required'),
   genderPreference: z.enum(['any', 'male', 'female']),
   studentName: z.string().min(2, 'Name must be at least 2 characters'),
@@ -71,6 +76,8 @@ const formSchema = z.object({
   studentGoals: z.string().min(10, 'Please write a brief summary (min 10 characters)'),
   whatsapp: z.string().min(5, 'WhatsApp number is required'),
   country: z.string().min(1, 'Country is required'),
+}).refine(data => validPhone(internationalPhone(data.whatsapp, findCountryByValue(data.country) || DEFAULT_COUNTRY)), {
+  path: ['whatsapp'], message: 'Invalid WhatsApp number',
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -81,7 +88,7 @@ interface CourseContext {
   track: BookingTrack;
 }
 
-export default function BookPageClient() {
+export default function BookPageClient({ tuition }: { tuition: Tuition }) {
   const t = useTranslations('Booking');
   const locale = useLocale();
   const router = useRouter();
@@ -90,6 +97,7 @@ export default function BookPageClient() {
   const isRtl = locale === 'ar';
 
   const [currentStep, setCurrentStep] = useState(1);
+  const { failure, submitBooking } = useBooking(locale);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [country, setCountry] = useState(DEFAULT_COUNTRY);
@@ -113,6 +121,7 @@ export default function BookPageClient() {
       frequency: '2x',
       duration: '45min',
       timezone: 'UTC',
+      preferredTime: 'flexible',
       genderPreference: 'any',
       studentName: '',
       studentEmail: '',
@@ -224,12 +233,7 @@ export default function BookPageClient() {
   const selectedAge = watched.studentAge || 'adult';
   const selectedTimezone = watched.timezone || 'UTC';
 
-  const currentPlanId: PackageId =
-    selectedFrequency === '1x'
-      ? 'starter'
-      : selectedFrequency === '3x'
-        ? 'intensive'
-        : 'optimal';
+  const currentPlanId = planFor(selectedFrequency);
   const planTierNames: Record<PackageId, string> = {
     starter: isRtl ? 'الباقة الأساسية' : locale === 'fr' ? 'Formule Débutant' : 'Starter Plan',
     optimal: isRtl ? 'الباقة القياسية' : locale === 'fr' ? 'Formule Standard' : 'Optimal Plan',
@@ -249,6 +253,7 @@ export default function BookPageClient() {
           : 'mo';
 
   const planCalc = calculatePackageDisplay({
+    tuition,
     duration: toDurationMinutes(selectedDuration),
     pkgId: currentPlanId,
     billingCycle,
@@ -266,6 +271,7 @@ export default function BookPageClient() {
 
   const timezoneOptions = Array.from(
     new Set([
+      ...zonesFor(country),
       ...(detectedTz ? [detectedTz] : []),
       ...(selectedTimezone && selectedTimezone !== detectedTz ? [selectedTimezone] : []),
       ...COMMON_TIMEZONES,
@@ -276,6 +282,7 @@ export default function BookPageClient() {
     const nextCountry = findCountryByValue(e.target.value) || DEFAULT_COUNTRY;
     const prevDial = country.dial;
     setCountry(nextCountry);
+    setValue('timezone', suggestTimezone(nextCountry, getValues('timezone'), detectedTz), { shouldValidate: true });
     setValue('country', nextCountry.name, { shouldValidate: true });
     setValue(
       'whatsapp',
@@ -296,6 +303,7 @@ export default function BookPageClient() {
     if (targetStep === 3) {
       const okStep2 = await trigger([
         'timezone',
+        'preferredTime',
         'genderPreference',
         'studentName',
         'studentEmail',
@@ -319,6 +327,7 @@ export default function BookPageClient() {
     } else if (currentStep === 2) {
       const isValid = await trigger([
         'timezone',
+        'preferredTime',
         'genderPreference',
         'studentName',
         'studentEmail',
@@ -344,23 +353,12 @@ export default function BookPageClient() {
         planId: currentPlanId,
         courseId: activeCourse?.id || null,
         courseTitle: activeCourse?.title || null,
-        studyPrice: `${planCalc.amount}/${billingCycle === 'quarterly' ? 'quarter' : 'mo'} (${planCalc.perSession})`,
-        assessmentFee: '$0 (Free)',
       };
-      const response = await fetch('/api/booking', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(submissionPayload),
-      });
-      if (response.ok) {
+      if (await submitBooking(submissionPayload)) {
         markAssessmentFormSubmitted({ source: 'book_page', track: data.program });
         setIsSuccess(true);
         router.push(getThankYouPath(locale));
-      } else {
-        console.error('Booking submission failed');
       }
-    } catch (err) {
-      console.error('Error submitting booking:', err);
     } finally {
       setIsSubmitting(false);
     }
@@ -1071,12 +1069,11 @@ export default function BookPageClient() {
                                 }`}
                               >
                                 <span aria-hidden="true">{country.flag}</span>
-                                <span>{country.dial}</span>
                               </span>
                               <input
-                                type="tel"
+                                type="tel" dir="ltr" autoComplete="tel"
                                 id="book-whatsapp"
-                                placeholder="5XXXXXXXX"
+                                placeholder={country.dial + " …"}
                                 {...register('whatsapp')}
                                 className={`flex-1 min-w-0 h-full px-2.5 bg-transparent text-midnight text-[13px] border-0 focus:outline-none placeholder:text-[#4A4035]/60 ${
                                   isRtl ? 'font-noto' : 'font-dm'
@@ -1121,6 +1118,23 @@ export default function BookPageClient() {
                             </span>
                           </p>
                         )}
+
+                        <fieldset className="min-w-0">
+                          <legend className={labelClass}>
+                            {isRtl ? 'الموعد المفضّل بتوقيتك المحلي' : locale === 'fr' ? 'Créneau préféré en heure locale' : 'Preferred time in your time zone'}
+                          </legend>
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                            {preferredTimes.map(time => <label key={time} className="cursor-pointer">
+                              <input className="sr-only peer" type="radio" value={time} {...register('preferredTime')}/>
+                              <span className="flex items-center justify-center text-center min-h-10 rounded-xl border border-gold-muted/30 px-2 py-1 text-xs font-semibold text-midnight peer-checked:bg-midnight peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-gold">
+                                {timeLabels(locale)[time]}
+                              </span>
+                            </label>)}
+                          </div>
+                          <p className="mt-1.5 text-xs text-stone">
+                            {isRtl ? 'سيؤكّد المنسق الموعد معك حسب التوافر.' : locale === 'fr' ? 'Le créneau sera confirmé selon les disponibilités.' : 'Your coordinator will confirm a time based on availability.'}
+                          </p>
+                        </fieldset>
 
                         {/* Educational Goals */}
                         <div>
@@ -1227,15 +1241,18 @@ export default function BookPageClient() {
                               {t('whatsapp')}
                             </span>
                             <span className="font-bold text-midnight" dir="ltr">
-                              {watched.whatsapp || '—'}
+                              <bdi dir="ltr">{internationalPhone(watched.whatsapp || '', country) || '—'}</bdi>
                             </span>
                           </div>
                           <div className="bg-white rounded-xl p-2.5 border border-gold-muted/15">
                             <span className="block text-[10.5px] uppercase tracking-wider text-[#7A5C12] font-bold">
                               {t('countryLabel')} · {t('timeZone')}
                             </span>
-                            <span className="font-bold text-midnight truncate block">
-                              {watched.country} ({watched.timezone})
+                            <span className="font-bold text-midnight break-words block">
+                              {getCountryLabel(country,locale)} · <bdi>{watched.timezone?.replaceAll('_', ' ')}</bdi>
+                            </span>
+                            <span className="text-sm text-midnight block">
+                              {isRtl ? 'الموعد المفضّل' : locale === 'fr' ? 'Créneau préféré' : 'Preferred time'} · {timeLabels(locale)[watched.preferredTime || 'flexible']}
                             </span>
                           </div>
                         </div>
@@ -1255,6 +1272,7 @@ export default function BookPageClient() {
                   </AnimatePresence>
 
                   {/* Pinned Bottom Form Navigation Bar */}
+                  {failure && <p role="alert" className="my-3 text-sm font-semibold text-red-800">{failure}</p>}
                   <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-gold-muted/15">
                     {currentStep > 1 ? (
                       <button

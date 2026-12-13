@@ -1,7 +1,7 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
-import { createStaticClient } from '@/lib/supabase/server';
+import { pageText, getTuition } from '@/lib/public-content';
 import PricingClient from '@/components/sections/PricingClient';
 import { buildPageMetadata, normalizeLocale } from '@/lib/seo';
 import { buildBreadcrumbNode, buildOrganizationNode, serializeJsonLd } from '@/lib/schema';
@@ -46,30 +46,10 @@ export default async function PricingPage({ params }: PricingPageProps) {
   // Set the locale for static rendering optimization
   setRequestLocale(locale);
 
-  // Fetch content settings from Supabase
-  const settings: Record<string, any> = {};
-
-  try {
-    const supabase = createStaticClient();
-    const { data: dbSettings } = await supabase
-      .from('settings')
-      .select('*');
-
-    if (dbSettings) {
-      dbSettings.forEach((s) => {
-        if (locale === 'ar' && s.value && typeof s.value.ar === 'string') {
-          settings[s.key] = {
-            ...s.value,
-            ar: s.value.ar.replace(/[\u0640\u064B-\u065F\u0670]/g, ''),
-          };
-        } else {
-          settings[s.key] = s.value;
-        }
-      });
-    }
-  } catch (error) {
-    console.error('Error loading pricing page settings from Supabase:', error);
-  }
+  const [settings, tuition] = await Promise.all([
+    pageText(['pricing_plan1_name','pricing_plan2_name','pricing_plan3_name'], locale),
+    getTuition(),
+  ]);
 
   const loc = normalizeLocale(locale);
   const m = META[loc];
@@ -85,7 +65,7 @@ export default async function PricingPage({ params }: PricingPageProps) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: orgJsonLd }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: breadcrumbJsonLd }} />
-      <PricingClient settings={settings} locale={locale} />
+      <PricingClient tuition={tuition} settings={settings} locale={locale} />
     </>
   );
 }

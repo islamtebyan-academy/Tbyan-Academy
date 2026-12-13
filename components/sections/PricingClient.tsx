@@ -18,7 +18,7 @@ import {
 import { CalendarCheckSvg } from '@/components/ui/AcademyIcons';
 import ParallaxBackground from '@/components/ui/ParallaxBackground';
 import { localePath } from '@/lib/seo';
-import { PACKAGE_TO_FREQUENCY, calculatePackageDisplay } from '@/lib/pricing';
+import { PACKAGE_TO_FREQUENCY, calculatePackageDisplay, formatUsd, SESSIONS_PER_MONTH, type Tuition } from '@/lib/pricing';
 
 const fadeInUp: Variants = {
   hidden: { opacity: 0, y: 24 },
@@ -47,20 +47,20 @@ const scaleIn: Variants = {
 };
 
 interface PricingClientProps {
+  tuition: Tuition;
   settings: Record<string, Record<string, string> | undefined>;
   locale: string;
 }
 
-export default function PricingClient({ settings, locale }: PricingClientProps) {
+export default function PricingClient({ settings, locale, tuition }: PricingClientProps) {
   const isRtl = locale === 'ar';
 
   const [classDuration, setClassDuration] = useState<'30' | '45' | '60'>('30');
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'quarterly'>('monthly');
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
 
-  const getSetting = (key: string) => {
-    return settings[key]?.[locale] || settings[key]?.['ar'] || settings[key]?.['en'];
-  };
+  const entryPrice = formatUsd(tuition['30'].starter);
+  const [short, medium, long] = (['30','45','60'] as const).map(duration => formatUsd(tuition[duration].starter / SESSIONS_PER_MONTH['1x']));
 
   const getSettingText = (key: string, fallback: string) => {
     const val = settings[key]?.[locale];
@@ -73,11 +73,10 @@ export default function PricingClient({ settings, locale }: PricingClientProps) 
         tag: 'رسوم شفافة وقيمة عادلة',
         title: 'الاشتراكات والخطط',
         subtitle: 'دروس فردية 1-على-1 في القرآن الكريم والتجويد والعربية الفصحى والعلوم الشرعية دون التزامات طويلة.',
-        entryPrice: '$16 / شهرياً',
-        entryDetail: 'بدءاً من $4 للحصة (30 د) · $5.50 (45 د) · $7 (60 د)',
+        entryPrice: entryPrice + ' / شهرياً',
+        entryDetail: 'للحصة الأسبوعية · 30 د ' + short + ' · 45 د ' + medium + ' · 60 د ' + long,
         freeBadge: 'أول جلسة تقييم مجانية 100%',
         ctaBtn: 'احجز تقييمك المجاني',
-        legacyNote: 'ملاحظة: باقات $10 القديمة مخصصة للطلاب المسجلين حالياً فقط خلال فترة انتقالية (60–90 يوماً).',
       },
       plansHeading: 'باقات العضوية الأكاديمية',
       billing: {
@@ -166,11 +165,10 @@ export default function PricingClient({ settings, locale }: PricingClientProps) 
         tag: 'TRANSPARENT FEES & VALUE',
         title: 'Academic Memberships',
         subtitle: 'Live 1-on-1 Quran & Tajweed, Classical Arabic, and Islamic Studies with Al-Azhar scholars — zero long-term contracts.',
-        entryPrice: '$16 / month',
-        entryDetail: 'From $4 per 30-min class · $5.50 (45 min) · $7 (60 min)',
+        entryPrice: entryPrice + ' / month',
+        entryDetail: 'Per weekly class · 30 min ' + short + ' · 45 min ' + medium + ' · 60 min ' + long,
         freeBadge: 'First 1-on-1 Assessment Free',
         ctaBtn: 'Book Free Assessment',
-        legacyNote: 'Note: The retired $10 plan remains active exclusively for existing students during a 60–90 day transition.',
       },
       plansHeading: 'Choose Your Study Pace',
       billing: {
@@ -259,11 +257,10 @@ export default function PricingClient({ settings, locale }: PricingClientProps) 
         tag: 'FRAIS TRANSPARENTS',
         title: 'Abonnements Académiques',
         subtitle: 'Cours particuliers 1-à-1 de Coran & Tajwid, arabe classique et sciences islamiques avec des diplômés d\'Al-Azhar.',
-        entryPrice: '16 $ / mois',
-        entryDetail: 'À partir de 4 $/séance (30 min) · 5,50 $ (45 min) · 7 $ (60 min)',
+        entryPrice: entryPrice + ' / mois',
+        entryDetail: 'Par séance hebdomadaire · 30 min ' + short + ' · 45 min ' + medium + ' · 60 min ' + long,
         freeBadge: '1re évaluation diagnostique gratuite',
         ctaBtn: 'Réserver mon essai gratuit',
-        legacyNote: 'Note : L\'ancien tarif à 10 $ est réservé uniquement aux élèves actuels pendant une transition de 60 à 90 jours.',
       },
       plansHeading: 'Choisissez Votre Rythme',
       billing: {
@@ -357,12 +354,11 @@ export default function PricingClient({ settings, locale }: PricingClientProps) 
   }));
 
   const getPackagePrice = (pkgId: 'starter' | 'optimal' | 'intensive') => {
-    const priceKey = `pricing_${pkgId === 'starter' ? 'plan1' : pkgId === 'optimal' ? 'plan2' : 'plan3'}_price_${classDuration}`;
     return calculatePackageDisplay({
       duration: classDuration,
       pkgId,
       billingCycle,
-      overrideMonthlySetting: getSetting(priceKey),
+      tuition,
       equivalentLabel: activeContent.billing.equivalent,
       perMonthLabel: activeContent.billing.perMonth,
       saveLabel: activeContent.billing.save,
@@ -415,7 +411,7 @@ export default function PricingClient({ settings, locale }: PricingClientProps) 
             </div>
 
             <Link
-              href={localePath(locale, '/book')}
+              href={localePath(locale, '/book?plan=starter&frequency=1x&duration=30min&billing=monthly')}
               className={`btn-gold pf-control whitespace-nowrap rounded-full uppercase tracking-wider font-bold shrink-0 w-full sm:w-auto justify-center hover:scale-[1.02] active:scale-[0.98] transition-all ${isRtl ? 'font-cairo' : 'font-dm'}`}
             >
               <CalendarCheckSvg className="w-4 h-4 text-[#091521] shrink-0" />
@@ -423,9 +419,6 @@ export default function PricingClient({ settings, locale }: PricingClientProps) 
             </Link>
           </motion.div>
 
-          <motion.p variants={fadeInUp} className={`text-[11.5px] text-[#F2ECD8]/75 max-w-2xl mx-auto mt-3 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-            {activeContent.hero.legacyNote}
-          </motion.p>
         </motion.div>
 
         <div className="absolute bottom-0 left-0 right-0 h-[2.5px] overflow-hidden pointer-events-none" aria-hidden="true">
@@ -837,7 +830,7 @@ export default function PricingClient({ settings, locale }: PricingClientProps) 
 
               <div className={`flex flex-col sm:flex-row gap-4 justify-center items-center ${isRtl ? 'font-cairo' : 'font-dm'}`}>
                 <Link
-                  href={localePath(locale, '/book')}
+                  href={localePath(locale, '/book?plan=starter&frequency=1x&duration=30min&billing=monthly')}
                   className="btn-gold pf-control whitespace-nowrap rounded-full font-bold transition-all duration-300 hover:scale-[1.03] active:scale-[0.97] w-full sm:w-auto"
                 >
                   <CalendarCheckSvg className="w-4 h-4 text-[#091521] shrink-0" />

@@ -69,6 +69,7 @@ export const TIMEZONE_COUNTRY_MAP: Record<string, CountryOption> = {
   'America/Detroit': byCode('US'),
   'America/Kentucky/Louisville': byCode('US'),
   'America/Indiana/Indianapolis': byCode('US'),
+  'America/Indiana/Knox': byCode('US'),
   'America/Chicago': byCode('US'),
   'America/Denver': byCode('US'),
   'America/Phoenix': byCode('US'),
@@ -80,10 +81,8 @@ export const TIMEZONE_COUNTRY_MAP: Record<string, CountryOption> = {
   // Canada (all major cities including Vancouver, Edmonton, Winnipeg, Halifax)
   'America/Toronto': byCode('CA'),
   'America/Montreal': byCode('CA'),
-  'America/Ottawa': byCode('CA'),
   'America/Vancouver': byCode('CA'),
   'America/Edmonton': byCode('CA'),
-  'America/Calgary': byCode('CA'),
   'America/Winnipeg': byCode('CA'),
   'America/Regina': byCode('CA'),
   'America/Halifax': byCode('CA'),
@@ -113,7 +112,7 @@ export const TIMEZONE_COUNTRY_MAP: Record<string, CountryOption> = {
   'Asia/Karachi': byCode('PK'),
   'Asia/Kolkata': byCode('IN'),
   'Asia/Dhaka': byCode('BD'),
-  'Asia/Istanbul': byCode('TR'),
+  'Europe/Istanbul': byCode('TR'),
   'Asia/Riyadh': byCode('SA'),
   'Asia/Dubai': byCode('AE'),
   'Asia/Qatar': byCode('QA'),
@@ -160,7 +159,7 @@ export const COMMON_TIMEZONES = [
   'Asia/Qatar',
   'Asia/Kuwait',
   'Asia/Amman',
-  'Asia/Istanbul',
+  'Europe/Istanbul',
   'Asia/Kuala_Lumpur',
   'Australia/Sydney',
   'UTC',
@@ -221,4 +220,29 @@ export function detectCountry(): CountryOption {
   } catch {
     return DEFAULT_COUNTRY;
   }
+}
+
+// Browser time zones are independent of a phone prefix. Keep a matching local
+// zone, otherwise suggest a valid one and leave the select editable.
+export function zonesFor(country: CountryOption) {
+  return Object.keys(TIMEZONE_COUNTRY_MAP).filter(zone => TIMEZONE_COUNTRY_MAP[zone].code === country.code);
+}
+
+export function suggestTimezone(country: CountryOption, current: string, detected: string) {
+  const choices = zonesFor(country);
+  return [current, detected].find(zone => choices.includes(zone)) || choices[0] || current || 'UTC';
+}
+
+export function internationalPhone(raw: string, country: CountryOption) {
+  const number = raw.trim().replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 1632))
+    .replace(/[\s().-]/g, '').replace(/^00/, '+');
+  if (!number || number === country.dial) return '';
+  if (number.startsWith('+')) return number;
+  const local = country.code === 'IT' ? number : number.replace(/^0/, '');
+  if (country.dial === '+1' && /^1\d{10}$/.test(local)) return '+' + local;
+  return country.dial + local;
+}
+
+export function validPhone(value: string) {
+  return /^\+[1-9]\d{6,14}$/.test(value) && (!value.startsWith('+1') || value.length === 12);
 }

@@ -2,7 +2,7 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
-import { createStaticClient } from '@/lib/supabase/server';
+import { pageText, teacherKeys } from '@/lib/public-content';
 import TeacherProfileClient from '@/components/sections/TeacherProfileClient';
 import { buildPageMetadata, normalizeLocale } from '@/lib/seo';
 
@@ -93,20 +93,7 @@ export default async function TeacherDetailPage({ params }: TeacherProfileProps)
     notFound();
   }
 
-  const settings: Record<string, Record<string, string> | undefined> = {};
-
-  try {
-    const supabase = createStaticClient();
-    const { data: dbSettings } = await supabase.from('settings').select('*');
-
-    if (dbSettings) {
-      dbSettings.forEach((s: { key: string; value: Record<string, string> }) => {
-        settings[s.key] = s.value;
-      });
-    }
-  } catch (error) {
-    console.error('Error loading teacher details from Supabase settings:', error);
-  }
+  const settings = await pageText(teacherKeys(slugs.indexOf(slug)+1, true), locale);
 
   return <TeacherProfileClient settings={settings} locale={locale} slug={slug} />;
 }

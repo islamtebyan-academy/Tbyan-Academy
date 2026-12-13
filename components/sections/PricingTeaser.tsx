@@ -6,9 +6,10 @@ import { useLocale, useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
 import { Check, Calendar, RotateCcw, ShieldCheck } from 'lucide-react';
 import { localePath } from '@/lib/seo';
-import { PACKAGE_TO_FREQUENCY, calculatePackageDisplay } from '@/lib/pricing';
+import { PACKAGE_TO_FREQUENCY, calculatePackageDisplay, type Tuition } from '@/lib/pricing';
 
 interface PricingTeaserProps {
+  tuition: Tuition;
   titleOverride?: string;
   subtitleOverride?: string;
   trialRefundPolicyTitleOverride?: string;
@@ -19,30 +20,22 @@ interface PricingTeaserProps {
   pricingPlan1Feat2?: string;
   pricingPlan1Feat3?: string;
   pricingPlan1Feat4?: string;
-  pricingPlan1Price30?: string;
-  pricingPlan1Price45?: string;
-  pricingPlan1Price60?: string;
   pricingPlan2Name?: string;
   pricingPlan2Desc?: string;
   pricingPlan2Feat1?: string;
   pricingPlan2Feat2?: string;
   pricingPlan2Feat3?: string;
   pricingPlan2Feat4?: string;
-  pricingPlan2Price30?: string;
-  pricingPlan2Price45?: string;
-  pricingPlan2Price60?: string;
   pricingPlan3Name?: string;
   pricingPlan3Desc?: string;
   pricingPlan3Feat1?: string;
   pricingPlan3Feat2?: string;
   pricingPlan3Feat3?: string;
   pricingPlan3Feat4?: string;
-  pricingPlan3Price30?: string;
-  pricingPlan3Price45?: string;
-  pricingPlan3Price60?: string;
 }
 
 export default function PricingTeaser({
+  tuition,
   titleOverride,
   subtitleOverride,
   trialRefundPolicyTitleOverride,
@@ -53,27 +46,18 @@ export default function PricingTeaser({
   pricingPlan1Feat2,
   pricingPlan1Feat3,
   pricingPlan1Feat4,
-  pricingPlan1Price30,
-  pricingPlan1Price45,
-  pricingPlan1Price60,
   pricingPlan2Name,
   pricingPlan2Desc,
   pricingPlan2Feat1,
   pricingPlan2Feat2,
   pricingPlan2Feat3,
   pricingPlan2Feat4,
-  pricingPlan2Price30,
-  pricingPlan2Price45,
-  pricingPlan2Price60,
   pricingPlan3Name,
   pricingPlan3Desc,
   pricingPlan3Feat1,
   pricingPlan3Feat2,
   pricingPlan3Feat3,
   pricingPlan3Feat4,
-  pricingPlan3Price30,
-  pricingPlan3Price45,
-  pricingPlan3Price60,
 }: PricingTeaserProps) {
   const t = useTranslations('Pricing');
   const locale = useLocale();
@@ -171,20 +155,11 @@ export default function PricingTeaser({
   ];
 
   const getPackagePrice = (pkgId: 'starter' | 'optimal' | 'intensive') => {
-    let priceSetting: string | undefined;
-    if (pkgId === 'starter') {
-      priceSetting = classDuration === '30' ? pricingPlan1Price30 : classDuration === '45' ? pricingPlan1Price45 : pricingPlan1Price60;
-    } else if (pkgId === 'optimal') {
-      priceSetting = classDuration === '30' ? pricingPlan2Price30 : classDuration === '45' ? pricingPlan2Price45 : pricingPlan2Price60;
-    } else {
-      priceSetting = classDuration === '30' ? pricingPlan3Price30 : classDuration === '45' ? pricingPlan3Price45 : pricingPlan3Price60;
-    }
-
     return calculatePackageDisplay({
       duration: classDuration,
       pkgId,
       billingCycle,
-      overrideMonthlySetting: priceSetting,
+      tuition,
       equivalentLabel: l.equivalent,
       perMonthLabel: l.perMonth,
       saveLabel: l.save,

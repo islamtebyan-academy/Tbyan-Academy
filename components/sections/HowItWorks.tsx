@@ -1,5 +1,7 @@
 'use client';
 
+import { useBooking } from './useBooking';
+
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
@@ -69,6 +71,7 @@ export default function HowItWorks({
     whatsapp: DEFAULT_COUNTRY.dial + ' ',
     message: '',
   });
+  const { failure, submitBooking } = useBooking(locale);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
 
@@ -104,12 +107,7 @@ export default function HowItWorks({
     e.preventDefault();
     setIsSubmitting(true);
     try {
-      const response = await fetch('/api/booking', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
-      });
-      if (response.ok) {
+      if (await submitBooking(formData)) {
         markAssessmentFormSubmitted({
           source: 'home_assessment_form',
           track: formData.course || 'quran',
@@ -117,8 +115,6 @@ export default function HowItWorks({
         setIsSuccess(true);
         router.push(getThankYouPath(locale));
       }
-    } catch (err) {
-      console.error('Error submitting:', err);
     } finally {
       setIsSubmitting(false);
     }
@@ -573,15 +569,14 @@ export default function HowItWorks({
                           <div className="h-9 flex items-center rounded-xl border border-gold-muted/25 bg-white overflow-hidden focus-within:border-gold focus-within:ring-2 focus-within:ring-gold/15">
                             <span className={`h-full px-2.5 bg-parchment/45 border-e border-gold-muted/20 text-[12px] font-semibold text-[#3A332A] shrink-0 flex items-center gap-1 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
                               <span aria-hidden="true">{country.flag}</span>
-                              <span>{country.dial}</span>
                             </span>
                             <input
-                              type="tel"
+                              type="tel" dir="ltr" autoComplete="tel"
                               id="home-whatsapp"
                               name="whatsapp"
                               value={formData.whatsapp}
                               onChange={handleChange}
-                              placeholder="5XXXXXXXX"
+                              placeholder={country.dial + " …"}
                               title={activeContent.whatsapp}
                               className={`flex-1 min-w-0 h-full px-2.5 bg-transparent text-midnight text-[13px] border-0 focus:outline-none placeholder:text-[#4A4035]/60 ${isRtl ? 'font-noto' : 'font-dm'}`}
                             />
@@ -589,7 +584,8 @@ export default function HowItWorks({
                         </div>
                       </div>
 
-                      {/* Submit */}
+                      {failure && <p role="alert" className="my-3 text-sm font-semibold text-red-800">{failure}</p>}
+                  {/* Submit */}
                       <button
                         type="submit"
                         disabled={isSubmitting}

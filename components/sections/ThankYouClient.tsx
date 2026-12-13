@@ -66,7 +66,19 @@ export default function ThankYouClient() {
   const waUrl = 'https://wa.me/201019281416?text=Assalamu%20Alaikum%2C%20I%20just%20submitted%20my%20free%20assessment%20form.';
 
   useEffect(() => {
-    fireAssessmentFormConversionOnThankYou();
+    if (typeof window.gtag === 'function') {
+      fireAssessmentFormConversionOnThankYou();
+      return;
+    }
+    // Allow delayed tag initialization, while keeping a direct visit free of conversion events.
+    let attempts = 0;
+    const timer = window.setInterval(() => {
+      if (typeof window.gtag === 'function' || ++attempts >= 20) {
+        window.clearInterval(timer);
+        fireAssessmentFormConversionOnThankYou();
+      }
+    }, 250);
+    return () => window.clearInterval(timer);
   }, []);
 
   return (

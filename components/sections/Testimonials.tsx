@@ -9,35 +9,11 @@ export default function Testimonials({
   tagOverride,
   titleOverride,
   subtitleOverride,
-  testimonial1Name,
-  testimonial1Role,
-  testimonial1Persona,
-  testimonial1Quote,
-  testimonial2Name,
-  testimonial2Role,
-  testimonial2Persona,
-  testimonial2Quote,
-  testimonial3Name,
-  testimonial3Role,
-  testimonial3Persona,
-  testimonial3Quote,
   testimonialsList,
 }: {
   tagOverride?: string;
   titleOverride?: string;
   subtitleOverride?: string;
-  testimonial1Name?: string;
-  testimonial1Role?: string;
-  testimonial1Persona?: string;
-  testimonial1Quote?: string;
-  testimonial2Name?: string;
-  testimonial2Role?: string;
-  testimonial2Persona?: string;
-  testimonial2Quote?: string;
-  testimonial3Name?: string;
-  testimonial3Role?: string;
-  testimonial3Persona?: string;
-  testimonial3Quote?: string;
   testimonialsList?: Array<{
     name?: string;
     role?: string;
@@ -49,80 +25,7 @@ export default function Testimonials({
   const locale = useLocale();
   const isRtl = locale === 'ar';
 
-  const mockTestimonials = [
-    {
-      quote: testimonial1Quote || (isRtl
-        ? 'العثور على معلم يفهم تجويد القرآن والسياق ثنائي اللغة لأطفالي غير حياتنا. الحصص تفاعلية وأطفالي ينتظرونها بشوق كل أسبوع.'
-        : 'Finding a teacher who understands both Quranic Tajweed and my children\'s bilingual context has been life-changing. My kids look forward to every lesson.'),
-      name: testimonial1Name || (isRtl ? 'أميرة خليل' : 'Amira Khalil'),
-      role: testimonial1Role || (isRtl ? 'لندن، المملكة المتحدة' : 'London, UK'),
-      persona: testimonial1Persona || (isRtl ? 'ولية أمر' : 'Parent & Professional'),
-    },
-    {
-      quote: testimonial2Quote || (isRtl
-        ? 'المنهج الأكاديمي لتعليم قواعد العربية الفصحى استثنائي. المادة دقيقة ومنظمة والتعليم فردي تفاعلي يختلف عن التطبيقات التقليدية.'
-        : 'The academic approach to classical Arabic grammar here is exceptional. It is tailored, thorough, and structured, unlike typical language apps.'),
-      name: testimonial2Name || (isRtl ? 'يوسف أحمد' : 'Yusuf Ahmad'),
-      role: testimonial2Role || (isRtl ? 'تورونتو، كندا' : 'Toronto, Canada'),
-      persona: testimonial2Persona || (isRtl ? 'مهندس برمجيات' : 'Software Developer'),
-    },
-    {
-      quote: testimonial3Quote || (isRtl
-        ? 'إتقان التجويد ودراسة التفسير مع علماء الأزهر في دروس فردية عمق فهمي لكتاب الله. جودة التعليم ترقى لأعلى المستويات الأكاديمية.'
-        : 'Perfecting my Tajweed and studying Tafsir with Al-Azhar scholars 1-on-1 has deeply strengthened my connection to the Mushaf. Truly elite instruction.'),
-      name: testimonial3Name || (isRtl ? 'فاطمة منصور' : 'Fatima Mansour'),
-      role: testimonial3Role || (isRtl ? 'الرياض، السعودية' : 'Riyadh, Saudi Arabia'),
-      persona: testimonial3Persona || (isRtl ? 'طالبة دراسات عليا' : 'Postgraduate Student'),
-    },
-    {
-      quote: isRtl
-        ? 'بصفتي ولي أمر في نيو جيرسي، وفرت لي تبيان معلما أزهريا يتواصل مع أطفالي بسلاسة، وتقدمهم في مخارج الحروف مذهل حقا.'
-        : 'As a parent in New Jersey, Islam Tebyan matched my children with an Azhari tutor who connects effortlessly. Their pronunciation progress is remarkable.',
-      name: isRtl ? 'د. طارق ياسين' : 'Dr. Tariq Yassin',
-      role: isRtl ? 'نيو جيرسي، أمريكا' : 'New Jersey, USA',
-      persona: isRtl ? 'طبيب قلب ووالد' : 'Cardiologist & Parent',
-    },
-    {
-      quote: isRtl
-        ? 'دراسة النصوص الفقهية باللغتين الفرنسية والعربية في جلسات فردية منظمة كالحلقات الجامعية. الشيوخ علماء حقيقيون يشجعون الفهم العميق.'
-        : 'Studying Islamic legal texts 1-on-1 in French and Arabic feels like a university seminar. The scholars encourage rigorous intellectual inquiry.',
-      name: isRtl ? 'سارة بن جلون' : 'Sarah Benjelloun',
-      role: isRtl ? 'باريس، فرنسا' : 'Paris, France',
-      persona: isRtl ? 'طالبة قانون' : 'Law Student',
-    },
-    {
-      quote: isRtl
-        ? 'تنوع المناهج ومرونة الأوقات مكنتني من الموازنة بين دراستي الأكاديمية وحفظ القرآن الكريم بالتجويد الصحيح بإشراف مستمر.'
-        : 'The curriculum depth and scheduling flexibility allowed me to balance postgraduate studies with memorizing the Quran with proper Tajweed.',
-      name: isRtl ? 'أحمد محمود' : 'Ahmad Mahmoud',
-      role: isRtl ? 'برلين، ألمانيا' : 'Berlin, Germany',
-      persona: isRtl ? 'طالب دكتوراه' : 'Ph.D. Candidate',
-    },
-  ];
-
-  let testimonials = (testimonialsList && testimonialsList.length > 0)
-    ? testimonialsList
-      .filter((test) => test.name || test.quote)
-      .map((test, index) => {
-        const fallback = mockTestimonials[index] || mockTestimonials[0];
-        return {
-          quote: test.quote || fallback.quote,
-          name: test.name || fallback.name,
-          role: test.role || fallback.role,
-          persona: test.persona || fallback.persona,
-        };
-      })
-    : mockTestimonials;
-
-  if (testimonials.length < 6) {
-    const needed = 6 - testimonials.length;
-    const extraMocks = mockTestimonials.slice(testimonials.length, testimonials.length + needed);
-    testimonials = [...testimonials, ...extraMocks];
-    if (testimonials.length < 6) {
-      const remaining = 6 - testimonials.length;
-      testimonials = [...testimonials, ...mockTestimonials.slice(0, remaining)];
-    }
-  }
+  const testimonials = testimonialsList || [];
 
   const [currentIndex, setCurrentIndex] = React.useState(0);
   const [visibleCards, setVisibleCards] = React.useState(2);
@@ -160,6 +63,7 @@ export default function Testimonials({
     setCurrentIndex((prev) => (prev > 0 ? prev - 1 : maxIndex));
   };
 
+  if (!testimonials.length) return null;
   return (
     <section className="bg-parchment py-16 lg:py-20 border-b border-gold-muted/15 relative z-10 overflow-hidden">
       {/* Repeating 8-star pattern background */}
@@ -219,7 +123,7 @@ export default function Testimonials({
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: '-40px' }}
                 transition={{ duration: 0.5, delay: (index % 2) * 0.1 }}
-                className="px-3 shrink-0 w-full xl:w-1/2"
+                className={testimonials.length > 1 ? 'px-3 shrink-0 w-full xl:w-1/2' : 'w-full max-w-3xl mx-auto px-3'}
               >
                 <div className="bg-ivory/95 backdrop-blur-lg border border-gold-muted/20 rounded-3xl p-5 lg:p-6 hover:border-gold/60 hover:-translate-y-1.5 hover:shadow-[0_25px_55px_rgba(139,115,85,0.15)] transition-all duration-500 flex flex-col justify-between h-full shadow-[0_15px_30px_rgba(0,0,0,0.06)] group relative overflow-hidden">
                   <div className="absolute inset-0 bg-gradient-to-br from-ivory via-ivory to-[#F8F3E6] pointer-events-none" aria-hidden="true" />
@@ -250,7 +154,7 @@ export default function Testimonials({
                     </div>
 
                     {/* Author Info */}
-                    <div className="border-t border-gold-muted/15 pt-4 flex flex-col mt-4 text-start">
+                    {test.name && <div className="border-t border-gold-muted/15 pt-4 flex flex-col mt-4 text-start">
                       <span
                         className={`pf-type-caption font-bold text-midnight flex items-center gap-2 ${
                           isRtl ? 'font-cairo' : 'font-dm'
@@ -266,7 +170,7 @@ export default function Testimonials({
                           test.role || test.persona || ''
                         )}
                       </span>
-                    </div>
+                    </div>}
                   </div>
                 </div>
               </motion.div>

@@ -1,31 +1,14 @@
 'use server';
 
+import type { ArticleEntry } from '@/lib/catalog-types';
 import { revalidatePath } from 'next/cache';
-import sharp from 'sharp';
-import { createClient } from '@/lib/supabase/server';
+import { storeImage } from '@/lib/portal-media';
+import { getAdminSession } from '@/lib/admin-session';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 
 export async function saveArticle(formData: FormData) {
-  const supabase = await createClient();
-
-  // 1. Verify auth
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) {
-    return { error: 'Unauthorized.' };
-  }
-
-  // Verify active admin profile
-  const { data: profile } = await supabase
-    .from('admin_profiles')
-    .select('active')
-    .eq('id', user.id)
-    .single();
-
-  if (!profile || !profile.active) {
-    return { error: 'Unauthorized.' };
-  }
-
-  // Create service role client for writes (bypassing RLS constraints safely)
+  const session = await getAdminSession();
+  if (!session) return { error: 'Unauthorized.' };
   const supabaseAdmin = createSupabaseClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!
@@ -76,13 +59,14 @@ export async function saveArticle(formData: FormData) {
   }
 
   // Fetch existing article if editing
-  let existingArticle: any = null;
+  let existingArticle: ArticleEntry | null = null;
   if (articleId) {
-    const { data } = await supabase
+    const { data, error } = await session.db
       .from('articles')
       .select('*')
       .eq('id', articleId)
       .single();
+    if (error || !data) return { error: 'Unable to load the current version.' };
     existingArticle = data;
   }
 
@@ -95,54 +79,10 @@ export async function saveArticle(formData: FormData) {
   const imageFile = formData.get('imageFile') as File;
   let imageUrl = formData.get('existingImageUrl') as string || '';
 
-  if (imageFile && imageFile.size > 0) {
-    try {
-      // Convert File arrayBuffer to Buffer for sharp processing
-      const arrayBuffer = await imageFile.arrayBuffer();
-      const buffer = Buffer.from(arrayBuffer);
-      
-      // Convert to WebP and compress to 80% quality
-      const webpBuffer = await sharp(buffer)
-        .webp({ quality: 80 })
-        .toBuffer();
-
-      const fileName = `${slug}-${Date.now()}.webp`;
-      
-      const { data: uploadData, error: uploadError } = await supabaseAdmin.storage
-        .from('media')
-        .upload(`articles/${fileName}`, webpBuffer, {
-          contentType: 'image/webp',
-          cacheControl: '3600',
-          upsert: true
-        });
-
-      if (uploadError) {
-        return { error: `Image upload failed: ${uploadError.message}` };
-      }
-
-      // Get public URL
-      const { data: { publicUrl } } = supabaseAdmin.storage
-        .from('media')
-        .getPublicUrl(`articles/${fileName}`);
-
-      // If there is an existing image, delete it from storage to save space
-      if (imageUrl) {
-        const oldStoragePath = getStoragePathFromUrl(imageUrl, 'articles/');
-        if (oldStoragePath) {
-          try {
-            await supabaseAdmin.storage
-              .from('media')
-              .remove([oldStoragePath]);
-          } catch (deleteError) {
-            console.error('Failed to delete old image:', deleteError);
-          }
-        }
-      }
-
-      imageUrl = publicUrl;
-    } catch (sharpError: any) {
-      return { error: `Image processing/upload failed: ${sharpError.message}` };
-    }
+  if (imageFile instanceof File && imageFile.size > 0) {
+    const result = await storeImage(supabaseAdmin, imageFile, locale, 'articles');
+    if (!result.url) return { error: result.error };
+    imageUrl = result.url;
   }
 
   // Parsers
@@ -174,12 +114,12 @@ export async function saveArticle(formData: FormData) {
 
   // Helper to merge translation fields
   const mergeLocaleObject = (
-    fieldKey: string, 
+    fieldKey: 'title' | 'excerpt' | 'cta_message',
     formValues: { ar: string; en: string; fr: string }
   ) => {
     const existing = existingArticle ? existingArticle[fieldKey] : {};
     const merged = { ...existing };
-    
+
     if (formValues.ar !== undefined && formValues.ar !== null && formValues.ar.trim() !== '') {
       merged.ar = formValues.ar;
     }
@@ -189,13 +129,13 @@ export async function saveArticle(formData: FormData) {
     if (formValues.fr !== undefined && formValues.fr !== null && formValues.fr.trim() !== '') {
       merged.fr = formValues.fr;
     }
-    
+
     return merged;
   };
 
   // Helper for full content object merging
   const mergeContentObject = () => {
-    const existing = existingArticle ? existingArticle.content : {};
+    const existing: ArticleEntry['content'] = existingArticle?.content || {};
     const merged = { ...existing };
 
     // Arabic
@@ -252,7 +192,7 @@ export async function saveArticle(formData: FormData) {
     const { error } = await supabaseAdmin
       .from('articles')
       .update(payload)
-      .eq('id', articleId);
+      .eq('id', articleId).select('id').single();
     dbError = error;
   } else {
     const { error } = await supabaseAdmin
@@ -266,85 +206,28 @@ export async function saveArticle(formData: FormData) {
   }
 
   // Revalidate cache
-  revalidatePath(`/${locale}/portal/articles`);
-  revalidatePath(`/${locale}/blog`);
-  revalidatePath(`/${locale}/blog/${slug}`);
-
+  refreshCatalog(locale, slug, existingArticle?.slug);
   return { success: true };
 }
 
 export async function deleteArticle(articleId: string, locale: string = 'en') {
-  const supabase = await createClient();
+  const session = await getAdminSession();
+  if (!session) return { error: 'Unauthorized.' };
+  const db = createSupabaseClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
+  const { data, error } = await db.from('articles').delete().eq('id', articleId).select('slug').single();
+  if (error || !data) return { error: 'Deletion not confirmed.' };
 
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) {
-    return { error: 'Unauthorized.' };
-  }
-
-  // Verify active admin profile
-  const { data: profile } = await supabase
-    .from('admin_profiles')
-    .select('active')
-    .eq('id', user.id)
-    .single();
-
-  if (!profile || !profile.active) {
-    return { error: 'Unauthorized.' };
-  }
-
-  const supabaseAdmin = createSupabaseClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-  );
-
-  const { data: article } = await supabaseAdmin
-    .from('articles')
-    .select('slug, image_url')
-    .eq('id', articleId)
-    .single();
-
-  const { error } = await supabaseAdmin
-    .from('articles')
-    .delete()
-    .eq('id', articleId);
-
-  if (error) {
-    return { error: error.message };
-  }
-
-  // Delete image from storage upon deleting the article to clean up space
-  if (article?.image_url) {
-    const imagePath = getStoragePathFromUrl(article.image_url, 'articles/');
-    if (imagePath) {
-      try {
-        await supabaseAdmin.storage
-          .from('media')
-          .remove([imagePath]);
-      } catch (deleteError) {
-        console.error('Failed to delete image on article deletion:', deleteError);
-      }
-    }
-  }
-
-  revalidatePath(`/${locale}/portal/articles`);
-  revalidatePath(`/${locale}/blog`);
-  if (article?.slug) {
-    revalidatePath(`/${locale}/blog/${article.slug}`);
-  }
-
+  // Shared images may still be referenced by another page. Remove them explicitly in the library.
+  refreshCatalog(locale, data.slug);
   return { success: true };
 }
 
-function getStoragePathFromUrl(url: string, prefix: string = 'articles/'): string | null {
-  if (!url) return null;
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  if (supabaseUrl && url.includes(supabaseUrl)) {
-    const part = `/storage/v1/object/public/media/${prefix}`;
-    const idx = url.indexOf(part);
-    if (idx !== -1) {
-      const fileName = url.substring(idx + part.length);
-      return `${prefix}${fileName}`;
-    }
+function refreshCatalog(locale: string, slug: string, oldSlug?: string) {
+  revalidatePath('/' + locale + '/portal/articles');
+  for (const lang of ['ar', 'en', 'fr']) {
+    revalidatePath('/' + lang);
+    revalidatePath('/' + lang + '/blog');
+    if (slug) revalidatePath('/' + lang + '/blog/' + slug);
+    if (oldSlug && slug !== oldSlug) revalidatePath('/' + lang + '/blog/' + oldSlug);
   }
-  return null;
 }

@@ -1,31 +1,14 @@
 'use server';
 
+import type { CourseEntry } from '@/lib/catalog-types';
 import { revalidatePath } from 'next/cache';
-import sharp from 'sharp';
-import { createClient } from '@/lib/supabase/server';
+import { storeImage } from '@/lib/portal-media';
+import { getAdminSession } from '@/lib/admin-session';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 
 export async function saveCourse(formData: FormData) {
-  const supabase = await createClient();
-
-  // 1. Verify auth
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) {
-    return { error: 'Unauthorized.' };
-  }
-
-  // Verify active admin profile
-  const { data: profile } = await supabase
-    .from('admin_profiles')
-    .select('active')
-    .eq('id', user.id)
-    .single();
-
-  if (!profile || !profile.active) {
-    return { error: 'Unauthorized.' };
-  }
-
-  // Create service role client for writes (bypassing RLS constraints safely)
+  const session = await getAdminSession();
+  if (!session) return { error: 'Unauthorized.' };
   const supabaseAdmin = createSupabaseClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!
@@ -77,13 +60,14 @@ export async function saveCourse(formData: FormData) {
   }
 
   // Fetch existing course if editing
-  let existingCourse: any = null;
+  let existingCourse: CourseEntry | null = null;
   if (courseId) {
-    const { data } = await supabase
+    const { data, error } = await session.db
       .from('courses')
       .select('*')
       .eq('id', courseId)
       .single();
+    if (error || !data) return { error: 'Unable to load the current version.' };
     existingCourse = data;
   }
 
@@ -96,54 +80,10 @@ export async function saveCourse(formData: FormData) {
   const imageFile = formData.get('imageFile') as File;
   let imageUrl = formData.get('existingImageUrl') as string || '';
 
-  if (imageFile && imageFile.size > 0) {
-    try {
-      // Convert File arrayBuffer to Buffer for sharp processing
-      const arrayBuffer = await imageFile.arrayBuffer();
-      const buffer = Buffer.from(arrayBuffer);
-      
-      // Convert to WebP and compress to 80% quality
-      const webpBuffer = await sharp(buffer)
-        .webp({ quality: 80 })
-        .toBuffer();
-
-      const fileName = `${slug}-${Date.now()}.webp`;
-      
-      const { data: uploadData, error: uploadError } = await supabaseAdmin.storage
-        .from('media')
-        .upload(`courses/${fileName}`, webpBuffer, {
-          contentType: 'image/webp',
-          cacheControl: '3600',
-          upsert: true
-        });
-
-      if (uploadError) {
-        return { error: `Image upload failed: ${uploadError.message}` };
-      }
-
-      // Get public URL
-      const { data: { publicUrl } } = supabaseAdmin.storage
-        .from('media')
-        .getPublicUrl(`courses/${fileName}`);
-
-      // If there is an existing image, delete it from storage to save space
-      if (imageUrl) {
-        const oldStoragePath = getStoragePathFromUrl(imageUrl, 'courses/');
-        if (oldStoragePath) {
-          try {
-            await supabaseAdmin.storage
-              .from('media')
-              .remove([oldStoragePath]);
-          } catch (deleteError) {
-            console.error('Failed to delete old image:', deleteError);
-          }
-        }
-      }
-
-      imageUrl = publicUrl;
-    } catch (sharpError: any) {
-      return { error: `Image processing/upload failed: ${sharpError.message}` };
-    }
+  if (imageFile instanceof File && imageFile.size > 0) {
+    const result = await storeImage(supabaseAdmin, imageFile, locale, 'courses');
+    if (!result.url) return { error: result.error };
+    imageUrl = result.url;
   }
 
   // Helpers to parse lists
@@ -170,12 +110,12 @@ export async function saveCourse(formData: FormData) {
 
   // Helper to merge translation fields
   const mergeLocaleObject = (
-    fieldKey: string, 
+    fieldKey: 'title' | 'instructor' | 'duration' | 'short_description' | 'full_description',
     formValues: { ar: string; en: string; fr: string }
   ) => {
     const existing = existingCourse ? existingCourse[fieldKey] : {};
     const merged = { ...existing };
-    
+
     if (formValues.ar !== undefined && formValues.ar !== null && formValues.ar.trim() !== '') {
       merged.ar = formValues.ar;
     }
@@ -185,17 +125,17 @@ export async function saveCourse(formData: FormData) {
     if (formValues.fr !== undefined && formValues.fr !== null && formValues.fr.trim() !== '') {
       merged.fr = formValues.fr;
     }
-    
+
     return merged;
   };
 
   const mergeJsonLocaleObject = (
-    fieldKey: string,
-    formValues: { ar: any; en: any; fr: any }
+    fieldKey: 'what_you_learn' | 'study_plan' | 'outcomes',
+    formValues: Partial<Record<'ar' | 'en' | 'fr', string[] | { title: string; desc: string }[]>>
   ) => {
     const existing = existingCourse ? existingCourse[fieldKey] : {};
-    const merged = { ...existing };
-    
+    const merged: Record<string, unknown> = { ...existing };
+
     if (formValues.ar !== undefined && formValues.ar !== null) {
       merged.ar = formValues.ar;
     }
@@ -205,7 +145,7 @@ export async function saveCourse(formData: FormData) {
     if (formValues.fr !== undefined && formValues.fr !== null) {
       merged.fr = formValues.fr;
     }
-    
+
     return merged;
   };
 
@@ -246,7 +186,7 @@ export async function saveCourse(formData: FormData) {
     const { error } = await supabaseAdmin
       .from('courses')
       .update(payload)
-      .eq('id', courseId);
+      .eq('id', courseId).select('id').single();
     dbError = error;
   } else {
     // Create new course
@@ -260,87 +200,28 @@ export async function saveCourse(formData: FormData) {
     return { error: dbError.message };
   }
 
-  revalidatePath(`/${locale}/portal/courses`);
-  revalidatePath(`/${locale}/programs`);
-  revalidatePath(`/${locale}/programs/${slug}`);
-
+  refreshCatalog(locale, slug, existingCourse?.slug);
   return { success: true };
 }
 
 export async function deleteCourse(courseId: string, locale: string = 'en') {
-  const supabase = await createClient();
+  const session = await getAdminSession();
+  if (!session) return { error: 'Unauthorized.' };
+  const db = createSupabaseClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
+  const { data, error } = await db.from('courses').delete().eq('id', courseId).select('slug').single();
+  if (error || !data) return { error: 'Deletion not confirmed.' };
 
-  // Verify auth
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) {
-    return { error: 'Unauthorized.' };
-  }
-
-  // Verify active admin profile
-  const { data: profile } = await supabase
-    .from('admin_profiles')
-    .select('active')
-    .eq('id', user.id)
-    .single();
-
-  if (!profile || !profile.active) {
-    return { error: 'Unauthorized.' };
-  }
-
-  const supabaseAdmin = createSupabaseClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-  );
-
-  // Get slug and image to clean up
-  const { data: course } = await supabaseAdmin
-    .from('courses')
-    .select('slug, image_url')
-    .eq('id', courseId)
-    .single();
-
-  const { error } = await supabaseAdmin
-    .from('courses')
-    .delete()
-    .eq('id', courseId);
-
-  if (error) {
-    return { error: error.message };
-  }
-
-  // Delete image from storage upon deleting the course to clean up space
-  if (course?.image_url) {
-    const imagePath = getStoragePathFromUrl(course.image_url, 'courses/');
-    if (imagePath) {
-      try {
-        await supabaseAdmin.storage
-          .from('media')
-          .remove([imagePath]);
-      } catch (deleteError) {
-        console.error('Failed to delete image on course deletion:', deleteError);
-      }
-    }
-  }
-
-  revalidatePath(`/${locale}/portal/courses`);
-  revalidatePath(`/${locale}/programs`);
-  if (course?.slug) {
-    revalidatePath(`/${locale}/programs/${course.slug}`);
-  }
-
+  // Shared images may still be referenced by another page. Remove them explicitly in the library.
+  refreshCatalog(locale, data.slug);
   return { success: true };
 }
 
-function getStoragePathFromUrl(url: string, prefix: string = 'courses/'): string | null {
-  if (!url) return null;
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  if (supabaseUrl && url.includes(supabaseUrl)) {
-    const part = `/storage/v1/object/public/media/${prefix}`;
-    const idx = url.indexOf(part);
-    if (idx !== -1) {
-      const fileName = url.substring(idx + part.length);
-      return `${prefix}${fileName}`;
-    }
+function refreshCatalog(locale: string, slug: string, oldSlug?: string) {
+  revalidatePath('/' + locale + '/portal/courses');
+  for (const lang of ['ar', 'en', 'fr']) {
+    revalidatePath('/' + lang);
+    revalidatePath('/' + lang + '/programs');
+    if (slug) revalidatePath('/' + lang + '/programs/' + slug);
+    if (oldSlug && slug !== oldSlug) revalidatePath('/' + lang + '/programs/' + oldSlug);
   }
-  return null;
 }

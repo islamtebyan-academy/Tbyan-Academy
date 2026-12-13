@@ -47,10 +47,10 @@ export default async function FAQPage({ params }: PageProps) {
           ? 'Quels sont les horaires de cours selon les fuseaux américains ou européens ?'
           : 'When do classes run, and do you accommodate US, Canada, UK, and global time zones?',
       a: isRtl
-        ? 'نعمل على مدار 24 ساعة طوال أيام الأسبوع وفقاً لظروف كل طالب ومنطقته الزمنية. عند حجز التقييم، يختار الطالب منطقته الزمنية (مثل أمريكا الشمالية أو كندا أو أوروبا أو الخليج) ويتم تحديد المواعيد بما يوافق وقتك المحلي تماماً.'
+        ? 'نعمل على مدار 24 ساعة طوال أيام الأسبوع وفقاً لظروف كل طالب ومنطقته الزمنية. عند حجز التقييم، يختار الطالب منطقته الزمنية (مثل أمريكا الشمالية أو كندا أو أوروبا أو الخليج) ويتم تحديد المواعيد حسب المتاح في توقيتك المحلي.'
         : isFr
-          ? 'Nos cours fonctionnent 24h/24 et 7j/7 autour de l’emploi du temps de l’élève. Lors de la réservation, vous indiquez votre fuseau horaire (Amérique du Nord, Europe, Golfe, etc.) et nous planifions vos séances exactement à votre heure locale.'
-          : 'Classes operate 24/7 by flexible appointment around each student’s daily schedule rather than fixed cohort hours. When booking your free assessment, choose your local timezone (US Eastern/Central/Mountain/Pacific, Canada, UK, Europe, Australia, or MENA) and our coordinator matches you with a scholar available at your exact preferred local time.',
+          ? 'Nos cours fonctionnent 24h/24 et 7j/7 autour de l’emploi du temps de l’élève. Lors de la réservation, vous indiquez votre fuseau horaire (Amérique du Nord, Europe, Golfe, etc.) et nous planifions vos séances selon les disponibilités dans votre fuseau horaire.'
+          : 'Classes operate 24/7 by flexible appointment around each student’s daily schedule rather than fixed cohort hours. When booking your free assessment, choose your local timezone (US Eastern/Central/Mountain/Pacific, Canada, UK, Europe, Australia, or MENA) and our coordinator matches you with a scholar available as close to your preferred time as possible.',
     },
     {
       q: isRtl
@@ -59,10 +59,10 @@ export default async function FAQPage({ params }: PageProps) {
           ? 'Comment s’effectue le règlement après l’essai gratuit ?'
           : 'How are tuition payments handled after the free assessment?',
       a: isRtl
-        ? 'لا يوجد بوابة دفع داخل الموقع، ولا يُطلب منك بطاقة بنكية لحجز التقييم. الجلسة الأولى مجانية بالكامل، وبعد اختيار خطتك المناسبة (بدءاً من $16 شهرياً لـ 30 دقيقة أسبوعياً) يتم ترتيب الدفع خارج الموقع مع المنسق بوسيلة الدفع العالمية المناسبة لك.'
+        ? 'لا يوجد بوابة دفع داخل الموقع، ولا يُطلب منك بطاقة بنكية لحجز التقييم. الجلسة الأولى مجانية بالكامل، وبعد اختيار خطتك المناسبة يتم ترتيب الدفع خارج الموقع مع المنسق بوسيلة الدفع العالمية المناسبة لك.'
         : isFr
-          ? 'Il n’y a aucun paiement sur le site et aucune carte n’est demandée pour l’évaluation. Votre première séance est gratuite ; après avoir choisi votre formule (dès 16 $/mois), le règlement est organisé hors site avec votre coordinateur selon le moyen de paiement international adapté à votre pays.'
-          : 'There is no checkout on the website and no card required to book. Your 1-on-1 diagnostic session is completely free; if you choose to continue afterward (starting at $16/month for 30-min weekly sessions), your coordinator arranges tuition directly off-site using the global payment method most convenient for your country.',
+          ? 'Il n’y a aucun paiement sur le site et aucune carte n’est demandée pour l’évaluation. Votre première séance est gratuite ; après avoir choisi votre formule, le règlement est organisé hors site avec votre coordinateur selon le moyen de paiement international adapté à votre pays.'
+          : 'There is no checkout on the website and no card required to book. Your 1-on-1 diagnostic session is completely free; if you choose to continue afterward, your coordinator arranges tuition directly off-site using the global payment method most convenient for your country.',
     },
     {
       q: isRtl

@@ -17,22 +17,19 @@ import {
   Globe2,
   UserCheck,
   Clock,
-  Book,
   FileText,
-  Check,
-  ChevronDown,
-  Calendar,
-  RotateCcw,
   ShieldCheck,
   MessageSquare,
   ClipboardList,
-  Video,
-  Rocket,
   GraduationCap,
   Briefcase,
   Trash2,
   Plus
 } from 'lucide-react';
+import Image from 'next/image';
+import { testimonialIdsFor } from '@/lib/testimonials';
+import { durations, packages, priceKey, priceKeys, resolveTuition } from '@/lib/pricing';
+import { translate } from '@/lib/portal';
 import { saveSettings } from '@/app/actions/settings';
 import { uploadMedia } from '@/app/actions/media';
 import arMessages from '@/messages/ar.json';
@@ -40,7 +37,7 @@ import enMessages from '@/messages/en.json';
 import frMessages from '@/messages/fr.json';
 
 interface CmsEditorProps {
-  initialSettings: Record<string, any>;
+  initialSettings: Record<string, Record<string, string>>;
   locale: string;
   initialMedia?: string[];
 }
@@ -499,60 +496,6 @@ const DEFAULTS_MAP: Record<string, Record<'ar' | 'en' | 'fr', string>> = {
   },
 
   // Testimonials defaults
-  testimonial1_name: { ar: 'أميرة خليل', en: 'Amira Khalil', fr: 'Amira Khalil' },
-  testimonial1_role: { ar: 'لندن، المملكة المتحدة', en: 'London, UK', fr: 'Londres, RO' },
-  testimonial1_persona: { ar: 'أم محترفة', en: 'Bilingual Parent', fr: 'Parent Bilingue' },
-  testimonial1_quote: {
-    ar: 'العثور على معلم يفهم كلاً من تجويد القرآن والسياق ثنائي اللغة لأطفالي كان أمراً غيّر حياتنا تماماً.',
-    en: 'Finding a teacher who understands both Quranic Tajweed and my children\'s bilingual context has been life-changing.',
-    fr: 'Trouver un enseignant comprenant le Tajwid et le contexte bilingue de mes enfants a changé notre vie.'
-  },
-
-  testimonial2_name: { ar: 'يوسف أحمد', en: 'Yusuf Ahmad', fr: 'Yusuf Ahmad' },
-  testimonial2_role: { ar: 'تورونتو، كندا', en: 'Toronto, Canada', fr: 'Toronto, Canada' },
-  testimonial2_persona: { ar: 'مهندس برمجيات', en: 'Software Developer', fr: 'Développeur' },
-  testimonial2_quote: {
-    ar: 'المنهج الأكاديمي المتبع لتعليم قواعد اللغة العربية الفصحى استثنائي للغاية. المادة العلمية دقيقة ومنظمة.',
-    en: 'The academic approach to classical Arabic grammar here is exceptional. It\'s tailored, thorough, and highly structured.',
-    fr: 'L\'approche académique de la grammaire arabe classique est exceptionnelle. Le contenu est structuré et de haut niveau.'
-  },
-
-  testimonial3_name: { ar: 'فاطمة منصور', en: 'Fatima Mansour', fr: 'Fatima Mansour' },
-  testimonial3_role: { ar: 'الرياض، السعودية', en: 'Riyadh, Saudi Arabia', fr: 'Riyadh, Arabie Saoudite' },
-  testimonial3_persona: { ar: 'طالبة دراسات عليا', en: 'Postgraduate Student', fr: 'Étudiante' },
-  testimonial3_quote: {
-    ar: 'إن إتقان التجويد ودراسة متون التفسير على أيدي نخبة من علماء الأزهر قد عمّق فهمي لكتاب الله.',
-    en: 'Perfecting my Tajweed and studying Tafsir with Al-Azhar scholars 1-on-1 has profoundly deepened my connection to the Quran.',
-    fr: 'Perfectionner mon Tajwid et étudier le Tafsir avec des savants d\'Al-Azhar en cours 1-on-1 a approfondi mon lien avec le Coran.'
-  },
-
-  testimonial4_name: { ar: 'د. طارق ياسين', en: 'Dr. Tariq Yassin', fr: 'Dr. Tariq Yassin' },
-  testimonial4_role: { ar: 'نيو جيرسي، الولايات المتحدة', en: 'New Jersey, USA', fr: 'New Jersey, États-Unis' },
-  testimonial4_persona: { ar: 'طبيب قلب ووالد', en: 'Cardiologist & Parent', fr: 'Cardiologue & Parent' },
-  testimonial4_quote: {
-    ar: 'بصفتي ولي أمر أعيش في نيو جيرسي، وفرت أكاديمية تبيان معلماً أزهرياً رائعاً يتواصل معهم بسلاسة، ومدى تقدمهم في مخارج الحروف مذهل حقاً.',
-    en: 'As a parent in New Jersey, Islam Tebyan provided an incredible Azhari tutor who connects with them effortlessly. The progress is remarkable.',
-    fr: 'En tant que parent dans le New Jersey, l\'académie a fourni un tuteur incroyable d\'Al-Azhar. Leurs progrès sont vraiment remarquables.'
-  },
-
-  testimonial5_name: { ar: 'سارة بن جلون', en: 'Sarah Benjelloun', fr: 'Sarah Benjelloun' },
-  testimonial5_role: { ar: 'باريس، فرنسا', en: 'Paris, France', fr: 'Paris, France' },
-  testimonial5_persona: { ar: 'طالبة قانون', en: 'Law Student', fr: 'Étudiante en Droit' },
-  testimonial5_quote: {
-    ar: 'دراسة النصوص الفقهية والشرعية باللغتين الفرنسية والعربية في جلسات فردية منظمة تماماً كالحلقات العلمية الجامعية.',
-    en: 'The 1-on-1 study of Islamic legal texts in French and Arabic is structured exactly like a university seminar.',
-    fr: 'L\'étude individuelle des textes juridiques islamiques en français et en arabe est structurée comme un séminaire universitaire.'
-  },
-
-  testimonial6_name: { ar: 'أحمد محمود', en: 'Ahmad Mahmoud', fr: 'Ahmad Mahmoud' },
-  testimonial6_role: { ar: 'برلين، ألمانيا', en: 'Berlin, Germany', fr: 'Berlin, Allemagne' },
-  testimonial6_persona: { ar: 'طالب دكتوراه', en: 'Ph.D. Candidate', fr: 'Doctorant' },
-  testimonial6_quote: {
-    ar: 'تنوع المناهج الدراسية ومرونة الأوقات مكنتني من الموازنة بين دراستي الأكاديمية وحفظ القرآن الكريم بالتجويد الصحيح.',
-    en: 'The curriculum diversity and scheduling flexibility enabled me to balance my postgraduate studies with memorizing the Quran with proper Tajweed.',
-    fr: 'La diversité du programme et la flexibilité des horaires m\'ont permis de concilier mes études et la mémorisation du Coran.'
-  },
-
   // Pricing plans defaults
   pricing_plan1_name: { ar: 'الاشتراك الأساسي (تأسيس)', en: 'Starter Plan (Foundations)', fr: 'Plan Tassees (Bases)' },
   pricing_plan1_desc: {
@@ -612,7 +555,7 @@ const DEFAULTS_MAP: Record<string, Record<'ar' | 'en' | 'fr', string>> = {
     fr: 'Une étude historique sur la transcription du Coran et le développement des règles de récitation.'
   },
   article1_author: { ar: 'كتبه: الشيخ أحمد يحيى', en: 'By: Sheikh Ahmed Yahya', fr: 'Par: Cheikh Ahmed Yahya' },
-  article1_date: { ar: '١٥ يونيو ٢٠٢٦', en: '15 June 2026', fr: '15 Juin 2026' },
+  article1_date: { ar: '15 يونيو 2026', en: '15 June 2026', fr: '15 Juin 2026' },
   article1_image: {
     ar: '/images/article_qiraat.png',
     en: '/images/article_qiraat.png',
@@ -631,7 +574,7 @@ const DEFAULTS_MAP: Record<string, Record<'ar' | 'en' | 'fr', string>> = {
     fr: 'Recherche sur le concept de structure grammaticale et son rôle dans la préservation de l\'arabe.'
   },
   article2_author: { ar: 'كتبه: د. حمادة عطية', en: 'By: Dr. Hamada Attia', fr: 'Par: Dr. Hamada Attia' },
-  article2_date: { ar: '٢٨ مايو ٢٠٢٦', en: '28 May 2026', fr: '28 Mai 2026' },
+  article2_date: { ar: '28 مايو 2026', en: '28 May 2026', fr: '28 Mai 2026' },
   article2_image: {
     ar: '/images/article_grammar.png',
     en: '/images/article_grammar.png',
@@ -921,71 +864,52 @@ export default function CmsEditor({ initialSettings, locale, initialMedia = [] }
   const [saveStates, setSaveStates] = useState<Record<string, { loading: boolean; success: boolean; error: string | null }>>({});
 
   // Local state for field values to enable real-time preview sync
-  const [fieldValues, setFieldValues] = useState<Record<string, Record<string, string>>>({});
+  const initialTuition = resolveTuition(initialSettings);
+  const priceDefaults = Object.fromEntries(packages.flatMap(pkg => durations.map(duration =>
+    [priceKey(pkg, duration), String(initialTuition[duration][pkg])]
+  )));
+  const [fieldValues, setFieldValues] = useState<Record<string, Record<string, string>>>(() => {
+    const values: Record<string, Record<string, string>> = {};
+    const defaultKeys = Object.keys(DEFAULTS_MAP);
+    const dynamicKeys = Object.keys(initialSettings).filter(
+      key => key.startsWith('testimonial') && !defaultKeys.includes(key)
+    );
+    const allKeys = [...defaultKeys, ...dynamicKeys];
+
+    allKeys.forEach(key => {
+      const price = priceDefaults[key];
+      values[key] = price ? { ar: price, en: price, fr: price } : {
+        ar: initialSettings[key]?.ar || DEFAULTS_MAP[key]?.ar || '',
+        en: initialSettings[key]?.en || DEFAULTS_MAP[key]?.en || '',
+        fr: initialSettings[key]?.fr || DEFAULTS_MAP[key]?.fr || ''
+      };
+    });
+    return values;
+  });
 
   // Local state for background image previews (object URLs)
   const [heroBgPreviews, setHeroBgPreviews] = useState<Record<string, string>>({});
 
   // Dynamic testimonials state & handlers
-  const [testimonialIds, setTestimonialIds] = useState<number[]>([1, 2, 3, 4, 5, 6]);
+  const [reviewLists, setReviewLists] = useState(() => ({
+    ar: testimonialIdsFor(initialSettings.testimonials_active_ids?.ar),
+    en: testimonialIdsFor(initialSettings.testimonials_active_ids?.en),
+    fr: testimonialIdsFor(initialSettings.testimonials_active_ids?.fr),
+  }));
+  const testimonialIds = reviewLists[sectionLang.testimonials];
+  const setTestimonialIds = (ids: number[]) => {
+    setReviewLists(prev => ({ ...prev, [sectionLang.testimonials]: ids }));
+  };
   const [testimonialPage, setTestimonialPage] = useState<number>(0);
   
   // Pricing duration switcher state inside CMS editor
   const [adminPricingDuration, setAdminPricingDuration] = useState<'30' | '45' | '60'>('30');
 
-  // Initialize dynamic testimonials list from initialSettings or fall back to [1, 2, 3, 4, 5, 6]
-  useEffect(() => {
-    if (initialSettings) {
-      const activeIdsStr = initialSettings.testimonials_active_ids?.ar || 
-                           initialSettings.testimonials_active_ids?.en || 
-                           initialSettings.testimonials_active_ids?.fr;
-      if (activeIdsStr) {
-        let parsedIds = activeIdsStr.split(',').map((id: string) => parseInt(id.trim(), 10)).filter(Number.isInteger);
-        if (parsedIds.length > 0) {
-          // Pad active ids list up to 6 reviews if database only lists 3
-          if (parsedIds.length < 6) {
-            const allPossible = [1, 2, 3, 4, 5, 6];
-            const toAdd = allPossible.filter(id => !parsedIds.includes(id));
-            parsedIds = [...parsedIds, ...toAdd].slice(0, 6);
-          }
-          setTestimonialIds(parsedIds);
-          return;
-        }
-      }
-      // Fallback: scan keys for testimonial{id}_name
-      const ids = Object.keys(initialSettings)
-        .filter(k => k.startsWith('testimonial') && k.endsWith('_name'))
-        .map(k => {
-          const match = k.match(/^testimonial(\d+)_name$/);
-          return match ? parseInt(match[1], 10) : null;
-        })
-        .filter((n): n is number => n !== null)
-        .sort((a, b) => a - b);
-      if (ids.length > 0) {
-        setTestimonialIds(ids);
-      } else {
-        setTestimonialIds([1, 2, 3, 4, 5, 6]);
-      }
-    }
-  }, [initialSettings]);
-
   const handleAddTestimonial = () => {
-    const nextId = testimonialIds.length > 0 ? Math.max(...testimonialIds) + 1 : 1;
-    setTestimonialIds(prev => [...prev, nextId]);
-    
-    // Initialize default field values for this new testimonial
-    const newFields = {
-      [`testimonial${nextId}_name`]: { ar: '', en: '', fr: '' },
-      [`testimonial${nextId}_role`]: { ar: '', en: '', fr: '' },
-      [`testimonial${nextId}_persona`]: { ar: '', en: '', fr: '' },
-      [`testimonial${nextId}_quote`]: { ar: '', en: '', fr: '' },
-    };
-    
-    setFieldValues(prev => ({
-      ...prev,
-      ...newFields
-    }));
-    
+    const existing = Object.keys(fieldValues).map(key => Number(key.match(/^testimonial(\d+)_/)?.[1] || 0));
+    const nextId = Math.max(6, ...existing, ...Object.values(reviewLists).flat()) + 1;
+    setTestimonialIds([...testimonialIds, nextId]);
+
     // Scroll to the last page which will contain the new card
     const newTotalItems = testimonialIds.length + 2; // +1 for the new id, +1 for "+ Add New"
     const lastPage = Math.ceil(newTotalItems / 3) - 1;
@@ -993,19 +917,7 @@ export default function CmsEditor({ initialSettings, locale, initialMedia = [] }
   };
 
   const handleDeleteTestimonialById = (idToDelete: number) => {
-    if (testimonialIds.length <= 1) return;
-    
-    setTestimonialIds(prev => prev.filter(id => id !== idToDelete));
-    
-    // Clear values from local state
-    setFieldValues(prev => {
-      const updated = { ...prev };
-      delete updated[`testimonial${idToDelete}_name`];
-      delete updated[`testimonial${idToDelete}_role`];
-      delete updated[`testimonial${idToDelete}_persona`];
-      delete updated[`testimonial${idToDelete}_quote`];
-      return updated;
-    });
+    setTestimonialIds(testimonialIds.filter(id => id !== idToDelete));
 
     // Adjust page if it becomes out of bounds
     const newLength = testimonialIds.length - 1;
@@ -1022,6 +934,7 @@ export default function CmsEditor({ initialSettings, locale, initialMedia = [] }
         'hero_stat1_value', 'hero_stat1_label', 'hero_stat2_value', 'hero_stat2_label',
         'hero_stat3_value', 'hero_stat3_label', 'hero_stat4_value', 'hero_stat4_label'
       );
+      setPendingBackgrounds(prev => ({ ...prev, [sectionLang.hero]: undefined }));
       setHeroBgPreviews(prev => {
         const updated = { ...prev };
         delete updated[sectionLang.hero];
@@ -1088,34 +1001,7 @@ export default function CmsEditor({ initialSettings, locale, initialMedia = [] }
       );
     } else if (sectionId === 'testimonials') {
       fieldsToReset.push('testimonials_tag', 'testimonials_title', 'testimonials_subtitle');
-      // Reset active testimonial IDs
-      const activeIdsStr = initialSettings.testimonials_active_ids?.ar || 
-                           initialSettings.testimonials_active_ids?.en || 
-                           initialSettings.testimonials_active_ids?.fr;
-      let originalIds = [1, 2, 3, 4, 5, 6];
-      if (activeIdsStr) {
-        let parsedIds = activeIdsStr.split(',').map((id: string) => parseInt(id.trim(), 10)).filter(Number.isInteger);
-        if (parsedIds.length > 0) {
-          if (parsedIds.length < 6) {
-            const allPossible = [1, 2, 3, 4, 5, 6];
-            const toAdd = allPossible.filter(id => !parsedIds.includes(id));
-            parsedIds = [...parsedIds, ...toAdd].slice(0, 6);
-          }
-          originalIds = parsedIds;
-        }
-      } else {
-        const ids = Object.keys(initialSettings)
-          .filter(k => k.startsWith('testimonial') && k.endsWith('_name'))
-          .map(k => {
-            const match = k.match(/^testimonial(\d+)_name$/);
-            return match ? parseInt(match[1], 10) : null;
-          })
-          .filter((n): n is number => n !== null)
-          .sort((a, b) => a - b);
-        if (ids.length > 0) {
-          originalIds = ids;
-        }
-      }
+      const originalIds = testimonialIdsFor(initialSettings.testimonials_active_ids?.[sectionLang.testimonials]);
       setTestimonialIds(originalIds);
       setTestimonialPage(0);
       
@@ -1187,7 +1073,8 @@ export default function CmsEditor({ initialSettings, locale, initialMedia = [] }
     setFieldValues(prev => {
       const updated = { ...prev };
       fieldsToReset.forEach(field => {
-        updated[field] = {
+        const price = priceDefaults[field];
+        updated[field] = price ? { ar: price, en: price, fr: price } : {
           ar: initialSettings[field]?.ar || DEFAULTS_MAP[field]?.ar || '',
           en: initialSettings[field]?.en || DEFAULTS_MAP[field]?.en || '',
           fr: initialSettings[field]?.fr || DEFAULTS_MAP[field]?.fr || ''
@@ -1197,6 +1084,13 @@ export default function CmsEditor({ initialSettings, locale, initialMedia = [] }
     });
   };
   
+  const [pendingBackgrounds, setPendingBackgrounds] = useState<Record<string, File | undefined>>({});
+  const backgroundUrls = useRef(new Set<string>());
+  useEffect(() => {
+    const urls = backgroundUrls.current;
+    return () => urls.forEach(url => URL.revokeObjectURL(url));
+  }, []);
+
   const heroFileInputRef = useRef<HTMLInputElement>(null);
   const heroPreviewRef = useRef<HTMLDivElement>(null);
 
@@ -1204,18 +1098,12 @@ export default function CmsEditor({ initialSettings, locale, initialMedia = [] }
   const [imageSelectorOpen, setImageSelectorOpen] = useState(false);
   const [imageSelectorField, setImageSelectorField] = useState('');
   const [imageSelectorSection, setImageSelectorSection] = useState('');
-  const [mediaList, setMediaList] = useState<string[]>(initialMedia);
+  const [uploads, setUploads] = useState<string[]>([]);
+  const mediaList = Array.from(new Set([...uploads, ...initialMedia]));
   const [uploadingImage, setUploadingImage] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [activeSelectorTab, setActiveSelectorTab] = useState<'library' | 'upload' | 'url'>('library');
   const [customImageUrl, setCustomImageUrl] = useState('');
-
-  // Sync initialMedia with mediaList state
-  useEffect(() => {
-    if (initialMedia) {
-      setMediaList(initialMedia);
-    }
-  }, [initialMedia]);
 
   const openImageSelector = (field: string, section: string) => {
     setImageSelectorField(field);
@@ -1250,24 +1138,15 @@ export default function CmsEditor({ initialSettings, locale, initialMedia = [] }
       if (res?.error) {
         setUploadError(res.error);
       } else if (res?.url) {
-        setMediaList(prev => [res.url, ...prev]);
+        setUploads(prev => [res.url, ...prev]);
         selectImage(res.url);
       } else {
         setUploadError(isRtl ? 'فشل الرفع' : 'Upload failed');
       }
-    } catch (err: any) {
-      setUploadError(err.message || 'An error occurred during upload.');
+    } catch {
+      setUploadError(isRtl ? 'تعذّر رفع الصورة.' : 'Upload failed.');
     } finally {
       setUploadingImage(false);
-    }
-  };
-
-  const subTabsRef = useRef<HTMLDivElement>(null);
-
-  const scrollSubTabs = (direction: 'left' | 'right') => {
-    if (subTabsRef.current) {
-      const scrollAmount = direction === 'left' ? -200 : 200;
-      subTabsRef.current.scrollBy({ left: scrollAmount, behavior: 'smooth' });
     }
   };
 
@@ -1283,29 +1162,10 @@ export default function CmsEditor({ initialSettings, locale, initialMedia = [] }
     }
   }, [heroBgPreviews, sectionLang.hero, initialSettings, activeSubSection]);
 
-  // Initialize field values from initial settings
-  useEffect(() => {
-    const values: Record<string, Record<string, string>> = {};
-    const defaultKeys = Object.keys(DEFAULTS_MAP);
-    const dynamicKeys = Object.keys(initialSettings).filter(
-      key => key.startsWith('testimonial') && !defaultKeys.includes(key)
-    );
-    const allKeys = [...defaultKeys, ...dynamicKeys];
-    
-    allKeys.forEach(key => {
-      values[key] = {
-        ar: initialSettings[key]?.ar || DEFAULTS_MAP[key]?.ar || '',
-        en: initialSettings[key]?.en || DEFAULTS_MAP[key]?.en || '',
-        fr: initialSettings[key]?.fr || DEFAULTS_MAP[key]?.fr || ''
-      };
-    });
-    setFieldValues(values);
-  }, [initialSettings]);
-
   const handleFieldChange = (key: string, lang: 'ar' | 'en' | 'fr', val: string) => {
     setFieldValues(prev => ({
       ...prev,
-      [key]: {
+      [key]: priceKeys.includes(key) ? { ar: val, en: val, fr: val } : {
         ...(prev[key] || {}),
         [lang]: val
       }
@@ -1315,7 +1175,20 @@ export default function CmsEditor({ initialSettings, locale, initialMedia = [] }
   const handleBgImageChange = (e: React.ChangeEvent<HTMLInputElement>, lang: 'ar' | 'en' | 'fr') => {
     const file = e.target.files?.[0];
     if (file) {
+      e.target.value = '';
+      if (file.size > 4 * 1024 * 1024) {
+        setSaveStates(prev => ({ ...prev, hero: { loading: false, success: false,
+          error: isRtl ? 'اختر صورة حتى 4 ميجابايت.' : 'Choose an image up to 4 MB.' } }));
+        return;
+      }
+      const previous = heroBgPreviews[lang];
+      if (previous) {
+        URL.revokeObjectURL(previous);
+        backgroundUrls.current.delete(previous);
+      }
+      setPendingBackgrounds(prev => ({ ...prev, [lang]: file }));
       const previewUrl = URL.createObjectURL(file);
+      backgroundUrls.current.add(previewUrl);
       setHeroBgPreviews(prev => ({
         ...prev,
         [lang]: previewUrl
@@ -1335,7 +1208,13 @@ export default function CmsEditor({ initialSettings, locale, initialMedia = [] }
       const formData = new FormData(e.currentTarget);
       formData.append('locale', locale);
 
+      const heroLanguage = sectionLang.hero;
+      const background = sectionId === 'hero' && pendingBackgrounds[heroLanguage];
+      if (background) formData.set('hero_bg_image__' + heroLanguage, background);
       const result = await saveSettings(formData);
+      if (result.success && background) {
+        setPendingBackgrounds(prev => prev[heroLanguage] === background ? { ...prev, [heroLanguage]: undefined } : prev);
+      }
 
       if (result?.error) {
         setSaveStates(prev => ({
@@ -1355,10 +1234,10 @@ export default function CmsEditor({ initialSettings, locale, initialMedia = [] }
           }));
         }, 3000);
       }
-    } catch (err: any) {
+    } catch {
       setSaveStates(prev => ({
         ...prev,
-        [sectionId]: { loading: false, success: false, error: err.message || 'An error occurred' }
+        [sectionId]: { loading: false, success: false, error: isRtl ? 'تعذّر حفظ القسم.' : 'Unable to save the section.' }
       }));
     }
   };
@@ -1368,43 +1247,30 @@ export default function CmsEditor({ initialSettings, locale, initialMedia = [] }
     return fieldValues[key]?.[lang] || '';
   };
 
+  const t = translate(locale);
+  const sections = activeTab === 'homepage' ? HOMEPAGE_SUB_SECTIONS : activeTab === 'aboutpage'
+    ? ABOUTPAGE_SUB_SECTIONS : activeTab === 'teacherspage' ? TEACHERSPAGE_SUB_SECTIONS : [];
+  const first = { homepage: 'hero', aboutpage: 'about_hero', teacherspage: TEACHERSPAGE_SUB_SECTIONS[0].id, global: 'footer' };
+  const pagesFr: Record<string, string> = { homepage: 'Accueil', aboutpage: 'À propos', teacherspage: 'Enseignants', global: 'Pied de page' };
   return (
     <div className="cms-editor-container w-full space-y-6">
-      {/* Top Page Selector Tabs Menu */}
-      <div className="bg-white/60 backdrop-blur-md border border-gold-muted/15 rounded-2xl p-2.5 shadow-[0_8px_30px_rgba(139,115,85,0.03)] flex flex-col sm:flex-row items-center gap-4">
-        <div className={`text-[10px] font-bold text-stone/50 uppercase tracking-widest px-3 py-1 font-ui text-start ${isRtl ? 'sm:border-l' : 'sm:border-r'} border-gold-muted/15 shrink-0`}>
-          {isRtl ? 'الصفحة النشطة للتعديل' : 'Active Page to Edit'}
+      <div className="portal-panel admin-cms-controls">
+        <div className="admin-tabs" role="group" aria-label={t('الصفحة', 'Page', 'Page')}>
+          {PAGES_CONFIG.map(({ id, titleAr, titleEn, icon: Icon }) => (
+            <button key={id} type="button" aria-pressed={activeTab === id} onClick={() => {
+              if (activeTab === id) return;
+              setActiveTab(id);
+              setActiveSubSection(first[id as keyof typeof first]);
+            }}>
+              <Icon size={17} aria-hidden/>{t(titleAr, titleEn, pagesFr[id])}
+            </button>
+          ))}
         </div>
-        <div className="flex flex-wrap gap-2.5 w-full sm:w-auto">
-          {PAGES_CONFIG.map((page) => {
-            const Icon = page.icon;
-            const isActive = page.id === activeTab;
-            return (
-              <button
-                key={page.id}
-                type="button"
-                onClick={() => {
-                  setActiveTab(page.id);
-                  if (page.id === 'homepage') {
-                    setActiveSubSection('hero');
-                  } else if (page.id === 'aboutpage') {
-                    setActiveSubSection('about_hero');
-                  } else if (page.id === 'teacherspage') {
-                    setActiveSubSection('teacher_ahmed-yahya-zakaria');
-                  }
-                }}
-                className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs font-bold font-ui transition-all duration-300 cursor-pointer ${
-                  isActive 
-                    ? 'bg-gold text-white shadow-md shadow-gold/20 scale-[1.01]' 
-                    : 'bg-white hover:bg-gold-muted/5 text-stone/80 hover:text-midnight border border-stone/10 hover:border-gold/25'
-                }`}
-              >
-                <Icon size={14} className={isActive ? 'text-white' : 'text-gold'} />
-                <span>{isRtl ? page.titleAr : page.titleEn}</span>
-              </button>
-            );
-          })}
-        </div>
+        {!!sections.length && <label>{t('القسم', 'Section', 'Section')}
+          <select value={activeSubSection} onChange={event => setActiveSubSection(event.target.value)}>
+            {sections.map(section => <option key={section.id} value={section.id}>{isRtl ? section.titleAr : section.titleEn}</option>)}
+          </select>
+        </label>}
       </div>
 
       {/* Sections List */}
@@ -1413,52 +1279,6 @@ export default function CmsEditor({ initialSettings, locale, initialMedia = [] }
         {/* HOMEPAGE TAB CONTENT */}
         {activeTab === 'homepage' && (
           <>
-            {/* Sub-tab navigation */}
-            <div className="relative group/tabs flex items-center mb-6 bg-gold-muted/5 border border-gold-muted/10 p-1 rounded-2xl">
-              {/* Left scroll button */}
-              <button
-                type="button"
-                onClick={() => scrollSubTabs('left')}
-                className="absolute left-2 z-20 bg-[#162742]/90 hover:bg-[#162742] text-white w-6 h-6 rounded-full flex items-center justify-center opacity-0 group-hover/tabs:opacity-100 transition-opacity duration-300 shadow-md text-[9px] font-bold select-none cursor-pointer"
-                title={isRtl ? 'تمرير لليسار' : 'Scroll Left'}
-              >
-                ◀
-              </button>
-
-              <div 
-                ref={subTabsRef}
-                className="flex-1 flex overflow-x-auto gap-2 p-1.5 cms-editor-subtabs-scrollbar whitespace-nowrap scroll-smooth px-8"
-              >
-                {HOMEPAGE_SUB_SECTIONS.map((sub) => {
-                  const isSubActive = sub.id === activeSubSection;
-                  return (
-                    <button
-                      key={sub.id}
-                      type="button"
-                      onClick={() => setActiveSubSection(sub.id)}
-                      className={`shrink-0 px-3 py-1.5 text-[9px] font-bold rounded-lg transition-all cursor-pointer font-ui ${
-                        isSubActive 
-                          ? 'bg-gold text-white shadow-sm scale-[1.01]' 
-                          : 'bg-white hover:bg-gold-muted/5 text-stone border border-stone/10 hover:border-gold/25'
-                      }`}
-                    >
-                      {isRtl ? sub.titleAr : sub.titleEn}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Right scroll button */}
-              <button
-                type="button"
-                onClick={() => scrollSubTabs('right')}
-                className="absolute right-2 z-20 bg-[#162742]/90 hover:bg-[#162742] text-white w-6 h-6 rounded-full flex items-center justify-center opacity-0 group-hover/tabs:opacity-100 transition-opacity duration-300 shadow-md text-[9px] font-bold select-none cursor-pointer"
-                title={isRtl ? 'تمرير لليمين' : 'Scroll Right'}
-              >
-                ▶
-              </button>
-            </div>
-
             {/* HERO SECTION CARD */}
             {activeSubSection === 'hero' && (
               <form 
@@ -1470,10 +1290,10 @@ export default function CmsEditor({ initialSettings, locale, initialMedia = [] }
                   <div>
                     <h3 className="text-sm font-bold text-midnight font-primary flex items-center gap-2">
                       <Sparkles size={16} className="text-gold" />
-                      {isRtl ? 'تصميم قسم البانر الرئيسي (Hero Section)' : 'Hero Section Designer'}
+                      {isRtl ? 'واجهة الصفحة الرئيسية' : 'Hero Section Designer'}
                     </h3>
                     <p className="text-stone/60 text-[10px] mt-0.5 font-ui">
-                      {isRtl ? 'تحرير نصوص وصورة خلفية البانر الرئيسي للموقع بالشكل الحقيقي' : 'Visual editor for tagline, headline, paragraph and background image.'}
+                      {isRtl ? 'عدّل النصوص وصورة الخلفية في المعاينة' : 'Visual editor for tagline, headline, paragraph and background image.'}
                     </p>
                   </div>
 
@@ -1501,7 +1321,7 @@ export default function CmsEditor({ initialSettings, locale, initialMedia = [] }
                     <div className="text-[10px] font-bold text-stone/50 uppercase tracking-widest text-start font-ui">
                       {isRtl ? 'معاينة مباشرة تفاعلية (اضغط على أي نص للتعديل)' : 'Interactive Live Preview (Click any text area to edit)'}
                     </div>
-                    {heroBgPreviews[sectionLang.hero] && (
+                    {pendingBackgrounds[sectionLang.hero] && (
                       <span className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-gold/10 text-gold text-[8px] font-bold rounded border border-gold/25 animate-pulse font-ui">
                         <ImageIcon size={10} />
                         {isRtl ? 'خلفية جديدة جاهزة للحفظ' : 'New background pending save'}
@@ -1512,7 +1332,7 @@ export default function CmsEditor({ initialSettings, locale, initialMedia = [] }
                   {/* Visual Preview Shell */}
                   <div 
                     ref={heroPreviewRef}
-                    className="relative rounded-2xl overflow-hidden min-h-[640px] flex flex-col justify-between p-12 md:p-16 bg-cover bg-center border border-gold-muted/20 transition-all duration-500 shadow-inner group"
+                    className="admin-hero relative rounded-2xl overflow-hidden min-h-[640px] flex flex-col justify-between p-12 md:p-16 bg-cover bg-center border border-gold-muted/20 transition-all duration-500 shadow-inner group"
                   >
                     {/* Ambient Gradient Overlay for Readability */}
                     <div className="absolute inset-0 bg-gradient-to-r from-midnight/90 via-midnight/65 to-midnight/35 z-0" />
@@ -1533,8 +1353,7 @@ export default function CmsEditor({ initialSettings, locale, initialMedia = [] }
                     <input
                       ref={heroFileInputRef}
                       type="file"
-                      name={`hero_bg_image__${sectionLang.hero}`}
-                      accept="image/*"
+                      accept="image/jpeg,image/png,image/webp,image/avif"
                       onChange={(e) => handleBgImageChange(e, sectionLang.hero)}
                       className="hidden"
                       title={isRtl ? 'تحميل صورة الخلفية للبانر الرئيسي' : 'Upload hero background image'}
@@ -1637,7 +1456,7 @@ export default function CmsEditor({ initialSettings, locale, initialMedia = [] }
                       {/* Stat 1 */}
                       <div className="flex-1 min-w-[100px] relative group text-center space-y-1 border border-dashed border-white/10 hover:border-gold-champagne/30 rounded-lg p-3.5 transition-all">
                         <span className="absolute -top-2 right-1/2 translate-x-1/2 px-1 py-0.5 bg-gold text-[6px] font-bold text-midnight rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-sm pointer-events-none z-20 font-ui whitespace-nowrap">
-                          {isRtl ? 'الإحصائية ١' : 'Stat 1'}
+                          {isRtl ? 'الإحصائية 1' : 'Stat 1'}
                         </span>
                         <input
                           type="text"
@@ -1660,7 +1479,7 @@ export default function CmsEditor({ initialSettings, locale, initialMedia = [] }
                       {/* Stat 2 */}
                       <div className="flex-1 min-w-[100px] relative group text-center space-y-1 border border-dashed border-white/10 hover:border-gold-champagne/30 rounded-lg p-3.5 transition-all">
                         <span className="absolute -top-2 right-1/2 translate-x-1/2 px-1 py-0.5 bg-gold text-[6px] font-bold text-midnight rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-sm pointer-events-none z-20 font-ui whitespace-nowrap">
-                          {isRtl ? 'الإحصائية ٢' : 'Stat 2'}
+                          {isRtl ? 'الإحصائية 2' : 'Stat 2'}
                         </span>
                         <input
                           type="text"
@@ -1683,7 +1502,7 @@ export default function CmsEditor({ initialSettings, locale, initialMedia = [] }
                       {/* Stat 3 */}
                       <div className="flex-1 min-w-[100px] relative group text-center space-y-1 border border-dashed border-white/10 hover:border-gold-champagne/30 rounded-lg p-3.5 transition-all">
                         <span className="absolute -top-2 right-1/2 translate-x-1/2 px-1 py-0.5 bg-gold text-[6px] font-bold text-midnight rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-sm pointer-events-none z-20 font-ui whitespace-nowrap">
-                          {isRtl ? 'الإحصائية ٣' : 'Stat 3'}
+                          {isRtl ? 'الإحصائية 3' : 'Stat 3'}
                         </span>
                         <input
                           type="text"
@@ -1706,7 +1525,7 @@ export default function CmsEditor({ initialSettings, locale, initialMedia = [] }
                       {/* Stat 4 */}
                       <div className="flex-1 min-w-[100px] relative group text-center space-y-1 border border-dashed border-white/10 hover:border-gold-champagne/30 rounded-lg p-3.5 transition-all">
                         <span className="absolute -top-2 right-1/2 translate-x-1/2 px-1 py-0.5 bg-gold text-[6px] font-bold text-midnight rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-sm pointer-events-none z-20 font-ui whitespace-nowrap">
-                          {isRtl ? 'الإحصائية ٤' : 'Stat 4'}
+                          {isRtl ? 'الإحصائية 4' : 'Stat 4'}
                         </span>
                         <input
                           type="text"
@@ -3128,7 +2947,9 @@ export default function CmsEditor({ initialSettings, locale, initialMedia = [] }
                       {isRtl ? 'قسم آراء الطلاب (Testimonials)' : 'Student Testimonials Designer'}
                     </h3>
                     <p className="text-stone/60 text-[10px] mt-0.5 font-ui">
-                      {isRtl ? 'تعديل نصوص ترويسة قسم آراء الطلاب' : 'Edit testimonials tagline, section title and header subtitle description.'}
+                      {t('انشر بموافقة صاحب الرأي. اترك الاسم فارغًا لإخفاء الاسم والبلد والصفة. الإخفاء يخص اللغة المختارة بعد الحفظ.',
+                        'Publish with permission. Leave the name blank to hide author details. Hiding a review affects this language after saving.',
+                        'Publiez avec autorisation. Un nom vide masque les données personnelles. Le retrait concerne la langue sélectionnée.')}
                     </p>
                   </div>
 
@@ -3137,7 +2958,7 @@ export default function CmsEditor({ initialSettings, locale, initialMedia = [] }
                       <button
                         key={lang}
                         type="button"
-                        onClick={() => setSectionLang(prev => ({ ...prev, testimonials: lang }))}
+                        onClick={() => { setTestimonialPage(0); setSectionLang(prev => ({ ...prev, testimonials: lang })); }}
                         className={`px-3 py-1 text-[10px] font-bold rounded-md transition-all cursor-pointer ${
                           sectionLang.testimonials === lang 
                             ? 'bg-gold text-white shadow-sm' 
@@ -3241,7 +3062,7 @@ export default function CmsEditor({ initialSettings, locale, initialMedia = [] }
                           </div>
 
                           {/* Hidden input to save the active IDs mapping */}
-                          <input type="hidden" name={`testimonials_active_ids__${sectionLang.testimonials}`} value={testimonialIds.join(',')} />
+                          <input type="hidden" name={`testimonials_active_ids__${sectionLang.testimonials}`} value={testimonialIds.join(',') || 'none'} />
 
                           {/* Testimonial Cards Grid (Render all, hide if not on active page) */}
                           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -3263,9 +3084,8 @@ export default function CmsEditor({ initialSettings, locale, initialMedia = [] }
                                       <button
                                         type="button"
                                         onClick={() => handleDeleteTestimonialById(id)}
-                                        disabled={testimonialIds.length <= 1}
                                         className="text-stone/45 hover:text-rose-600 disabled:opacity-30 disabled:cursor-not-allowed transition-colors p-1"
-                                        title={isRtl ? 'حذف هذا الرأي' : 'Delete Review'}
+                                        title={t('إخفاء الرأي في هذه اللغة', 'Hide review for this language', 'Masquer cet avis pour cette langue')}
                                       >
                                         <Trash2 size={13} />
                                       </button>
@@ -3297,7 +3117,7 @@ export default function CmsEditor({ initialSettings, locale, initialMedia = [] }
                                             name={`testimonial${id}_name__${sectionLang.testimonials}`}
                                             value={getVal(`testimonial${id}_name`, 'testimonials')}
                                             onChange={(e) => handleFieldChange(`testimonial${id}_name`, sectionLang.testimonials, e.target.value)}
-                                            placeholder={isRtl ? "اسم الطالب..." : "Student name..."}
+                                            placeholder={isRtl ? "الاسم المنشور (اختياري)" : "Public name (optional)"}
                                             title={`Testimonial ${id} Student Name`}
                                             className="w-full bg-stone-50 hover:bg-stone-100/50 border border-dashed border-gold-muted/20 rounded px-2.5 py-1 text-[10px] font-bold text-midnight focus:outline-none text-start font-ui"
                                           />
@@ -3661,6 +3481,7 @@ export default function CmsEditor({ initialSettings, locale, initialMedia = [] }
                       </div>
                     </div>
 
+                    <p className="portal-note">{t('الأسعار بالدولار موحّدة لكل اللغات. تسري التغييرات على الرئيسية والأسعار والحجز.', 'USD prices apply to all languages on the home, pricing and booking pages.', 'Les tarifs en dollars sont communs à toutes les langues sur les pages d’accueil, de tarifs et de réservation.')}</p>
                     {/* Hidden inputs to make sure all duration prices are preserved and submitted */}
                     {([1, 2, 3] as const).map((num) => (
                       <React.Fragment key={num}>
@@ -3715,7 +3536,7 @@ export default function CmsEditor({ initialSettings, locale, initialMedia = [] }
                                     <div className="flex items-center gap-1.5">
                                       <input
                                         id={`${fieldKey}__${sectionLang.pricing}`}
-                                        type="text"
+                                        type="text" inputMode="decimal" required dir="ltr"
                                         name={`${fieldKey}__${sectionLang.pricing}`}
                                         value={getVal(fieldKey, 'pricing')}
                                         onChange={(e) => handleFieldChange(fieldKey, sectionLang.pricing, e.target.value)}
@@ -4058,50 +3879,6 @@ export default function CmsEditor({ initialSettings, locale, initialMedia = [] }
         {/* ABOUTPAGE TAB CONTENT */}
         {activeTab === 'aboutpage' && (
           <>
-            {/* Sub-tab navigation */}
-            <div className="relative group/tabs flex items-center mb-6 bg-gold-muted/5 border border-gold-muted/10 p-1 rounded-2xl">
-              <button
-                type="button"
-                onClick={() => scrollSubTabs('left')}
-                className="absolute left-2 z-20 bg-[#162742]/90 hover:bg-[#162742] text-white w-6 h-6 rounded-full flex items-center justify-center opacity-0 group-hover/tabs:opacity-100 transition-opacity duration-300 shadow-md text-[9px] font-bold select-none cursor-pointer"
-                title={isRtl ? 'تمرير لليسار' : 'Scroll Left'}
-              >
-                ◀
-              </button>
-
-              <div 
-                ref={subTabsRef}
-                className="flex-1 flex overflow-x-auto gap-2 p-1.5 cms-editor-subtabs-scrollbar whitespace-nowrap scroll-smooth px-8"
-              >
-                {ABOUTPAGE_SUB_SECTIONS.map((sub) => {
-                  const isSubActive = sub.id === activeSubSection;
-                  return (
-                    <button
-                      key={sub.id}
-                      type="button"
-                      onClick={() => setActiveSubSection(sub.id)}
-                      className={`shrink-0 px-3 py-1.5 text-[9px] font-bold rounded-lg transition-all cursor-pointer font-ui ${
-                        isSubActive 
-                          ? 'bg-gold text-white shadow-sm scale-[1.01]' 
-                          : 'bg-white hover:bg-gold-muted/5 text-stone border border-stone/10 hover:border-gold/25'
-                      }`}
-                    >
-                      {isRtl ? sub.titleAr : sub.titleEn}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => scrollSubTabs('right')}
-                className="absolute right-2 z-20 bg-[#162742]/90 hover:bg-[#162742] text-white w-6 h-6 rounded-full flex items-center justify-center opacity-0 group-hover/tabs:opacity-100 transition-opacity duration-300 shadow-md text-[9px] font-bold select-none cursor-pointer"
-                title={isRtl ? 'تمرير لليمين' : 'Scroll Right'}
-              >
-                ▶
-              </button>
-            </div>
-
             {/* ABOUT HERO */}
             {activeSubSection === 'about_hero' && (
               <form 
@@ -5187,50 +4964,6 @@ export default function CmsEditor({ initialSettings, locale, initialMedia = [] }
         {/* TEACHERSPAGE TAB CONTENT */}
         {activeTab === 'teacherspage' && (
           <>
-            {/* Sub-tab navigation */}
-            <div className="relative group/tabs flex items-center mb-6 bg-gold-muted/5 border border-gold-muted/10 p-1 rounded-2xl">
-              <button
-                type="button"
-                onClick={() => scrollSubTabs('left')}
-                className="absolute left-2 z-20 bg-[#162742]/90 hover:bg-[#162742] text-white w-6 h-6 rounded-full flex items-center justify-center opacity-0 group-hover/tabs:opacity-100 transition-opacity duration-300 shadow-md text-[9px] font-bold select-none cursor-pointer"
-                title={isRtl ? 'تمرير لليسار' : 'Scroll Left'}
-              >
-                ◀
-              </button>
-
-              <div 
-                ref={subTabsRef}
-                className="flex-1 flex overflow-x-auto gap-2 p-1.5 cms-editor-subtabs-scrollbar whitespace-nowrap scroll-smooth px-8"
-              >
-                {TEACHERSPAGE_SUB_SECTIONS.map((sub) => {
-                  const isSubActive = sub.id === activeSubSection;
-                  return (
-                    <button
-                      key={sub.id}
-                      type="button"
-                      onClick={() => setActiveSubSection(sub.id)}
-                      className={`shrink-0 px-3 py-1.5 text-[9px] font-bold rounded-lg transition-all cursor-pointer font-ui ${
-                        isSubActive 
-                          ? 'bg-gold text-white shadow-sm scale-[1.01]' 
-                          : 'bg-white hover:bg-gold-muted/5 text-stone border border-stone/10 hover:border-gold/25'
-                      }`}
-                    >
-                      {isRtl ? sub.titleAr : sub.titleEn}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => scrollSubTabs('right')}
-                className="absolute right-2 z-20 bg-[#162742]/90 hover:bg-[#162742] text-white w-6 h-6 rounded-full flex items-center justify-center opacity-0 group-hover/tabs:opacity-100 transition-opacity duration-300 shadow-md text-[9px] font-bold select-none cursor-pointer"
-                title={isRtl ? 'تمرير لليمين' : 'Scroll Right'}
-              >
-                ▶
-              </button>
-            </div>
-
             {/* Visual Mockup Editor Forms */}
             {(() => {
               const teacherIdx = activeSubSection === 'teacher_ahmed-yahya-zakaria' ? 1 
@@ -5296,7 +5029,7 @@ export default function CmsEditor({ initialSettings, locale, initialMedia = [] }
                             {/* Photo picker */}
                             <div className="relative h-48 w-[calc(100%+2.5rem)] mx-[-1.25rem] mt-[-1.25rem] rounded-t-[2rem] overflow-hidden border-b border-gold-muted/20 group flex flex-col justify-center items-center bg-stone-100">
                               {getVal(`teacher${teacherIdx}_image`, activeSubSection) ? (
-                                <img
+                                <Image unoptimized width={480} height={192}
                                   src={getVal(`teacher${teacherIdx}_image`, activeSubSection)}
                                   alt="Teacher profile"
                                   className="w-full h-full object-cover object-top"
@@ -5858,13 +5591,13 @@ export default function CmsEditor({ initialSettings, locale, initialMedia = [] }
                         <input
                           id="modalMediaFile"
                           type="file"
-                          accept="image/*"
+                          accept="image/jpeg,image/png,image/webp,image/avif"
                           onChange={handleUploadImage}
                           title={isRtl ? 'اختر ملف الصورة للرفع' : 'Choose image file to upload'}
                           className="w-full text-center text-stone text-xs file:bg-gold/10 file:border-none file:text-gold file:px-3 file:py-1.5 file:rounded-lg file:mr-3 focus:outline-none file:cursor-pointer"
                         />
                         <p className="text-[10px] text-stone/50 mt-2">
-                          {isRtl ? 'الامتدادات المسموحة: PNG, JPG, WEBP وغيرها (الصور فقط)' : 'Allowed extensions: PNG, JPG, WEBP, etc. (Images only)'}
+                          {isRtl ? 'صور عامة فقط · JPG / PNG / WebP / AVIF · حتى 4 ميجابايت' : 'Public images only · JPG / PNG / WebP / AVIF · Up to 4 MB'}
                         </p>
                       </>
                     )}

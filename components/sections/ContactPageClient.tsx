@@ -1,11 +1,13 @@
 'use client';
 
+import { useBooking } from './useBooking';
+
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useLocale } from 'next-intl';
 import { motion, type Variants } from 'framer-motion';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import {
@@ -424,6 +426,7 @@ export default function ContactPageClient() {
   const activeContent = content[locale as keyof typeof content] || content.en;
 
   const [country, setCountry] = useState(DEFAULT_COUNTRY);
+  const { failure, submitBooking } = useBooking(locale);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -433,7 +436,7 @@ export default function ContactPageClient() {
     handleSubmit,
     setValue,
     getValues,
-    watch,
+    control,
     formState: { errors },
   } = useForm<BookingContactData>({
     resolver: zodResolver(bookingContactSchema),
@@ -451,8 +454,8 @@ export default function ContactPageClient() {
     },
   });
 
-  const selectedGender = watch('gender');
-  const selectedTeacher = watch('preferredTeacher');
+  const selectedGender = useWatch({ control, name: 'gender' });
+  const selectedTeacher = useWatch({ control, name: 'preferredTeacher' });
 
   useEffect(() => {
     const raf = window.requestAnimationFrame(() => {
@@ -467,18 +470,11 @@ export default function ContactPageClient() {
   const onSubmit = async (data: BookingContactData) => {
     setIsSubmitting(true);
     try {
-      const response = await fetch('/api/booking', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      });
-      if (response.ok) {
+      if (await submitBooking(data)) {
         markAssessmentFormSubmitted({ source: 'contact_page', track: data.course });
         setIsSuccess(true);
         router.push(getThankYouPath(locale));
       }
-    } catch (e) {
-      console.error('Error submitting direct request:', e);
     } finally {
       setIsSubmitting(false);
     }
@@ -965,13 +961,13 @@ export default function ContactPageClient() {
                           <label htmlFor="contact-whatsapp" className={labelClass}>{activeContent.form.whatsapp}</label>
                           <div className="h-9 flex items-center rounded-xl border border-gold-muted/25 bg-[#FDFAF3] overflow-hidden focus-within:border-gold focus-within:ring-2 focus-within:ring-gold/15">
                             <span className={`h-full px-2 bg-parchment/50 border-e border-gold-muted/15 text-[12px] font-semibold text-[#3A332A] shrink-0 flex items-center gap-1 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                              <span>{country.dial}</span>
+                              <span aria-hidden="true">{country.flag}</span>
                             </span>
                             <input
-                              type="tel"
+                              type="tel" dir="ltr" autoComplete="tel"
                               id="contact-whatsapp"
                               {...register('whatsapp')}
-                              placeholder="5XXXXXXXX"
+                              placeholder={country.dial + " …"}
                               className={`flex-1 min-w-0 h-full px-2 bg-transparent text-midnight text-[13px] border-0 focus:outline-none placeholder:text-[#4A4035]/60 ${isRtl ? 'font-noto' : 'font-dm'}`}
                             />
                           </div>
@@ -993,7 +989,8 @@ export default function ContactPageClient() {
                       />
                     </div>
 
-                    <div className="pt-1">
+                    {failure && <p role="alert" className="my-3 text-sm font-semibold text-red-800">{failure}</p>}
+                  <div className="pt-1">
                       <button
                         type="submit"
                         disabled={isSubmitting}

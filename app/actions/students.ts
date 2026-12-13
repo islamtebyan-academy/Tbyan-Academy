@@ -1,73 +1,104 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
-import { createClient } from '@/lib/supabase/server';
+import { z } from 'zod';
+import { getAdminSession } from '@/lib/admin-session';
+import { labels, pageSize, planName, shortName, type Filters } from '@/lib/portal';
 
-export async function updateStudentSubscription(formData: FormData) {
-  const studentId = formData.get('studentId') as string;
-  const status = formData.get('status') as string;
-  const subscriptionPlan = formData.get('subscriptionPlan') as string;
-  const subscriptionStatus = formData.get('subscriptionStatus') as string;
-  const startsAt = formData.get('startsAt') as string;
-  const endsAt = formData.get('endsAt') as string;
-  const locale = formData.get('locale') as string || 'en';
+const choices = labels('en');
+const allowed = (options: object) => z.string().refine(value => Object.hasOwn(options, value));
+const filtersSchema = z.object({
+  query: z.string().trim().max(100).refine(value => !/[\p{Cc}*%\\"]/u.test(value)),
+  program: allowed(choices.program).or(z.literal('')),
+  status: allowed(choices.status).or(z.literal('')),
+  plan: allowed(choices.plan).or(z.literal('')),
+  window: allowed(choices.window).or(z.literal('')),
+  page: z.number().int().min(1).max(100000),
+});
 
-  if (!studentId) {
-    return { error: 'Student ID is required.' };
+export async function listStudents(input: Filters) {
+  const session = await getAdminSession();
+  const parsed = filtersSchema.safeParse(input);
+  if (!session?.isSuperAdmin || !parsed.success) return null;
+  const { page, query, program, status, plan, window } = parsed.data;
+  let request = session.db.from('students')
+    .select('id,full_name,program,status,subscription_plan,subscription_status,subscription_ends_at,created_at', { count: 'exact' });
+  if (query) {
+    // PostgREST filters use commas and parentheses as operators. Quote each value.
+    const literal = query.replaceAll('_', '\\\\_');
+    request = request.or(['full_name', 'email', 'phone'].map(field => field + '.ilike."%' + literal + '%"').join(','));
   }
-
-  const supabase = await createClient();
-
-  // Check auth
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) {
-    return { error: 'Unauthorized.' };
+  if (program) request = request.eq('program', program);
+  if (status) request = request.eq('status', status);
+  if (plan) request = request.or(`subscription_plan.eq.${plan},subscription_plan.like.${plan}\\_*`);
+  const now = Date.now();
+  if (window === 'recent') request = request.gte('created_at', new Date(now - 86400000).toISOString());
+  if (window === 'subscribed') request = request.eq('subscription_status', 'active');
+  if (window === 'expiring') {
+    request = request.eq('subscription_status', 'active').neq('subscription_plan', 'none')
+      .gt('subscription_ends_at', new Date(now).toISOString())
+      .lte('subscription_ends_at', new Date(now + 3 * 86400000).toISOString())
+      .order('subscription_ends_at');
   }
-
-  const updateData: any = {
-    status,
-    subscription_plan: subscriptionPlan,
-    subscription_status: subscriptionStatus,
-    subscription_starts_at: startsAt ? new Date(startsAt).toISOString() : null,
-    subscription_ends_at: endsAt ? new Date(endsAt).toISOString() : null,
-    updated_at: new Date().toISOString()
+  const start = (page - 1) * pageSize;
+  const ascending = status === 'pending';
+  const { data, error, count } = await request.order('created_at', { ascending })
+    .order('id', { ascending }).range(start, start + pageSize - 1);
+  if (error || !data || count === null) return null;
+  return {
+    count,
+    rows: data.map(row => ({
+      id: String(row.id), name: shortName(row.full_name), program: String(row.program),
+      status: String(row.status), plan: planName(row.subscription_plan),
+      subscription: String(row.subscription_status), ends: row.subscription_ends_at as string | null,
+      created: String(row.created_at),
+    })),
   };
-
-  const { error } = await supabase
-    .from('students')
-    .update(updateData)
-    .eq('id', studentId);
-
-  if (error) {
-    return { error: error.message };
-  }
-
-  revalidatePath(`/${locale}/portal/students`);
-  return { success: true };
 }
 
-export async function deleteStudent(studentId: string, locale: string = 'en') {
-  if (!studentId) {
-    return { error: 'Student ID is required.' };
-  }
+export async function getStudent(id: string) {
+  const session = await getAdminSession();
+  if (!session?.isSuperAdmin || !z.uuid().safeParse(id).success) return null;
+  const { data, error } = await session.db.from('students')
+    .select('id,full_name,program,status,email,phone,country,frequency,duration,timezone,gender_preference,age_group,goals,subscription_plan,subscription_status,subscription_starts_at,subscription_ends_at,updated_at')
+    .eq('id', id).single();
+  return error ? null : data;
+}
 
-  const supabase = await createClient();
+const version = z.object({ id: z.uuid(), updated_at: z.iso.datetime({offset: true}).nullable() });
+const date = z.iso.date().or(z.literal(''));
+const changeSchema = version.extend({
+  status: allowed(choices.status),
+  subscriptionPlan: allowed(choices.plan).or(z.literal('keep')),
+  subscriptionStatus: allowed(choices.subscription),
+  startsAt: date,
+  endsAt: date,
+}).refine(v => !v.startsAt || !v.endsAt || v.startsAt <= v.endsAt);
 
-  // Check auth
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) {
-    return { error: 'Unauthorized.' };
-  }
+export async function updateStudentSubscription(input: unknown) {
+  const session = await getAdminSession();
+  if (!session?.isSuperAdmin) return false;
+  const parsed = changeSchema.safeParse(input);
+  if (!parsed.success) return false;
+  const v = parsed.data;
+  const operation = session.db.from('students').update({
+    status: v.status, subscription_status: v.subscriptionStatus,
+    ...(v.subscriptionPlan !== 'keep' && { subscription_plan: v.subscriptionPlan }),
+    subscription_starts_at: v.startsAt ? new Date(v.startsAt).toISOString() : null,
+    subscription_ends_at: v.endsAt ? new Date(v.endsAt).toISOString() : null,
+    updated_at: new Date().toISOString(),
+  }).eq('id', v.id);
+  const checked = v.updated_at ? operation.eq('updated_at', v.updated_at) : operation.is('updated_at', null);
+  const { data, error } = await checked.select('id').single();
+  return !error && data?.id === v.id;
+}
 
-  const { error } = await supabase
-    .from('students')
-    .delete()
-    .eq('id', studentId);
-
-  if (error) {
-    return { error: error.message };
-  }
-
-  revalidatePath(`/${locale}/portal/students`);
-  return { success: true };
+export async function deleteStudent(input: unknown) {
+  const session = await getAdminSession();
+  const parsed = version.safeParse(input);
+  if (!session?.isSuperAdmin || !parsed.success) return false;
+  const { id, updated_at } = parsed.data;
+  const operation = session.db.from('students').delete().eq('id', id);
+  const checked = updated_at ? operation.eq('updated_at', updated_at) : operation.is('updated_at', null);
+  const { data, error } = await checked.select('id').single();
+  return !error && data?.id === id;
 }

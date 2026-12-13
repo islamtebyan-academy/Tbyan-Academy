@@ -2,7 +2,7 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import AboutClient from '@/components/sections/AboutClient';
-import { createStaticClient } from '@/lib/supabase/server';
+import { pageText } from '@/lib/public-content';
 import { buildPageMetadata, normalizeLocale } from '@/lib/seo';
 import { buildBreadcrumbNode, buildOrganizationNode, serializeJsonLd } from '@/lib/schema';
 
@@ -46,23 +46,7 @@ export default async function AboutPage({ params }: AboutPageProps) {
   // Set the locale for static rendering optimization
   setRequestLocale(locale);
 
-  // Fetch content settings from Supabase
-  const settings: Record<string, any> = {};
-
-  try {
-    const supabase = createStaticClient();
-    const { data: dbSettings } = await supabase
-      .from('settings')
-      .select('*');
-
-    if (dbSettings) {
-      dbSettings.forEach((s) => {
-        settings[s.key] = s.value;
-      });
-    }
-  } catch (error) {
-    console.error('Error loading about page settings from Supabase:', error);
-  }
+  const settings = await pageText(['about_hero_subtitle','about_hero_verse','about_hero_verse_source'], locale, true);
 
   const loc = normalizeLocale(locale);
   const m = META[loc];

@@ -9,87 +9,56 @@ const intlMiddleware = createMiddleware({
   // Used when no locale matches
   defaultLocale: 'en',
 
-  // Prepend the locale to all paths
+  // Keep default-language public links unprefixed
   localePrefix: 'as-needed'
+});
+
+// Use a stable locale in portal URLs, including on login redirects and server actions.
+const portalMiddleware = createMiddleware({
+  locales: ['en', 'fr', 'ar'],
+  defaultLocale: 'en',
+  localePrefix: 'always',
+  alternateLinks: false,
 });
 
 export async function middleware(request: NextRequest) {
   try {
     const pathname = request.nextUrl.pathname;
-    
-    // 1. Run next-intl middleware first to handle localization redirects
-    let response = intlMiddleware(request);
 
-    // Check if this is a route that requires Supabase session verification/refresh
-    // We protect/refresh both '/admin' and '/portal' paths.
     const isPortalRoute = /^\/(?:ar|en|fr)?\/?portal(?:\/|$)/.test(pathname);
     const isAdminRoute = /^\/(?:ar|en|fr)?\/?admin(?:\/|$)/.test(pathname);
-    const isApiRoute = pathname.startsWith('/api/');
+    if (!isPortalRoute && !isAdminRoute) return intlMiddleware(request);
+    let response = portalMiddleware(request);
 
-    // ONLY initialize Supabase and refresh session for portal, admin, and api routes!
-    if (isPortalRoute || isAdminRoute || isApiRoute) {
-      // Verify Supabase env vars are present before initializing
-      if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
-        throw new Error(`Missing Supabase environment variables.`);
-      }
-
-      // Setup Supabase client to inspect authentication state
-      const supabase = createServerClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL,
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-        {
-          cookies: {
-            getAll() {
-              return request.cookies.getAll();
-            },
-            setAll(cookiesToSet) {
-              cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-              response = NextResponse.next({
-                request,
-              });
-              cookiesToSet.forEach(({ name, value, options }) =>
-                response.cookies.set(name, value, options)
-              );
-            },
-          },
-        }
-      );
-
-      // This refreshes the session if expired
-      const { data: { user } } = await supabase.auth.getUser();
-
-      const isLoginRoute = 
-        /^\/(?:ar|en|fr)?\/?admin\/login(?:\/|$)/.test(pathname) || 
-        /^\/(?:ar|en|fr)?\/?portal\/login(?:\/|$)/.test(pathname);
-
-      if ((isAdminRoute || isPortalRoute) && !isLoginRoute && !isApiRoute) {
-        if (!user) {
-          const match = pathname.match(/^\/(ar|en|fr)/);
-          const locale = match ? match[1] : 'en';
-          const redirectUrl = request.nextUrl.clone();
-          redirectUrl.pathname = `/${locale}/portal/login`;
-          return NextResponse.redirect(redirectUrl);
-        }
-      }
-    }
-
-    return response;
-  } catch (error: any) {
-    return new NextResponse(
-      JSON.stringify({
-        error: error.message || error,
-        stack: error.stack,
-        diagnostics: {
-          url_exists: !!process.env.NEXT_PUBLIC_SUPABASE_URL,
-          anon_key_exists: !!process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-          vercel_env: process.env.VERCEL_ENV || 'unknown',
-        }
-      }),
+    const supabase = createServerClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
       {
-        status: 500,
-        headers: { 'content-type': 'application/json' }
+        cookies: {
+          getAll: () => request.cookies.getAll(),
+          setAll(changes) {
+            changes.forEach(({ name, value }) => request.cookies.set(name, value));
+            response = portalMiddleware(request);
+            changes.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+          },
+        },
       }
     );
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user && !/\/(admin|portal)\/login(?:\/|$)/.test(pathname)) {
+      const locale = pathname.match(/^\/(ar|en|fr)\//)?.[1] || 'en';
+      const login = request.nextUrl.clone();
+      login.pathname = '/' + locale + '/portal/login';
+      login.search = '';
+      response = NextResponse.redirect(login);
+    }
+    response.headers.set('Cache-Control', 'private, no-store');
+    // Native same-origin form posts need their Origin for Next's Server Action check.
+    response.headers.set('Referrer-Policy', 'same-origin');
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+    return response;
+  } catch {
+    return new NextResponse('Service unavailable', { status: 503 });
   }
 }
 

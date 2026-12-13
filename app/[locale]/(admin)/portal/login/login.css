@@ -1,0 +1,74 @@
+.portal-login {
+  --pad: clamp(1.35rem,4.8vw,3.2rem);
+  --gap: clamp(.875rem,2.5dvh,1.45rem);
+  min-height: 100vh; min-height: 100dvh; display: grid; place-items: center;
+  padding: clamp(.875rem,3dvh,2.5rem) 1rem; position: relative; isolation: isolate;
+  background: radial-gradient(ellipse at 50% 18%, #b05a0e30, #081d39a6 72%, #091521eb),
+    linear-gradient(#09152164,#1220388c), url('/hero-pc-bg.webp') center center / cover, var(--color-navy-brand);
+  font: 500 1rem/1.5 var(--font-ui); color: var(--color-midnight);
+}
+.portal-login::before {
+  content: ""; position: absolute; inset: clamp(.6rem,2.3vw,2rem); pointer-events: none;
+  border: 1px solid #f1d68d66; border-radius: 1.4rem; z-index: -1;
+  mask-image: radial-gradient(ellipse at center, transparent 63%, black 97%);
+}
+.login-sheet {
+  width: min(100%,34rem); box-shadow: 0 32px 90px #040c1866, 0 0 0 6px #fdfaf310, inset 0 1px 0 #fff6;
+  border-radius: 1.65rem; border: 1px solid #ffedbd80; overflow: hidden;
+  backdrop-filter: blur(26px) saturate(1.25); -webkit-backdrop-filter: blur(26px) saturate(1.25);
+}
+.login-identity {
+  display: flex; align-items: center; gap: 1.25rem; color: var(--color-ivory);
+  background: linear-gradient(120deg,#091521f7,#22314bbf), url('/images/pattern-8star.svg') center/92px;
+  position: relative; padding: calc(var(--gap) * 1.15) var(--pad); border-bottom: 2px solid #ffb514;
+}
+.login-identity::after {
+  content: ''; position: absolute; inset-inline-end: -4rem; width: 14rem; height: 100%;
+  background: url('/images/portal-medallion.svg') center / 100% auto no-repeat;
+  opacity: .32; pointer-events: none; mask-image: linear-gradient(90deg,#000, transparent);
+}
+[dir=ltr] .login-identity::after { transform: scaleX(-1) }
+.login-identity img { width: clamp(3.5rem,9.6dvh,4.75rem); border-radius: 50%; box-shadow: 0 0 0 4px #f2ecd81a, 0 6px 12px #09152177 }
+.login-identity h1 { font: 700 clamp(1.55rem,3vw,2rem)/1.3 var(--font-primary); margin: 0 }
+.login-identity p { color: #ffc34d; font-size: .96rem; margin-top: .2rem }
+.login-body { padding: calc(var(--gap) * 1.3) var(--pad) var(--gap); background: linear-gradient(145deg,#fffffff2,#fff3dedd) }
+.login-body h2 { margin: 0 0 var(--gap); font: 700 1.35rem/1.4 var(--font-ui); display: flex; align-items: center; gap: 1rem }
+.login-body h2::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg,transparent,#b8841a88,transparent) }
+.login-body label { display: block; margin-bottom: .4rem; font-size: .95rem; font-weight: 600 }
+.login-input { display: flex; align-items: center; gap: .75rem; padding-inline: .95rem .4rem; background: #ffffffc9;
+  box-shadow: inset 0 1px 3px #22314b08; border: 1px solid #a99d88; border-radius: .85rem; margin-bottom: var(--gap); color: var(--color-gold-muted) }
+.login-input:focus-within { border-color: var(--color-gold-muted); box-shadow: 0 0 0 3px #b8841a26 }
+.login-input input { flex: 1; min-width: 0; min-height: clamp(2.9rem,6.7dvh,3.4rem); font: inherit; color: var(--color-midnight); outline: none; background: transparent }
+[dir=rtl] .login-input input { text-align: right }
+.login-input input::placeholder { color: #6d716f; opacity: 1 }
+.portal-login button { display: inline-flex; align-items: center; justify-content: center; cursor: pointer }
+.portal-login button:focus-visible { outline: 3px solid var(--color-gold); outline-offset: 2px }
+.login-input button { width: 44px; height: 44px; color: var(--color-navy); border-radius: .5rem }
+.login-input button:hover { background: var(--color-parchment) }
+.login-submit { width: 100%; min-height: clamp(3rem,6.8dvh,3.55rem); gap: .8rem; font-weight: 700;
+  background: linear-gradient(120deg,var(--color-navy),var(--color-navy-brand)); border-radius: .85rem;
+  color: white; box-shadow: 0 6px 15px #09152123,inset 0 1px #ffffff21 }
+.login-submit:hover { background: var(--color-navy) }
+.login-submit svg { color: #ffc134 }
+.login-note { display: flex; align-items: center; justify-content: center; gap: .5rem; color: #48443c; font-size: .88rem; margin-top: var(--gap) }
+.login-note svg { color: var(--color-gold-muted); flex: none }
+.login-body [role=alert] { color: #b6091c; font-weight: 600; margin: -.25rem 0 .75rem; font-size: .9rem }
+@media(max-height: 635px) {
+  .portal-login { --gap: .72rem; padding-block: .625rem }
+  .login-identity img { width: 3.15rem }
+  .login-body h2 { font-size: 1.15rem }
+}
+@media(max-width: 30rem) {
+  .portal-login { padding-inline: .875rem; --pad: 1.2rem }
+  .login-identity { gap: .85rem }
+  .login-identity img { width: 3.2rem }
+  .login-identity h1 { font-size: clamp(1.1rem,5.3vw,1.48rem) }
+  .login-identity p,.login-note { font-size: clamp(.76rem,3.5vw,.87rem) }
+  .login-body h2 { font-size: 1.15rem }
+}
+@media(max-height: 480px) and (min-width: 660px) {
+  .login-sheet { display: grid; grid-template-columns: 36% 64%; width: min(100%,54rem); --pad: 1.25rem }
+  .login-identity { flex-direction: column; text-align: center; justify-content: center; border-bottom: 0 }
+  .login-note { display: none }
+  .login-identity h1 { font-size: 1.35rem }
+}

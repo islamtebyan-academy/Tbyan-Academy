@@ -1,9 +1,11 @@
 'use server';
 
+import { createClient as createServiceClient } from '@supabase/supabase-js';
+import { getAdminSession } from '@/lib/admin-session';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 
-export async function login(prevState: any, formData: FormData) {
+export async function login(prevState: unknown, formData: FormData) {
   const email = formData.get('email') as string;
   const password = formData.get('password') as string;
   const locale = formData.get('locale') as string || 'en';
@@ -35,7 +37,7 @@ export async function login(prevState: any, formData: FormData) {
   redirect(`/${locale}/portal`);
 }
 
-export async function updatePassword(prevState: any, formData: FormData) {
+export async function updatePassword(prevState: unknown, formData: FormData) {
   const currentPassword = formData.get('currentPassword') as string;
   const newPassword = formData.get('newPassword') as string;
   const confirmPassword = formData.get('confirmPassword') as string;
@@ -52,18 +54,20 @@ export async function updatePassword(prevState: any, formData: FormData) {
     return { error: 'Password must be at least 8 characters long.' };
   }
 
-  const supabase = await createClient();
+  const session = await getAdminSession();
+  if (!session) return { error: 'Unauthorized session.' };
+  const { db: supabase } = session;
 
   // Verify session first
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) {
+  if (!user?.email || user.id !== session.profile.id) {
     return { error: 'Unauthorized session.' };
   }
 
   // Verify old password by signing in again (Supabase does not have direct verifyCurrentPassword,
   // so we re-authenticate the current user to verify)
   const { error: reauthError } = await supabase.auth.signInWithPassword({
-    email: user.email!,
+    email: user.email,
     password: currentPassword,
   });
 
@@ -83,7 +87,7 @@ export async function updatePassword(prevState: any, formData: FormData) {
   return { success: true };
 }
 
-export async function createAdminAccount(prevState: any, formData: FormData) {
+export async function createAdminAccount(prevState: unknown, formData: FormData) {
   const email = formData.get('email') as string;
   const password = formData.get('password') as string;
   const name = formData.get('name') as string;
@@ -93,29 +97,15 @@ export async function createAdminAccount(prevState: any, formData: FormData) {
     return { error: 'All fields are required.' };
   }
 
-  const supabase = await createClient();
-
-  // Check if current user is Super Admin
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) {
-    return { error: 'Unauthorized.' };
-  }
-
-  const { data: profile } = await supabase
-    .from('admin_profiles')
-    .select('role')
-    .eq('id', user.id)
-    .single();
-
-  if (!profile || profile.role !== 'super_admin') {
+  const session = await getAdminSession();
+  if (!session?.isSuperAdmin) {
     return { error: 'Only Super Admins can create other admin accounts.' };
   }
 
-  // Sign up user via admin interface (using service role key so they are automatically confirmed)
-  // Wait, to do this we can use supabase.auth.admin.createUser if using service role, but since createClient uses anonym key by default, we need a service client.
-  // Wait! Let's check how we can create user using admin auth:
-  // We can initialize a client with the SERVICE_ROLE_KEY to perform admin tasks!
-  const serviceRoleClient = require('@supabase/supabase-js').createClient(
+  if (password.length < 8 || !name.trim()) return { error: 'Invalid account details.' };
+  if (!['editor', 'super_admin'].includes(role)) return { error: 'Invalid role.' };
+
+  const serviceRoleClient = createServiceClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!,
     {
@@ -126,7 +116,7 @@ export async function createAdminAccount(prevState: any, formData: FormData) {
     }
   );
 
-  const { data: newUser, error: createError } = await serviceRoleClient.auth.admin.createUser({
+  const { error: createError } = await serviceRoleClient.auth.admin.createUser({
     email,
     password,
     email_confirm: true,
@@ -141,32 +131,21 @@ export async function createAdminAccount(prevState: any, formData: FormData) {
 }
 
 export async function toggleAdminStatus(adminId: string, active: boolean) {
-  const supabase = await createClient();
-
-  // Check if current user is Super Admin
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) {
-    return { error: 'Unauthorized.' };
-  }
-
-  const { data: profile } = await supabase
-    .from('admin_profiles')
-    .select('role')
-    .eq('id', user.id)
-    .single();
-
-  if (!profile || profile.role !== 'super_admin') {
+  const session = await getAdminSession();
+  if (!session?.isSuperAdmin) {
     return { error: 'Only Super Admins can toggle administrator status.' };
   }
 
-  if (user.id === adminId) {
+  if (typeof active !== 'boolean' || session.profile.id === adminId) {
     return { error: 'You cannot disable your own account.' };
   }
 
-  const { error } = await supabase
+  const { error } = await session.db
     .from('admin_profiles')
     .update({ active })
-    .eq('id', adminId);
+    .eq('id', adminId)
+    .eq('active', !active)
+    .select('id').single();
 
   if (error) {
     return { error: error.message };

@@ -4,6 +4,7 @@ interface RateEntry {
 }
 
 const store = new Map<string, RateEntry>();
+let nextCleanup = 0;
 
 export interface RateLimitResult {
   allowed: boolean;
@@ -20,7 +21,8 @@ export function checkRateLimit(
   windowMs = 60_000
 ): RateLimitResult {
   const now = Date.now();
-  if (store.size > 2000) {
+  if (store.size >= 2000 && now >= nextCleanup) {
+    nextCleanup = now + 30_000;
     for (const [entryKey, entry] of store.entries()) {
       if (entry.resetAt <= now) {
         store.delete(entryKey);
@@ -30,6 +32,7 @@ export function checkRateLimit(
 
   const current = store.get(key);
   if (!current || current.resetAt <= now) {
+    if (!current && store.size >= 10000) store.delete(store.keys().next().value!);
     store.set(key, { count: 1, resetAt: now + windowMs });
     return {
       allowed: true,
@@ -69,8 +72,7 @@ export function getClientIp(request: Request): string {
 const ALLOWED_HOSTNAMES = new Set([
   'islamtebyan.com',
   'www.islamtebyan.com',
-  'localhost',
-  '127.0.0.1',
+  ...(process.env.NODE_ENV === 'production' ? [] : ['localhost', '127.0.0.1']),
 ]);
 
 /**
@@ -82,7 +84,7 @@ export function isAllowedOrigin(request: Request): boolean {
   try {
     const parsed = new URL(origin);
     if (ALLOWED_HOSTNAMES.has(parsed.hostname)) return true;
-    if (parsed.hostname.endsWith('.vercel.app')) return true;
+    if (parsed.hostname === process.env.VERCEL_URL || parsed.origin === new URL(request.url).origin) return true;
     return false;
   } catch {
     return false;

@@ -1,0 +1,107 @@
+.traffic-suite,.traffic-focus,.traffic-ranks { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--space) }
+.traffic-focus:has(.traffic-devices) { grid-template-columns:minmax(0,2.25fr) minmax(17rem,1fr) }
+.traffic-main { display:flex; flex-direction:column; container-type:inline-size }
+.traffic-main .portal-note { justify-content:space-between; margin-block-start:auto; font-size:.8rem; flex-wrap:wrap; gap:.45rem }
+.traffic-main .portal-note bdi:first-child { font:700 .78rem var(--font-ui); color:var(--accent) }
+.traffic-ranges { display:flex; flex-wrap:wrap; padding:3px; background:#22314b0d; border-radius:.75rem; gap:2px }
+.traffic-ranges button { padding:.35rem .65rem; font-size:.85rem; font-weight:600; border-radius:.6rem; min-height:34px }
+.traffic-ranges button[aria-pressed=false]:hover,.traffic-signals button[aria-pressed=false]:hover { background:#fff9 }
+.traffic-ranges [aria-pressed=true] { background:var(--color-navy); color:white; box-shadow:0 2px 5px #22314b24 }
+.traffic-signals,.traffic-quality { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)) }
+.traffic-signals button,.traffic-quality > div {
+  display:flex; align-items:center; gap:.15rem .5rem; flex-wrap:wrap; padding:.95rem var(--space);
+  line-height:1.45; text-align:start; overflow-wrap:anywhere;
+}
+.traffic-signals button { display:grid; justify-items:start; grid-template-rows:1fr auto auto; padding-block:.75rem; border-bottom:2px solid transparent }
+.traffic-signals span { align-self:start }
+.traffic-signals strong { direction:ltr; max-width:100% }
+.traffic-signals .traffic-change { margin-top:.08rem }
+.traffic-signals button + button,.traffic-quality > div + div { border-inline-start:1px solid var(--line) }
+.traffic-signals [aria-pressed=true] { background:linear-gradient(#fff1c0,#ffdc88); border-bottom-color:var(--amber) }
+.traffic-signals span,.traffic-quality span { width:100%; font-size:.875rem; font-weight:600; color:var(--muted) }
+.traffic-signals strong,.traffic-quality strong { font:700 clamp(1.25rem,2vw,1.65rem)/1.45 var(--font-ui) }
+.traffic-change { font-size:.8rem; color:var(--muted); font-weight:700; padding:.12rem .35rem; border-radius:.4rem }
+.traffic-change[data-sign="1"] { color:#006748; background:#c3f6dd }
+.traffic-change[data-sign="-1"] { color:#b6091c; background:#ffdcd5 }
+.trend-legend { display:flex; flex-wrap:wrap; gap:.6rem 1.2rem; padding:.7rem var(--space) .3rem; border-top:1px solid var(--line); font-size:.85rem; font-weight:600 }
+.trend-legend > * { display:inline-flex; align-items:center; gap:.48rem; min-height:32px }
+.trend-legend > ::before { content:''; width:1.65rem; border-top:3px solid #163e74 }
+.trend-legend button::before { border-top:2px dashed #e18800 }
+.trend-legend [aria-pressed=false] { text-decoration:line-through; opacity:.7 }
+.trend-chart { height:clamp(10rem,14vw,14rem); position:relative; margin:1.3rem 2.3rem 3.15rem 3.6rem; color:var(--muted); font-size:.8rem; font-weight:600 }
+.trend-rule { position:absolute; left:0; right:0; border-top:1px dashed #22314b25 }
+.trend-rule span,.trend-ticks bdi { position:absolute; white-space:nowrap }
+.trend-rule span { right:calc(100% + .65rem); transform:translateY(-50%) }
+.trend-art { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none }
+.trend-target { position:absolute; top:0; height:100%; transform:translateX(-50%) }
+.trend-target:first-of-type { clip-path:inset(-10px 0 -10px calc(50% - 10px)) }
+.trend-target:last-of-type { clip-path:inset(-10px calc(50% - 10px) -10px 0) }
+.trend-target i { position:absolute; transform:translate(-50%,-50%); left:50%; background:white; width:.68rem; height:.68rem; border:2.5px solid #163e74; border-radius:50% }
+.trend-target[aria-pressed=true]::before { content:''; position:absolute; left:50%; top:0; bottom:0; border-inline-start:1px dashed #22314b88 }
+.trend-target[aria-pressed=true] i { background:#163e74; box-shadow:0 0 0 5px #163e7424 }
+.trend-target i.trend-past { background:#ffbf30; border-color:#bb6500 }
+.trend-tip { position:absolute; transform:translateX(-50%); top:-1.2rem; width:10.8rem; z-index:2; pointer-events:none; display:grid; gap:.3rem; padding:.65rem .9rem; background:#0e1c32f2; color:white; box-shadow:0 .45rem 1.25rem #09152125; border-radius:.85rem }
+.trend-tip span { display:flex; justify-content:space-between }
+.trend-tip span + span { color:#ffbf30 }
+.trend-ticks bdi { top:calc(100% + .65rem); transform:translateX(-50%) }
+@container (max-width:54rem) {
+  .traffic-focus:has(.traffic-devices) { grid-template-columns:minmax(0,1fr) }
+}
+@container (max-width:32rem) {
+  .traffic-signals,.traffic-quality { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .traffic-signals button,.traffic-quality > div { padding:.8rem }
+  .traffic-ranges { flex:1 0 100% }
+  .traffic-ranges button { min-height:40px }
+  .traffic-ranges button { flex:1; padding:.3rem .15rem; font-size:.8rem }
+  .trend-ticks bdi:nth-child(even):not(:last-child),.trend-ticks bdi:nth-last-child(2):nth-child(odd) { display:none }
+  .trend-chart { margin-inline:2.8rem 1.9rem; font-size:.74rem }
+}
+.portal .traffic-devices {
+  display:flex; flex-direction:column; color:#fffdf5; border-color:#f9e2ab50;
+  background:radial-gradient(ellipse at top left,#20589792,transparent 70%),
+    linear-gradient(155deg,#122e54ed,#07172df8),url('/images/portal-medallion.svg') center/115%,#182840;
+  box-shadow:inset 0 1px #ffffff30,0 10px 28px -14px #09152170;
+}
+.traffic-devices .portal-section-head { background:none; border-color:#ffffff26 }
+.portal-frame .traffic-devices .portal-section-head h2 > svg { background:#ffac1126; color:var(--saffron) }
+.device-ring { margin:auto; padding:1.2rem 0; width:min(73%,14rem); position:relative }
+.device-ring svg { transform:rotate(-90deg); width:100%; fill:none; stroke-width:10; filter:drop-shadow(0 4px 8px #09152140) }
+.device-ring div { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center; color:#fff0cb }
+.device-ring strong { font-size:clamp(1.4rem,2.1vw,2rem); line-height:1.35; color:white }
+.traffic-devices ul { padding:0 var(--space) 1rem }
+.traffic-devices li,.traffic-ranks li { display:flex; align-items:center; gap:.65rem; font-size:.9rem; padding:.68rem 0 }
+.traffic-devices li { border-top:1px solid #ffffff21 }
+.traffic-devices li strong,.traffic-ranks strong { margin-inline-start:auto }
+.traffic-devices li bdi,.traffic-ranks li bdi[dir] { font-weight:600; min-width:3.6rem; text-align:right }
+.traffic-ranks { grid-template-columns:repeat(3,minmax(0,1fr)) }
+.traffic-ranks .portal-section-head { gap:.5rem }
+.traffic-ranks small,.traffic-ranks li bdi[dir] { color:var(--muted); font-size:.8rem }
+.traffic-ranks ol { padding:.35rem var(--space) .85rem }
+.traffic-ranks li { flex-wrap:wrap; gap:.4rem .65rem; font-weight:600 }
+.traffic-ranks li bdi:first-child { max-width:calc(100% - 8rem); overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+.traffic-ranks li div { width:100%; height:.32rem; border-radius:1rem; background:#22314b0f }
+.traffic-ranks li i { display:block; border-radius:inherit; height:100%; background:linear-gradient(95deg,#143768,#2c6bb0) }
+.traffic-ranks section:nth-child(2) i { background:linear-gradient(95deg,#dc6800,#ffbc00) }
+.traffic-ranks section:nth-child(3) i { background:linear-gradient(95deg,#007763,#08af84) }
+.campaign-scroll { overflow-x:auto }
+.traffic-campaigns table { width:100%; min-width:42rem; font-size:.9rem; border-collapse:collapse }
+.traffic-campaigns :is(th,td) { padding:.85rem var(--space); text-align:start; overflow-wrap:anywhere; max-width:20rem }
+.traffic-campaigns thead { background:#22314b07; color:var(--muted) }
+.traffic-campaigns tbody tr { border-top:1px solid var(--line) }
+.traffic-campaigns tbody tr:hover { background:#e9d28718 }
+@container (max-width:58rem) {
+  .traffic-ranks { grid-template-columns:minmax(0,1fr) }
+  .traffic-ranks ol { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 2rem }
+}
+@container (min-width:36rem) and (max-width:54rem) {
+  .portal .traffic-devices { display:grid; grid-template-columns:40% 1fr; align-items:center }
+  .traffic-devices .portal-section-head { grid-column:1/-1 }
+  .traffic-devices ul { padding:var(--space) }
+}
+@container (max-width:36rem) {
+  .traffic-ranks ol { display:block }
+  .traffic-quality > div:nth-child(n+3) { border-top:1px solid var(--line) }
+}
+@container (max-width:24rem) {
+  .trend-ticks bdi:not(:first-child):not(:last-child) { display:none }
+}

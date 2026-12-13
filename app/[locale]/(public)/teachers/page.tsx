@@ -1,7 +1,7 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
-import { createStaticClient } from '@/lib/supabase/server';
+import { pageText, teacherKeys } from '@/lib/public-content';
 import { buildPageMetadata, normalizeLocale } from '@/lib/seo';
 import { buildBreadcrumbNode, buildOrganizationNode, serializeJsonLd } from '@/lib/schema';
 import { resolveOptimizedImage } from '@/lib/images';
@@ -152,18 +152,7 @@ export default async function TeachersPage({ params }: TeachersPageProps) {
   const loc = normalizeLocale(locale);
   const copy = META[loc];
 
-  const settings: Record<string, Record<string, string>> = {};
-  try {
-    const supabase = createStaticClient();
-    const { data: dbSettings } = await supabase.from('settings').select('*');
-    if (dbSettings) {
-      dbSettings.forEach((s: { key: string; value: Record<string, string> }) => {
-        settings[s.key] = s.value;
-      });
-    }
-  } catch (error) {
-    console.error('Error fetching teachers settings:', error);
-  }
+  const settings = await pageText([1,2,3].flatMap(index => teacherKeys(index)), loc);
 
   const getVal = (key: string, fallback: string) => {
     const raw = settings[key]?.[loc] || fallback;
