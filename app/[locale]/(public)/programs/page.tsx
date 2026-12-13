@@ -1,3 +1,4 @@
+import { QURAN_COURSE_ORDER, quranCourse } from '@/lib/quran-courses';
 import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
@@ -53,11 +54,10 @@ export default async function ProgramsPage({ params }: { params: Promise<{ local
   );
   const coursesJsonLd = serializeJsonLd(
     buildCourseItemListNode(loc, [
-      {
-        name: loc === 'ar' ? 'القرآن الكريم والتجويد' : loc === 'fr' ? 'Coran & Tajwid' : 'Quran & Tajweed',
-        description: m.description,
-        route: '/programs/quran-tajweed',
-      },
+      ...QURAN_COURSE_ORDER.map(slug => {
+        const course = quranCourse(loc, slug);
+        return { name: course.title, description: course.tagline, route: '/programs/' + slug };
+      }),
       {
         name: loc === 'ar' ? 'النحو واللغة العربية' : loc === 'fr' ? 'Arabe Classique' : 'Classical Arabic Grammar',
         description: m.description,

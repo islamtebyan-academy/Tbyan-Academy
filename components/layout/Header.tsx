@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
+import { QURAN_COURSE_ORDER, quranCourse } from '@/lib/quran-courses';
 import Logo from '../brand/Logo';
 import { CalendarCheckSvg } from '../ui/AcademyIcons';
 import { switchLocaleAndReload } from '@/lib/locale-nav';
@@ -20,7 +21,7 @@ import {
   GraduationCap,
   CreditCard,
 } from 'lucide-react';
-import { localePath } from '@/lib/seo';
+import { localePath, normalizeLocale } from '@/lib/seo';
 
 export default function Header() {
   const t = useTranslations('Navigation');
@@ -73,6 +74,10 @@ export default function Header() {
   const isBlogActive = pathname === blogUrl || pathname.startsWith(`${blogUrl}/`);
   const isContactActive = pathname === contactUrl;
 
+  const quranLinks = QURAN_COURSE_ORDER.map(slug => ({
+    name: quranCourse(normalizeLocale(locale), slug).title, href: programsUrl + '/' + slug,
+  }));
+
   const getCoursesData = (): Array<{
     category: string;
     href: string;
@@ -86,8 +91,7 @@ export default function Header() {
           href: `${programsUrl}?track=quran`,
           description: 'حفظ وإتقان كتاب الله بالأسانيد المتصلة.',
           items: [
-            { name: 'حفظ القرآن الكريم وتثبيته', href: `${programsUrl}/quran-tajweed` },
-            { name: 'ضبط المخارج وأحكام التجويد', href: `${programsUrl}/quran-tajweed` },
+            ...quranLinks,
             { name: 'القراءات المتواترة والإجازات', href: `${programsUrl}/10-qiraat` },
           ],
         },
@@ -120,8 +124,7 @@ export default function Header() {
           href: `${programsUrl}?track=quran`,
           description: 'Mémorisation et récitation sous Isnad.',
           items: [
-            { name: 'Mémorisation & Hifz du Coran', href: `${programsUrl}/quran-tajweed` },
-            { name: 'Règles du Tajwid & Makharij', href: `${programsUrl}/quran-tajweed` },
+            ...quranLinks,
             { name: 'Récitations & Ijazat certifiées', href: `${programsUrl}/10-qiraat` },
           ],
         },
@@ -153,8 +156,7 @@ export default function Header() {
         href: `${programsUrl}?track=quran`,
         description: 'Memorization and recitation with Isnad.',
         items: [
-          { name: 'Quran Memorization & Hifz', href: `${programsUrl}/quran-tajweed` },
-          { name: 'Tajweed Rules & Articulation', href: `${programsUrl}/quran-tajweed` },
+          ...quranLinks,
           { name: "Ten Qira'at & Certified Ijazat", href: `${programsUrl}/10-qiraat` },
         ],
       },

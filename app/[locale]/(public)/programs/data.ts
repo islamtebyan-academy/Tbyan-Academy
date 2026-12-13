@@ -1,3 +1,5 @@
+import { quranCourse } from '@/lib/quran-courses';
+
 export interface CourseDetailProps {
   params: Promise<{ locale: string; slug: string }>;
 }
@@ -17,6 +19,7 @@ export interface CourseDbItem {
   tagline: string;
   path: string;
   image: string;
+  imageAlt?: string;
   duration: string;
   level: string;
   syllabus: string;
@@ -39,11 +42,11 @@ export const getStaticSlug = (slug: string): string => {
     'seerah': 'islamic-creed',
 
     // Kids/Youth track mappings
-    'qaida-nuraniyyah': 'quran-tajweed',
-    'juz-amma': 'quran-tajweed',
+    'qaida-nuraniyyah': 'quran-reading',
+    'juz-amma': 'quran-memorization',
     'kids-salah': 'islamic-fiqh',
     'prophet-stories': 'quranic-sciences-tafsir',
-    'kids-adhkar': 'quran-tajweed',
+    'kids-adhkar': 'islamic-creed',
     'kids-ethics': 'islamic-creed',
   };
   return mapping[slug] || slug;
@@ -51,33 +54,75 @@ export const getStaticSlug = (slug: string): string => {
 
 export const COURSES_DATABASE: Record<string, Record<string, CourseDbItem>> = {
   ar: {
-    'quran-tajweed': {
-      title: "القرآن الكريم والتجويد بالسند",
-      tagline: "تلاوة صحيحة وحفظ متقن متصل السند",
-      path: "مسار القرآن الكريم",
-      image: "/images/course_quran.png",
-      duration: "40 ساعة دراسية",
-      level: "تأسيسي / تأصيلي",
-      syllabus: "تحفة الأطفال والجزرية",
-      importance: "تعتبر قراءة القرآن الكريم بالطريقة الصحيحة المجودة فرض عين على كل مسلم ومسلمة، وبوابة الفهم الدقيق لآيات الله تبارك وتعالى. هذا المسار يؤسس للنطق الفصيح للقرآن وحمايته من اللحن.",
+    'quran-reading': {
+      ...quranCourse('ar', 'quran-reading'),
+      importance: 'قد تقرأ سورة تحفظها بطلاقة ثم تتردد عند أول سطر من صفحة جديدة. يستمع المعلم إلى قراءتك في موضع مألوف وآخر جديد إذا كنت مستعدًا، فيتضح له هل تحتاج إلى تمييز شكل الحرف، أم ضبط الحركة، أم وصل الكلمات دون تعثر. وإذا كنت تبدأ من الصفر فتنطلق معه من الحرف وصوته.',
       whatYouLearn: [
-        "مخارج الحروف العربية وصفاتها ومقارنتها بالأصوات المجاورة.",
-        "أحكام التجويد الأساسية: النون الساكنة والتنوين والميم الساكنة والمدود.",
-        "الوقف والابتداء وتطبيق قواعد التلاوة عمليا أثناء الحصة.",
-        "حفظ وتثبيت جزء عم أو أجزاء مخصصة حسب طاقة الطالب."
+        'تمييز أشكال الحرف في أول الكلمة ووسطها وآخرها، والتفريق بين الحروف المتشابهة في الرسم والنقط.',
+        'قراءة الحركات القصيرة ومقارنتها بأصوات المد داخل الكلمة.',
+        'نطق السكون والشدة والتنوين دون إضافة حركة بين الحروف.',
+        'تتبع السطر في المصحف واختيار موضع مناسب للوقف واستئناف القراءة دون إسقاط كلمة.',
+        'الانتقال من ترديد المقطع خلف المعلم إلى قراءة مقطع جديد باستقلال.',
       ],
       outcomes: [
-        { title: "تلاوة صحيحة", desc: "القدرة على قراءة أي موضع في المصحف الشريف بطلاقة وخلو كامل من اللحن." },
-        { title: "حفظ منهجي", desc: "حفظ وتثبيت المقدار المحدد مع ضبطه ومراجعته بألواح المراجعة المنهجية." },
-        { title: "دراسة المتون", desc: "حفظ وفهم شرح متن تحفة الأطفال أو المقدمة الجزرية للطلاب المتقدمين." }
+        { title: 'قراءة كلمة جديدة', desc: 'تحلل الكلمة إلى مقاطع صوتية ثم تصلها وتراجع نطقها على ضوء علامات الضبط.' },
+        { title: 'الطلاقة في سياق الآية', desc: 'تصل الكلمات بإيقاع متزن وتستعيد موضعك بعد الوقف دون الرجوع إلى أول السطر.' },
+        { title: 'تدريب ذاتي بين الدروس', desc: 'تحدد موضع تعثر متكرر وتختار له تمرينًا قصيرًا من ورد القراءة اليومي.' },
       ],
-      relatedSlugs: ["10-qiraat", "waqf-ibtida", "quranic-sciences-tafsir"],
+      relatedSlugs: ['quran-tajweed', 'quran-memorization', 'waqf-ibtida'],
       studyPlan: [
-        { title: "المخارج والصفات وتأسيس النطق الفصيح", desc: "التركيز على مخارج الحروف ال 17 وصفاتها الذاتية والعارضة لتصحيح اللحن الجلي." },
-        { title: "أحكام التجويد العملية والنظرية", desc: "شرح وتطبيق أحكام النون الساكنة والتنوين والميم الساكنة والمدود وأحكام التفخيم والترقيق." },
-        { title: "الوقف والابتداء وحفظ المتون", desc: "دراسة الوقف والابتداء وتطبيقه العملي، مع حفظ متن تحفة الأطفال للجمزوري لترسيخ القواعد." },
-        { title: "الختم والتلقي للحصول على السند", desc: "مجالس ختم القرآن الكريم كاملا غيبا أو نظرا مع التجويد والضبط للحصول على إجازة الإسناد." }
-      ]
+        { title: 'تحديد نقطة البداية', desc: 'تبدأ بالتعرف إلى الحروف إن كانت جديدة عليك، أو تقرأ مقطعًا تكثر فيه وقفاتك إذا كنت تجيد التهجي.' },
+        { title: 'من صوت الحرف إلى الكلمة', desc: 'تقارن حرفين متشابهين وتقرأ مقاطع قصيرة ثم تتعرف إلى الحرف نفسه في موضع مختلف من الكلمة.' },
+        { title: 'التلاوة المتصلة', desc: 'تستمع إلى النموذج ثم تردد المقطع وتقرأ السطر بنفسك. وبعد تصحيح كلمة تعيدها ضمن الآية كاملة.' },
+        { title: 'اختبار الطلاقة في موضع جديد', desc: 'تقرأ من صفحة لم تتدرب عليها مسبقًا، وتختار مع معلمك هدف الدرس التالي من المواضع التي احتجت فيها إلى مساعدة.' },
+      ],
+    },
+    'quran-tajweed': {
+      ...quranCourse('ar', 'quran-tajweed'),
+      importance: 'قد تتقارب الحروف في سمع القارئ ويختلف موضع اللسان عند نطقها. يستمع المعلم إلى تلاوتك، ويفصل لك الصوت الذي يحتاج إلى تصحيح ثم يعيده في الكلمة والآية. وبهذا تقترن معرفة الحكم بسماعه وأدائه والتحقق من ثباته في موضع جديد.',
+      whatYouLearn: [
+        'تحديد مخارج الحروف والمقارنة بين الأصوات المتقاربة مثل السين والصاد والكاف والقاف.',
+        'التدرب على صفات الحروف وأثرها في التفخيم والترقيق والقلقلة.',
+        'تمييز الإظهار والإدغام والإقلاب والإخفاء في أحكام النون الساكنة والتنوين.',
+        'تطبيق أحكام الميم الساكنة وضبط زمن الغنة والمدود مع اتساق سرعة التلاوة.',
+        'اختيار مواضع الوقف والابتداء التي تحفظ اتصال المعنى.',
+      ],
+      outcomes: [
+        { title: 'تمييز الخطأ بالسماع', desc: 'تصف التعديل الذي يحتاج إليه الحرف وتؤديه في كلمة مفردة ثم في سياق التلاوة.' },
+        { title: 'تطبيق الحكم عند الوصل', desc: 'تتعرف إلى الحرف التالي وتحدد أثره في الأداء ثم تقرأ المثال دون تقطيع.' },
+        { title: 'المراجعة الذاتية', desc: 'تلتقط خطأ متكررًا عند تلاوة مقطع جديد وتعيد العبارة بقدر أقل من تلقين المعلم.' },
+      ],
+      relatedSlugs: ['quran-reading', 'quran-memorization', '10-qiraat'],
+      studyPlan: [
+        { title: 'رصد الأخطاء المتكررة', desc: 'تقرأ مقطعًا بسرعتك المعتادة ويفرّق المعلم بين أخطاء المخارج وأخطاء الأزمنة والوقف.' },
+        { title: 'تصحيح المخرج والصفة', desc: 'تستمع إلى النموذج وتقارن بين حرفين متقاربين ثم تكرر الحرف مع حركات مختلفة قبل إعادته إلى الكلمة.' },
+        { title: 'تطبيق الأحكام في الآيات', desc: 'تستخرج شواهد الحكم من مقطع محدد ثم تقرأه بتمهل وتعيده دون توقف عند كل شاهد.' },
+        { title: 'التلاوة دون تلقين', desc: 'تقرأ مقطعًا آخر وتبين سبب اختيارك لمواضع الوقف، ثم تعود إلى قراءة البداية لمقارنة الأداء.' },
+      ],
+    },
+    'quran-memorization': {
+      ...quranCourse('ar', 'quran-memorization'),
+      importance: 'قد يَسهل تسميع الصفحة بعد تكرارها مباشرة ثم يضعف استحضارها في اليوم التالي. لذلك يستمع المعلم إلى الجديد والمحفوظ السابق كلٍّ على حدة. وإذا كثرت مواضع التردد أعطى المراجعة نصيبًا أكبر قبل زيادة الحفظ، بما يناسب وقتك وثبات ما حفظت.',
+      whatYouLearn: [
+        'عرض المقطع على المعلم لتصحيح التلاوة قبل البدء في حفظه.',
+        'تقسيم الآيات إلى مقاطع مناسبة وربط نهاية كل مقطع ببداية الذي يليه.',
+        'توزيع الورد بين الحفظ الجديد ومراجعة القريب ودورة منتظمة للمحفوظ القديم.',
+        'مقارنة الآيات المتشابهة وتحديد اللفظ الذي يميز كل موضع في سياقه.',
+        'التسميع من بدايات مختلفة وتسجيل المواضع التي احتجت فيها إلى فتح من المعلم.',
+        'معرفة شروط المسار المعتمد للإسناد وكيف يقيّم الشيخ المجاز أهلية الطالب له.',
+      ],
+      outcomes: [
+        { title: 'ورد يومي مناسب', desc: 'تقدّر مقدار الجديد بحسب وقت المذاكرة وقدرتك على استدعائه في جلسة لاحقة.' },
+        { title: 'ثبات الربط بين الآيات', desc: 'تستأنف التسميع من آية يحددها المعلم وتصلها بما يليها دون الحاجة إلى البدء من أول السورة.' },
+        { title: 'سجل للمراجعة', desc: 'ترتب أولويات الورد التالي بالرجوع إلى مواضع التوقف والتصحيحات التي سجلتها مع المعلم.' },
+      ],
+      relatedSlugs: ['quran-tajweed', 'quran-reading', 'waqf-ibtida'],
+      studyPlan: [
+        { title: 'تقييم المحفوظ السابق', desc: 'تسمّع مقطعًا مما تحفظ، أو تقرأ أول مقطع مع المعلم إن كنت تبدأ الحفظ للمرة الأولى.' },
+        { title: 'بناء خطة الحفظ الفردية', desc: 'تحدد مع المعلم مقدار الجديد ووقت المراجعة، وتضبط قراءة المقطع قبل تكراره غيبًا.' },
+        { title: 'التسميع والمراجعة التراكمية', desc: 'تعرض في اللقاء مقاطع من القريب والقديم، وتراجع مواضع الربط الضعيفة قبل الانتقال إلى حفظ جديد.' },
+        { title: 'بحث أهلية مسار الإسناد', desc: 'يراجع الشيخ معك شروط المسار المعتمد. يتوقف منح الإجازة على استيفاء الشروط واجتياز العرض الشفهي المطلوب، ولا يحدَّد للحفظ أجل موحّد.' },
+      ],
     },
     '10-qiraat': {
       title: "علم القراءات العشر المتواترة",
@@ -416,34 +461,198 @@ export const COURSES_DATABASE: Record<string, Record<string, CourseDbItem>> = {
       ]
     }
   },
-  en: {
-    'quran-tajweed': {
-      title: "Quranic Recitation & Tajweed with Isnad",
-      tagline: "Perfect Pronunciation & Connected Chain of Transmission",
-      path: "Quranic Sciences Path",
-      image: "/images/course_quran.png",
-      duration: "40 Study Hours",
-      level: "Foundational / Core",
-      syllabus: "Tuhfat al-Atfal & Al-Jazariyyah",
-      importance: "Reciting the Holy Quran correctly is an individual obligation upon every Muslim. This course establishes flawless pronunciation, protecting the tongue from mistakes while reciting.",
+  fr: {
+    'quran-reading': {
+      ...quranCourse('fr', 'quran-reading'),
+      importance: 'Un adulte peut réciter une sourate de mémoire et hésiter devant une ligne nouvelle. Votre enseignant écoute un passage connu puis, si vous êtes prêt, un extrait inédit. Il repère ce qui freine votre lecture, que ce soit la forme des lettres, les voyelles ou la liaison entre les mots.',
       whatYouLearn: [
-        "Accurate articulation points of Arabic letters and their intrinsic attributes.",
-        "Core Tajweed rules: Noon and Meem Sakinah, Mudood (elongation), and rules of stopping/starting.",
-        "Direct practical correction and evaluation of recitation in real-time.",
-        "Guided memorization of portions of the Quran matching student pace."
+        'Reconnaître les lettres au début, au milieu et à la fin du mot et distinguer celles qui diffèrent par un point.',
+        'Associer une voyelle brève à une lettre puis comparer le même son avec une voyelle longue.',
+        'Lire le soukoun, la chadda et le tanwin sans ajouter de voyelle entre les consonnes.',
+        'Suivre une ligne du Coran, choisir une pause et reprendre sans sauter de mot.',
+        'Passer de la répétition après le professeur à la lecture autonome d’un passage inédit.',
       ],
       outcomes: [
-        { title: "Flawless Recitation", desc: "Read any page in the Quran confidently without phonetic or grammatical errors." },
-        { title: "Structured Memorization", desc: "Memorize sections with strict retrieval standards and scheduled revisions." },
-        { title: "Textual Studies", desc: "Study classical treatises (Tuhfat al-Atfal, Al-Jazariyyah) for advanced seekers." }
+        { title: 'Déchiffrer un mot nouveau', desc: 'Découper le mot en sons, les assembler et vérifier la lecture à partir des signes vocaliques.' },
+        { title: 'Lire par groupes de mots', desc: 'Enchaîner les mots à un rythme régulier et retrouver sa place après une pause.' },
+        { title: 'Travailler en autonomie', desc: 'Repérer une hésitation fréquente et choisir un exercice court à reprendre entre les cours.' },
       ],
-      relatedSlugs: ["10-qiraat", "waqf-ibtida", "quranic-sciences-tafsir"],
+      relatedSlugs: ['quran-tajweed', 'quran-memorization', 'waqf-ibtida'],
       studyPlan: [
-        { title: "Articulation & Intrinsic Attributes", desc: "Correction of raw Arabic phonetics, study of the 17 articulation points (Makharij)." },
-        { title: "Tajweed Rules & Foundations", desc: "Studying specific rules governing Noon/Meem Sakinah, Mudood (elongations), and phonetics." },
-        { title: "Syllabus Treatise & Stopping Rules", desc: "Studying Tuhfat al-Atfal poem, understanding rules of starting and pausing (Waqf)." },
-        { title: "Oral Recitation & Sanad Matching", desc: "Full reading or memorization check under the instructor to achieve scholarly graduation." }
-      ]
+        { title: 'Situer votre niveau', desc: 'Si vous débutez, découvrez les lettres. Si vous savez déjà lire, choisissez un passage qui vous ralentit.' },
+        { title: 'Assembler les sons', desc: 'Comparez deux lettres proches et retrouvez chacune dans différentes positions avant de lire le mot entier.' },
+        { title: 'Enchaîner les versets', desc: 'Écoutez le modèle, répétez un groupe de mots puis lisez la ligne. Reprenez chaque mot corrigé dans son contexte.' },
+        { title: 'Lire une nouvelle page', desc: 'Lisez un extrait sans préparation. Les endroits où vous avez hésité guideront le choix du prochain exercice.' },
+      ],
+    },
+    'quran-tajweed': {
+      ...quranCourse('fr', 'quran-tajweed'),
+      importance: 'Deux lettres peuvent sembler identiques à l’oreille alors que la langue les forme différemment. Votre enseignant vous fait entendre l’écart, montre le geste à corriger et vérifie que vous le conservez en récitant le verset entier. Chaque règle est ainsi reliée à une difficulté concrète.',
+      whatYouLearn: [
+        'Localiser les points d’articulation et comparer des sons proches comme س et ص ou ك et ق.',
+        'Relier les qualités des lettres à l’emphase, à la prononciation légère et à la qalqala.',
+        'Distinguer les règles du noun sakina et du tanwin selon la lettre qui suit.',
+        'Appliquer les règles du mim sakina, de la ghounna et des prolongations à un rythme régulier.',
+        'Choisir où s’arrêter et reprendre la récitation en préservant le sens.',
+      ],
+      outcomes: [
+        { title: 'Discerner les sons', desc: 'Expliquer la correction nécessaire et la reproduire dans un mot puis dans un verset.' },
+        { title: 'Appliquer une règle en contexte', desc: 'Identifier la lettre qui déclenche la règle et réciter la phrase sans la découper.' },
+        { title: 'Se corriger à l’oral', desc: 'Repérer une erreur récurrente dans un extrait inédit et reprendre la phrase avec moins d’aide.' },
+      ],
+      relatedSlugs: ['quran-reading', 'quran-memorization', '10-qiraat'],
+      studyPlan: [
+        { title: 'Écoute initiale', desc: 'Récitez à votre rythme habituel. Distinguez avec le professeur les difficultés de prononciation, de durée et de pause.' },
+        { title: 'Ajustement du son', desc: 'Observez le geste du professeur, comparez deux lettres proches et travaillez le son avec plusieurs voyelles.' },
+        { title: 'Application aux versets', desc: 'Relevez plusieurs exemples de la même règle. Lisez lentement puis enchaînez les exemples sans interrompre le verset.' },
+        { title: 'Récitation autonome', desc: 'Récitez un autre passage et justifiez vos pauses. Revenez au premier extrait pour apprécier les progrès.' },
+      ],
+    },
+    'quran-memorization': {
+      ...quranCourse('fr', 'quran-memorization'),
+      importance: 'Un verset récité aisément après plusieurs répétitions peut être difficile à retrouver le lendemain. Le professeur écoute séparément les nouveaux passages et les anciens. Si les acquis deviennent fragiles, il augmente la part de révision avant d’ajouter de nouveaux versets.',
+      whatYouLearn: [
+        'Faire corriger la lecture du passage avant de le mémoriser.',
+        'Diviser les versets en unités courtes et relier la fin de chacune au début de la suivante.',
+        'Répartir le travail entre apprentissage, révision récente et reprise cyclique des passages anciens.',
+        'Comparer les versets proches et noter le mot qui distingue chaque contexte.',
+        'Réciter à partir de plusieurs repères et noter les endroits où un indice a été nécessaire.',
+        'Comprendre les critères du parcours d’isnad agréé et le rôle de l’enseignant habilité.',
+      ],
+      outcomes: [
+        { title: 'Un rythme personnel', desc: 'Déterminer la quantité à apprendre selon le temps disponible et le rappel lors d’une séance ultérieure.' },
+        { title: 'Des enchaînements solides', desc: 'Reprendre à un verset choisi par le professeur sans devoir repartir du début de la sourate.' },
+        { title: 'Un carnet de révision', desc: 'Classer les passages à revoir en fonction des hésitations et des corrections reçues.' },
+      ],
+      relatedSlugs: ['quran-tajweed', 'quran-reading', 'waqf-ibtida'],
+      studyPlan: [
+        { title: 'Évaluer les acquis', desc: 'Récitez un passage connu de mémoire ou préparez une première lecture guidée si vous débutez.' },
+        { title: 'Organiser le travail individuel', desc: 'Convenez de la quantité à apprendre et du temps à réserver aux révisions. Validez la lecture avant de mémoriser.' },
+        { title: 'Vérifier la rétention', desc: 'Récitez des passages récents et anciens au cours de la même séance et consolidez les transitions fragiles.' },
+        { title: 'Examiner les conditions de l’isnad', desc: 'Le professeur précise les exigences du parcours agréé. L’ijaza dépend du respect de ces exigences et de la réussite de l’épreuve orale, sans délai fixe.' },
+      ],
+    },
+    '10-qiraat': {
+      title: 'Les Dix Lectures Mutawatir',
+      tagline: 'Transmission & Variantes de Lecture',
+      path: 'Coran & Tajwid',
+      image: '/images/article_qiraat.png',
+      duration: '60 h',
+      level: 'Avancé+',
+      syllabus: 'Shatibiyyah & Durrah',
+      importance: 'Étude approfondie des fondements des dix lectures coraniques authentiques via la Shatibiyyah et la Durrah, avec pratique orale encadrée.',
+      whatYouLearn: [
+        'Fondements (Usul) et variantes propres (Farsh) des dix imams récitateurs.',
+        'Étude commentée des vers de la Shatibiyyah et de la Durrah.',
+        'Récitation pratique en réunissant les variantes avec exactitude.',
+      ],
+      outcomes: [
+        { title: 'Maîtrise des lectures', desc: 'Réciter selon les dix lectures mineures avec rigueur méthodologique.' },
+        { title: 'Compréhension des variantes', desc: 'Relier les variantes authentiques à la langue arabe et à l’exégèse.' },
+      ],
+      relatedSlugs: ['quran-tajweed', 'quran-memorization', 'waqf-ibtida'],
+      studyPlan: [
+        { title: 'Introduction aux dix lectures', desc: 'Biographies des dix imams et présentation de leurs transmetteurs.' },
+        { title: 'Fondements (Usul)', desc: 'Étude systématique des règles communes et particulières.' },
+        { title: 'Application sur les versets', desc: 'Récitation guidée avec suivi oral des variantes.' },
+      ],
+    },
+    'waqf-ibtida': {
+      title: 'L’Art du Waqf & Ibtida (Pauses)',
+      tagline: 'Préservation du Sens & Récitation Fluide',
+      path: 'Coran & Tajwid',
+      image: '/images/course_quran.png',
+      duration: '24 h',
+      level: 'Avancé',
+      syllabus: 'Règles du Waqf',
+      importance: 'L’arrêt et la reprise appropriés préservent la syntaxe et le sens exact des versets coraniques lors de la récitation.',
+      whatYouLearn: [
+        'Distinguer l’arrêt complet, suffisant, bon et déconseillé.',
+        'Reconnaître les signes de pause dans le Mushaf et leur portée.',
+        'Choisir un point de reprise qui respecte la structure de la phrase.',
+      ],
+      outcomes: [
+        { title: 'Récitation réfléchie', desc: 'Gérer le souffle et les pauses sans rompre le sens du verset.' },
+        { title: 'Autonomie de lecture', desc: 'Justifier ses choix de pause dans des passages nouveaux.' },
+      ],
+      relatedSlugs: ['quran-tajweed', 'quran-reading', '10-qiraat'],
+      studyPlan: [
+        { title: 'Catégories de pauses', desc: 'Définition des quatre grands types d’arrêt et exemples coraniques.' },
+        { title: 'Signes du Mushaf', desc: 'Application pratique sur des sourates longues et des récits.' },
+        { title: 'Reprise harmonieuse', desc: 'Exercices de reprise fluide en respectant la syntaxe arabe.' },
+      ],
+    },
+  },
+  en: {
+    'quran-reading': {
+      ...quranCourse('en', 'quran-reading'),
+      importance: 'An adult may know a surah by heart yet hesitate when reading a new line. Your teacher listens to a familiar passage and, when you are ready, an unfamiliar one. This reveals whether the next lesson should focus on letter shapes, vowel marks or keeping words connected without losing accuracy.',
+      whatYouLearn: [
+        'Recognize letters in their initial, middle and final forms, even when two letters differ by a single dot.',
+        'Combine a short vowel with a letter, then compare the sound with a long vowel in a word.',
+        'Read sukun, shaddah and tanwin without inserting an extra vowel between consonants.',
+        'Follow a line in the mushaf, find a suitable pause and resume without skipping a word.',
+        'Move from echoing the teacher to reading a fresh passage independently.',
+      ],
+      outcomes: [
+        { title: 'Read unfamiliar words', desc: 'Break a word into sounds, join them and check the result against the written marks.' },
+        { title: 'Recite in phrases', desc: 'Link words at a steady pace and use a pause to recover your place when needed.' },
+        { title: 'Practise independently', desc: 'Identify a recurring hesitation and choose a short reading exercise for it between lessons.' },
+      ],
+      relatedSlugs: ['quran-tajweed', 'quran-memorization', 'waqf-ibtida'],
+      studyPlan: [
+        { title: 'Find your starting point', desc: 'Begin with letters if the script is new to you. If you already read, bring a passage where you often slow down.' },
+        { title: 'Build words from sounds', desc: 'Compare similar letters, read short combinations aloud and revisit the same shape in a different position.' },
+        { title: 'Read a complete passage', desc: 'Listen once, echo a phrase, then read the line yourself. Repeat the corrected word in its original context.' },
+        { title: 'Check fluency on a new page', desc: 'Read a passage you have not rehearsed. Use the places where you pause to choose your next reading goal.' },
+      ],
+    },
+    'quran-tajweed': {
+      ...quranCourse('en', 'quran-tajweed'),
+      importance: 'Two letters can sound alike to the learner even when the tongue forms them differently. A teacher can hear where the sound changes, demonstrate the adjustment and check whether it holds when you return to a full verse. Each rule is tied to a passage you actually recite.',
+      whatYouLearn: [
+        'Locate articulation points and compare easily confused sounds such as س and ص, or ك and ق.',
+        'Recognize how letter qualities affect emphasis, softness and the release of a stopped sound.',
+        'Distinguish clear pronunciation, merging, conversion and concealment for nun sakinah and tanwin.',
+        'Apply the rules of mim sakinah, ghunnah and madd while keeping a consistent reading tempo.',
+        'Choose appropriate stops and practise resuming recitation without disturbing the meaning.',
+      ],
+      outcomes: [
+        { title: 'Hear the difference', desc: 'Explain the adjustment a sound needs and reproduce it first in a word, then in a verse.' },
+        { title: 'Apply rules in context', desc: 'Recognize the next letter as a cue for a rule and demonstrate the resulting sound.' },
+        { title: 'Monitor your recitation', desc: 'Catch a recurring error in an unfamiliar passage and repeat the phrase with less prompting.' },
+      ],
+      relatedSlugs: ['quran-reading', 'quran-memorization', '10-qiraat'],
+      studyPlan: [
+        { title: 'Map recurring errors', desc: 'Recite a short selection at your normal pace. Together, separate articulation issues from timing and stopping errors.' },
+        { title: 'Isolate and correct a sound', desc: 'Watch the demonstration, compare two similar letters and practise the target sound with several vowels.' },
+        { title: 'Connect rules to verses', desc: 'Mark examples of a rule in a passage. Read slowly with guidance, then repeat without stopping at each example.' },
+        { title: 'Recite without prompts', desc: 'Read a different selection, explain your stopping choices and return to the initial sample to review progress.' },
+      ],
+    },
+    'quran-memorization': {
+      ...quranCourse('en', 'quran-memorization'),
+      importance: 'A passage may feel secure immediately after repetition yet be difficult to recall the next day. Your teacher listens to new and older portions separately. If earlier verses weaken, the plan gives revision more room before increasing the new portion. The pace depends on retention and the time you can practise.',
+      whatYouLearn: [
+        'Prepare each passage by reading it accurately to your teacher before memorizing it.',
+        'Divide verses into manageable phrases and practise the transition from one ending to the next beginning.',
+        'Balance new memorization, recent review and a rotating cycle of older passages.',
+        'Compare similar verses and note the word that distinguishes each passage in context.',
+        'Recite from different starting points and track where you needed a prompt.',
+        'Understand how an authorized teacher assesses readiness for the approved Isnad pathway.',
+      ],
+      outcomes: [
+        { title: 'A workable daily portion', desc: 'Choose how much to learn based on available practice time and what you can still recite later.' },
+        { title: 'Stronger recall', desc: 'Resume from a selected verse and connect it to the next without always restarting the surah.' },
+        { title: 'A revision record', desc: 'Use a log of hesitations and teacher corrections to prioritize the next review cycle.' },
+      ],
+      relatedSlugs: ['quran-tajweed', 'quran-reading', 'waqf-ibtida'],
+      studyPlan: [
+        { title: 'Assess existing memorization', desc: 'Recite a familiar selection from memory, or read a first passage with guidance if you are just starting.' },
+        { title: 'Set a personal routine', desc: 'Agree on a new portion and reserve time for review. Correct the reading before repeating it from memory.' },
+        { title: 'Test retention over time', desc: 'Recite recent and older selections in the same lesson. Revisit weak transitions before adding new material.' },
+        { title: 'Review readiness for Isnad', desc: 'Discuss the approved route with your teacher. An Ijaza requires meeting its conditions and passing the required oral assessment. There is no fixed completion date.' },
+      ],
     },
     '10-qiraat': {
       title: "The 10 Mutawatir Quranic Recitations",

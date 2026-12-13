@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { ManuscriptOpenSvg } from '@/components/ui/AcademyIcons';
 import ParallaxBackground from '@/components/ui/ParallaxBackground';
+import { QURAN_COURSE_ORDER, isCombinedCourse, isQuranFoundation, quranCourse } from '@/lib/quran-courses';
 import { localePath } from '@/lib/seo';
 import { resolveOptimizedImage } from '@/lib/images';
 
@@ -46,7 +47,6 @@ const scaleIn: Variants = {
 
 const COURSE_SLUG_MAP: Record<string, string> = {
   // Quran Arabic
-  'القرآن الكريم والتجويد بالسند': 'quran-tajweed',
   'علم القراءات العشر المتواترة': '10-qiraat',
   'متن الشاطبية والدرة في القراءات': 'shatibiyyah-durrah',
   'رسم المصحف العثماني وضبطه': 'mushaf-script',
@@ -54,15 +54,13 @@ const COURSE_SLUG_MAP: Record<string, string> = {
   'علم الوقف والابتداء في التلاوة': 'waqf-ibtida',
   
   // Quran French
-  'Coran & Tajwid sous Isnad': 'quran-tajweed',
   'Les Dix Lectures Mutawatir': '10-qiraat',
   'Matn al-Shatibiyyah & al-Durrah': 'shatibiyyah-durrah',
   'Orthographe Coranique (Rasm Uthmani)': 'mushaf-script',
   "Sciences du Coran & Principes d'Exégèse": 'quranic-sciences-tafsir',
-  "L'art du Waqf & Ibtida (Pauses et Reprises)": 'waqf-ibtida',
+  "L'Art du Waqf & Ibtida (Pauses)": 'waqf-ibtida',
 
   // Quran English
-  'Quran & Tajweed under Isnad': 'quran-tajweed',
   "Ten Mutawatir Recitations (Qira'at)": '10-qiraat',
   'Quranic Orthography & Writing Rules': 'mushaf-script',
   'Quranic Sciences & Tafsir Principles': 'quranic-sciences-tafsir',
@@ -117,28 +115,28 @@ const COURSE_SLUG_MAP: Record<string, string> = {
   'Sunni Logic (Mantiq) & Theology': 'islamic-logic',
 
   // Youth Arabic
-  'القاعدة النورانية وتأسيس اللسان': 'quran-tajweed',
-  'مأموريات التجويد وحفظ القرآن للنشء': 'quran-tajweed',
-  'ميكانيكا العبادات والآداب الإسلامية': 'islamic-fiqh',
-  'قصص الأنبياء والتاريخ الإسلامي المبسط': 'quranic-sciences-tafsir',
-  'حفظ الأذكار النبوية والأدعية اليومية للطفل': 'quran-tajweed',
-  'التربية الأخلاقية والآداب الإسلامية العامة': 'islamic-creed',
+  'القاعدة النورانية وتأسيس اللسان': 'qaida-nuraniyyah',
+  'مأموريات التجويد وحفظ القرآن للنشء': 'juz-amma',
+  'ميكانيكا العبادات والآداب الإسلامية': 'kids-salah',
+  'قصص الأنبياء والتاريخ الإسلامي المبسط': 'prophet-stories',
+  'حفظ الأذكار النبوية والأدعية اليومية للطفل': 'kids-adhkar',
+  'التربية الأخلاقية والآداب الإسلامية العامة': 'kids-ethics',
 
   // Youth French
-  'Qaida Nuraniyyah & Éveil à la Lecture': 'quran-tajweed',
-  'Mémorisation du Juz Amma pour Jeunes': 'quran-tajweed',
-  'Ablutions, Prière & Adab Pratique': 'islamic-fiqh',
-  'Histoires des Prophètes & Histoires du Coran': 'quranic-sciences-tafsir',
-  'Invocations & Adhkar pour le Quotidien': 'quran-tajweed',
-  'Éducation Morale & Nobles Vertus': 'islamic-creed',
+  'Qaida Nuraniyyah & Éveil à la Lecture': 'qaida-nuraniyyah',
+  'Mémorisation du Juz Amma pour Jeunes': 'juz-amma',
+  'Ablutions, Prière & Adab Pratique': 'kids-salah',
+  'Histoires des Prophètes & Histoires du Coran': 'prophet-stories',
+  'Invocations & Adhkar pour le Quotidien': 'kids-adhkar',
+  'Éducation Morale & Nobles Vertus': 'kids-ethics',
 
   // Youth English
-  'Qaida Nuraniyyah & Reading Basics': 'quran-tajweed',
-  'Juz Amma Memorization & Tajweed': 'quran-tajweed',
-  'Salah, Wudu & Practical Daily Adab': 'islamic-fiqh',
-  "Stories of the Prophets & Qur'an Stories": 'quranic-sciences-tafsir',
-  "Daily Adhkar & Prophet's Prayers": 'quran-tajweed',
-  'Islamic Ethics & Noble Character': 'islamic-creed'
+  'Qaida Nuraniyyah & Reading Basics': 'qaida-nuraniyyah',
+  'Juz Amma Memorization & Tajweed': 'juz-amma',
+  'Salah, Wudu & Practical Daily Adab': 'kids-salah',
+  "Stories of the Prophets & Qur'an Stories": 'prophet-stories',
+  "Daily Adhkar & Prophet's Prayers": 'kids-adhkar',
+  'Islamic Ethics & Noble Character': 'kids-ethics'
 };
 
 interface Level {
@@ -168,6 +166,7 @@ interface FAQItem {
 interface CourseData {
   slug?: string;
   image: string;
+  imageAlt?: string;
   iconName: string;
   title: string;
   tagline: string;
@@ -191,12 +190,23 @@ interface TrackData {
   courses: CourseData[];
 }
 
+function quranCards(locale: 'ar' | 'en' | 'fr'): CourseData[] {
+  return QURAN_COURSE_ORDER.map(slug => {
+    const { image, imageAlt, title, focus, tagline, path, duration, syllabus, level } = quranCourse(locale, slug);
+    return {
+      slug, image, imageAlt, title, path, tagline: focus, desc: tagline,
+      iconName: slug === 'quran-memorization' ? 'Award' : 'BookOpen',
+      stats: { duration, syllabus, level },
+    };
+  });
+}
+
 const ACADEMIC_DATABASE: Record<string, Record<string, TrackData>> = {
   ar: {
     quran: {
-      title: 'علوم القرآن الكريم والتجويد الأكاديمي',
-      subtitle: 'مسار التلقي وضبط الأداء بالسند المتصل',
-      desc: 'مسار دراسي متكامل مخصص لضبط الحروف وتصحيح التلاوة وتلقي أحكام التجويد النظرية والعملية، وصولا إلى الحفظ والتمكين والحصول على الإجازة بالسند المتصل إلى رسول الله ﷺ على يد كبار قراء الأزهر الشريف.',
+      title: 'القرآن والتجويد',
+      subtitle: 'القراءة وتصحيح التلاوة والحفظ',
+      desc: 'اختر البداية التي تناسبك، من تعلّم القراءة إلى ضبط التلاوة أو مراجعة المحفوظ. يحدد المعلم معك نقطة البداية في تقييم مجاني، وللمتقدمين مسار للإسناد بشروطه المعتمدة.',
       levels: [
         { num: '01', title: 'المستوى التمهيدي: تحرير المخارج وتصحيح الأداء', desc: 'التركيز الكامل على إخراج كل حرف من مخرجه الدقيق، وضبط صفات الحروف وتصحيح الحركات السبع للأداء القرآني الفصيح.' },
         { num: '02', title: 'المستوى المتوسط: أحكام التجويد التطبيقية', desc: 'دراسة عملية ونظرية لأحكام النون الساكنة والتنوين، والميم الساكنة، وأحكام المدود، والوقف والابتداء مع التطبيق أثناء التلاوة.' },
@@ -215,19 +225,11 @@ const ACADEMIC_DATABASE: Record<string, Record<string, TrackData>> = {
         'فهم الفروق الأدائية بين القراءات المتواترة وشروط الإجازة.'
       ],
       teachers: [
-        { name: 'الشيخ أحمد محمود الأزهري', title: 'شيخ مقرأة ومجاز بالقراءات العشر', credentials: ['إجازة متصلة السند بالقراءات العشر الصغرى والكبرى', 'ليسانس علوم القرآن جامعة الأزهر'], bio: 'متخصص في تلقين وضبط التلاوة وتصحيح المخارج للطلاب العرب وغير العرب بخبرة تزيد عن 15 عاما.' },
-        { name: 'الشيخة فاطمة الزهراء', title: 'معلمة قراءات متخصصة للأطفال والنساء', credentials: ['إجازة برواية حفص وورش', 'بكالوريوس التربية الدراسات الإسلامية'], bio: 'تتميز بأسلوب تربوي مبسط لتعليم التجويد العملي وتثبيت الحفظ لفئات النساء والناشئين.' }
+        { name: 'هيئة مقرئي القرآن والتجويد بالأزهر', title: 'متخصصون في تصحيح التلاوة والحفظ والقراءات', credentials: ['خريجو جامعة الأزهر الشريف', 'مجازون في تدريس القرآن والتجويد'], bio: 'نخبة من خريجي جامعة الأزهر المجازين لتدريس القراءة والتجويد والحفظ فردياً عبر زووم بالعربية والإنجليزية والفرنسية.' },
+        { name: 'معلمات أزهريات مجازات للأخوات والناشئين', title: 'تدريس فردي للنساء والأطفال مع كامل الخصوصية', credentials: ['مجازات في التلاوة والحفظ', 'خبرة تربوية في تعليم الأخوات والنشء'], bio: 'فريق متفرغ من المعلمات الأزهريات المجازات لتعليم التلاوة والتجويد والحفظ للأخوات والأطفال، مع الحفاظ التام على الخصوصية.' }
       ],
       courses: [
-        {
-          image: '/images/course_quran.png',
-          iconName: 'Award',
-          title: 'القرآن الكريم والتجويد بالسند',
-          tagline: 'الأساس والمبتدأ',
-          desc: 'تصحيح التلاوة وحفظ كتاب الله بروايتي حفص وشعبة بسند متصل مع دراسة أحكام التجويد نظريا وعمليا لتلاوة مجودة صحيحة.',
-          path: 'مسار القرآن الكريم',
-          stats: { duration: '40 ساعة', syllabus: 'روايتان', level: 'تأسيسي' }
-        },
+        ...quranCards('ar'),
         {
           image: '/images/article_qiraat.png',
           iconName: 'BookOpen',
@@ -297,8 +299,8 @@ const ACADEMIC_DATABASE: Record<string, Record<string, TrackData>> = {
         'تذوق وجوه الإعجاز البلاغي والبياني في النص القرآني الكريم.'
       ],
       teachers: [
-        { name: 'الدكتور ياسر عبد الرحمن', title: 'أستاذ اللغويات والنحو بجامعة الأزهر', credentials: ['دكتوراه في اللغة العربية وآدابها بجامعة الأزهر', 'عضو الجمعية اللغوية للغة العربية'], bio: 'خبير في تدريس متون النحو الكلاسيكية واللسانيات المقارنة وله مؤلفات عدة في النحو التعليمي.' },
-        { name: 'الأستاذ محمود الشافعي', title: 'معلم لغة عربية لغير الناطقين بها', credentials: ['ماجستير تعليم العربية لغير الناطقين بها', 'ليسانس كلية الآداب قسم لغة عربية'], bio: 'متميز في ابتكار الوسائل التفاعلية لتعليم لغة الضاد وتنمية المحادثة الحرة بأساليب حديثة.' }
+        { name: 'هيئة تدريس اللغة العربية واللسانيات بالأزهر', title: 'متخصصون في النحو والصرف والبلاغة والأدب', credentials: ['خريجو كليات اللغة العربية بجامعة الأزهر', 'خبرة في تدريس المتون اللغوية المعتمدة'], bio: 'متخصصون في تدريس النحو والصرف والأدب والبلاغة بمنهجية تدريجية تناسب المبتدئ والمتقدم في دروس فردية عبر زووم.' },
+        { name: 'متخصصو تعليم العربية لغير الناطقين بها', title: 'تدريس الفصحى بلغات التواصل المعاصرة', credentials: ['تأهيل أكاديمي لتعليم العربية لغير الناطقين بها', 'إتقان الشرح بالإنجليزية والفرنسية'], bio: 'يعملون على بناء مهارات القراءة والكتابة والتعبير الفصيح للدارسين حول العالم بأسلوب تطبيقي متدرج.' }
       ],
       courses: [
         {
@@ -379,8 +381,8 @@ const ACADEMIC_DATABASE: Record<string, Record<string, TrackData>> = {
         'امتلاك القدرة على قراءة وفهم المتون الشرعية التراثية بأسلوب علمي صحيح.'
       ],
       teachers: [
-        { name: 'الدكتور مصطفى النجار', title: 'مدرس الفقه المقارن بجامعة الأزهر الشريف', credentials: ['دكتوراه في الفقه المقارن كلية الشريعة والقانون', 'عضو لجنة الفتوى بالأزهر'], bio: 'عالم فقهي ومفتي متميز بأسلوبه المعاصر في تقريب الفقه المذهبي وحل النوازل المستجدة.' },
-        { name: 'الشيخ هشام محمد', title: 'باحث في علم الكلام والعقيدة الإسلامية', credentials: ['ماجستير أصول الدين قسم العقيدة والفلسفة', 'إجازة في تدريس متون العقيدة والتوحيد'], bio: 'شغوف بتبسيط قضايا العقيدة وعلم الكلام ورد الشبهات الفلسفية المعاصرة بمنهجية عقلية رزينة.' }
+        { name: 'هيئة تدريس الفقه وأصوله بالأزهر', title: 'متخصصون في الفقه المذهبي وأصول الفقه', credentials: ['خريجو كلية الشريعة والقانون بجامعة الأزهر', 'تدريس المتون الفقهية المعتمدة'], bio: 'تأصيل منهجي للفقه الإسلامي وفق المذاهب الأربعة مع ربط الأحكام بالتطبيق العملي في حياة المسلم المعاصر.' },
+        { name: 'متخصصو العقيدة والحديث والسيرة', title: 'أصول الدين والعلوم الشرعية المسندة', credentials: ['خريجو كلية أصول الدين بجامعة الأزهر', 'شرح متون العقيدة ومصطلح الحديث'], bio: 'عناية بترسيخ العقيدة السنية الوسطية وعلوم الحديث والسيرة النبوية بأسلوب علمي رصين يناسب مستوى الطالب.' }
       ],
       courses: [
         {
@@ -461,8 +463,8 @@ const ACADEMIC_DATABASE: Record<string, Record<string, TrackData>> = {
         'تمثل السلوكيات والأخلاق النبيلة مثل الصدق والأمانة وبر الوالدين.'
       ],
       teachers: [
-        { name: 'الشيخ أحمد محمود الأزهري', title: 'شيخ مقرأة ومجاز بالقراءات العشر', credentials: ['إجازة متصلة السند بالقراءات العشر الصغرى والكبرى', 'ليسانس علوم القرآن جامعة الأزهر'], bio: 'متخصص في تلقين وضبط التلاوة وتصحيح المخارج للطلاب العرب وغير العرب بخبرة تزيد عن 15 عاما.' },
-        { name: 'الشيخة فاطمة الزهراء', title: 'معلمة قراءات متخصصة للأطفال والنساء', credentials: ['إجازة برواية حفص وورش', 'بكالوريوس التربية الدراسات الإسلامية'], bio: 'تتميز بأسلوب تربوي مبسط لتعليم التجويد العملي وتثبيت الحفظ لفئات النساء والناشئين.' }
+        { name: 'هيئة مقرئي القرآن والتجويد بالأزهر', title: 'متخصصون في تصحيح التلاوة والحفظ والقراءات', credentials: ['خريجو جامعة الأزهر الشريف', 'مجازون في تدريس القرآن والتجويد'], bio: 'نخبة من خريجي جامعة الأزهر المجازين لتدريس القراءة والتجويد والحفظ فردياً عبر زووم بالعربية والإنجليزية والفرنسية.' },
+        { name: 'معلمات أزهريات مجازات للأخوات والناشئين', title: 'تدريس فردي للنساء والأطفال مع كامل الخصوصية', credentials: ['مجازات في التلاوة والحفظ', 'خبرة تربوية في تعليم الأخوات والنشء'], bio: 'فريق متفرغ من المعلمات الأزهريات المجازات لتعليم التلاوة والتجويد والحفظ للأخوات والأطفال، مع الحفاظ التام على الخصوصية.' }
       ],
       courses: [
         {
@@ -524,9 +526,9 @@ const ACADEMIC_DATABASE: Record<string, Record<string, TrackData>> = {
   },
   fr: {
     quran: {
-      title: 'Sciences du Saint Coran & Tajwid Académique',
-      subtitle: 'Mémorisation & Transmission sous Isnad (Chaîne Connectée)',
-      desc: 'Un programme académique d\'élite conçu pour maîtriser la récitation du Coran, corriger la prononciation des lettres et apprendre les règles théoriques et pratiques du Tajwid, menant à l\'obtention de l\'Ijaza avec Isnad lié au Prophète ﷺ par des savants d\'Al-Azhar.',
+      title: 'Coran & Tajwid',
+      subtitle: 'Lecture, prononciation et mémorisation',
+      desc: 'Choisissez votre point de départ avec un enseignant lors d’une évaluation gratuite. Travaillez la lecture, le tajwid ou la mémorisation. Le parcours d’isnad est soumis à des conditions spécifiques.',
       levels: [
         { num: '01', title: 'Niveau Préparatoire : Phonétique & Prononciation Exacte', desc: 'Mise au point complète de la prononciation de chaque lettre arabe depuis son point d\'articulation (Makhraj) et correction des voyelles.' },
         { num: '02', title: 'Niveau Intermédiaire : Règles Pratiques du Tajwid', desc: 'Étude théorique et pratique des règles du Noun et Mim Sakina, des prolongations (Moudoud) et des règles d\'arrêt et de reprise (Waqf & Ibtida).' },
@@ -545,19 +547,11 @@ const ACADEMIC_DATABASE: Record<string, Record<string, TrackData>> = {
         'Comprendre les conditions de l\'Ijaza et l\'histoire de la transmission orale.'
       ],
       teachers: [
-        { name: 'Sheikh Ahmad Mahmoud Al-Azhari', title: 'Grand récitateur et enseignant de Qira\'at', credentials: ['Ijaza dans les dix lectures majeures et mineures', 'Licence en sciences du Coran de l\'Université d\'Al-Azhar'], bio: 'Spécialisé dans la correction et la transmission du Coran pour les arabophones et non-arabophones depuis plus de 15 ans.' },
-        { name: 'Sheikha Fatima Al-Zahra', title: 'Enseignante de Tajwid pour femmes et enfants', credentials: ['Ijaza de récitation (Hafs et Warsh)', 'Licence en éducation et études islamiques'], bio: 'Reconnue pour sa pédagogie bienveillante facilitant l\'apprentissage des règles de base pour les femmes et les adolescents.' }
+        { name: 'Enseignants de Coran & Tajwid d\'Al-Azhar', title: 'Spécialistes en récitation, Tajwid et mémorisation', credentials: ['Diplômés de l\'Université d\'Al-Azhar', 'Formation à l\'enseignement individuel sur Zoom'], bio: 'Diplômés d\'Al-Azhar assurant des cours particuliers en lecture, correction de Tajwid et mémorisation en français, anglais et arabe.' },
+        { name: 'Enseignantes Certifiées d\'Al-Azhar', title: 'Cours particuliers pour sœurs et enfants', credentials: ['Enseignantes diplômées en récitation et Tajwid', 'Accompagnement adapté aux femmes et aux jeunes'], bio: 'Équipe d\'enseignantes d\'Al-Azhar dédiées aux sœurs et aux enfants sur tous les fuseaux horaires, dans le respect de leur vie privée.' }
       ],
       courses: [
-        {
-          image: '/images/course_quran.png',
-          iconName: 'Award',
-          title: 'Coran & Tajwid sous Isnad',
-          tagline: 'Fondation & Récitation',
-          desc: 'Correction de la récitation et mémorisation du Coran sous les récitations de Hafs et Chou\'bah avec une chaîne de transmission connectée.',
-          path: 'Parcours Coran',
-          stats: { duration: '40 h', syllabus: 'Deux Récitations', level: 'Base' }
-        },
+        ...quranCards('fr'),
         {
           image: '/images/article_qiraat.png',
           iconName: 'BookOpen',
@@ -627,8 +621,8 @@ const ACADEMIC_DATABASE: Record<string, Record<string, TrackData>> = {
         'Apprécier la beauté et la subtilité rhétorique (Balaghah) du texte coranique.'
       ],
       teachers: [
-        { name: 'Dr. Yasser Abdel Rahman', title: 'Professeur de linguistique à l\'Université d\'Al-Azhar', credentials: ['Doctorat en langue et littérature arabes de l\'Université d\'Al-Azhar', 'Membre de l\'Association de la Langue Arabe'], bio: 'Expert dans l\'enseignement des textes classiques de grammaire et en linguistique comparée.' },
-        { name: 'Ustadh Mahmoud Al-Shafi\'i', title: 'Spécialiste de l\'arabe langue étrangère', credentials: ['Master en didactique de l\'arabe pour non-arabophones', 'Licence en littérature arabe'], bio: 'Reconnu pour ses méthodes d\'enseignement interactives favorisant l\'expression orale spontanée.' }
+        { name: 'Enseignants d\'Arabe Classique d\'Al-Azhar', title: 'Spécialistes en syntaxe, morphologie et rhétorique', credentials: ['Diplômés de la Faculté de Langue Arabe d\'Al-Azhar', 'Enseignement des traités grammaticaux classiques'], bio: 'Enseignement progressif de la grammaire, de la morphologie et de la littérature arabe en cours individuels adaptés au niveau de l\'élève.' },
+        { name: 'Spécialistes de l\'Arabe pour Non-Arabophones', title: 'Pédagogie bilingue et expression courante', credentials: ['Formation dédiée à l\'arabe langue étrangère', 'Explications claires en français et en anglais'], bio: 'Accompagnement pratique pour développer la lecture, la compréhension et l\'expression en arabe littéraire.' }
       ],
       courses: [
         {
@@ -709,8 +703,8 @@ const ACADEMIC_DATABASE: Record<string, Record<string, TrackData>> = {
         'Lire et comprendre les textes classiques du patrimoine islamique avec méthode.'
       ],
       teachers: [
-        { name: 'Dr. Moustafa Al-Najjar', title: 'Professeur de droit comparé à Al-Azhar', credentials: ['Doctorat en droit comparé de la Faculté de Shariah et de Droit', 'Membre du comité de Fatwa d\'Al-Azhar'], bio: 'Reconnu pour sa pédagogie claire reliant les concepts juridiques classiques aux problématiques contemporaines.' },
-        { name: 'Sheikh Hisham Muhammad', title: 'Chercheur en théologie et dogme sunnite', credentials: ['Master en théologie et philosophie islamiques', 'Ijaza pour l\'enseignement des textes de croyance'], bio: 'Passionné par la simplification des concepts théologiques et la réponse méthodique aux courants de pensée modernes.' }
+        { name: 'Enseignants de Fiqh & Usul d\'Al-Azhar', title: 'Jurisprudence des quatre écoles et fondements', credentials: ['Diplômés de la Faculté de Charia d\'Al-Azhar', 'Étude méthodique des manuels reconnus'], bio: 'Enseignement clair du Fiqh selon les écoles orthodoxes, relié à la pratique quotidienne du musulman.' },
+        { name: 'Spécialistes en Aqida, Hadith & Sira', title: 'Théologie sunnite et sciences prophétiques', credentials: ['Diplômés en Usul al-Din à Al-Azhar', 'Transmission des textes classiques de croyance'], bio: 'Étude structurée du dogme sunnite, des sciences du Hadith et de la Sira avec une approche académique équilibrée.' }
       ],
       courses: [
         {
@@ -791,8 +785,8 @@ const ACADEMIC_DATABASE: Record<string, Record<string, TrackData>> = {
         'Adopter des comportements moraux nobles (respect, honnêteté, politesse).'
       ],
       teachers: [
-        { name: 'Ustadh Muhammad Dawood', title: 'Éducateur spécialisé en sciences du Coran', credentials: ['Diplôme en psychologie de l\'enfant', 'Licence en sciences de l\'éducation d\'Al-Azhar'], bio: 'Expert dans la mise en place d\'activités d\'apprentissage ludiques qui captivent et motivent les jeunes élèves.' },
-        { name: 'Ustadha Shaimaa Al-Hawari', title: 'Enseignante de Coran pour jeunes enfants', credentials: ['Ijaza de mémorisation du Coran', 'Licence en éducation de la petite enfance'], bio: 'Spécialisée dans la mémorisation pour jeunes enfants en utilisant le jeu et les contes éducatifs.' }
+        { name: 'Éducateurs de Coran pour la Jeunesse', title: 'Pédagogie adaptée aux enfants et adolescents', credentials: ['Diplômés d\'Al-Azhar en éducation et sciences islamiques', 'Méthode Qaida Nuraniyyah et mémorisation progressive'], bio: 'Encadrement bienveillant en cours individuels sur Zoom pour aider les enfants à lire et mémoriser avec plaisir.' },
+        { name: 'Enseignantes Dédiées aux Enfants', title: 'Suivi doux et régulier pour les plus jeunes', credentials: ['Enseignantes diplômées d\'Al-Azhar', 'Expérience dans l\'apprentissage des enfants'], bio: 'Séances interactives et adaptées à l\'âge de chaque enfant, en lien régulier avec les parents.' }
       ],
       courses: [
         {
@@ -854,9 +848,9 @@ const ACADEMIC_DATABASE: Record<string, Record<string, TrackData>> = {
   },
   en: {
     quran: {
-      title: 'Saint Quranic Sciences & Academic Tajweed',
-      subtitle: 'Consolidation, Mémorisation & Ijaza with Isnad',
-      desc: 'A comprehensive academic track designed to refine letter pronunciation, correct common mistakes, and study theoretical and practical rules of Tajweed, culminating in receiving an authorized Ijaza with Isnad back to the Prophet ﷺ from graduate scholars of Al-Azhar.',
+      title: 'Quran & Tajweed',
+      subtitle: 'Reading, pronunciation and memorization',
+      desc: 'Choose a starting point with your teacher in a free assessment. Learn to read, refine your recitation or build a Hifz routine. Advanced students can discuss the requirements of the Isnad pathway.',
       levels: [
         { num: '01', title: 'Preparatory Level: Articulation Points & Correction', desc: 'Focusing on the correct extraction of each Arabic letter (Makhraj), letters\' attributes, and the rules of the seven vowels.' },
         { num: '02', title: 'Intermediate Level: Applied Tajweed Rulings', desc: 'Theoretical and practical study of the rules of Noon and Meem Sakinah, Mudood (prolongations), and the rules of stopping and starting.' },
@@ -875,19 +869,11 @@ const ACADEMIC_DATABASE: Record<string, Record<string, TrackData>> = {
         'Understand the conditions of Ijaza and the historical chains of recitation.'
       ],
       teachers: [
-        { name: 'Sheikh Ahmad Mahmoud Al-Azhari', title: 'Head of Recitation & Multi-Qira\'at Instructor', credentials: ['Authorized Isnad in the Ten Minor and Major Recitations', 'Bachelor of Quranic Sciences from Al-Azhar University'], bio: 'Specializes in precise oral recitation correction and Isnad certification for both Arab and non-Arab students for over 15 years.' },
-        { name: 'Sheikha Fatima Al-Zahra', title: 'Qira\'at Instructor for Women and Children', credentials: ['Ijaza in Hafs and Warsh recitations', 'Bachelor of Islamic Studies and Education'], bio: 'Known for her patient, child-friendly teaching approach to consolidate memorization and correct Tajweed.' }
+        { name: 'Al-Azhar Quran & Recitation Faculty', title: 'Certified Reading, Tajweed & Hifz Specialists', credentials: ['Al-Azhar University Graduates', 'Live 1-on-1 Zoom Recitation Instruction'], bio: 'Verified Al-Azhar graduates delivering structured 1-on-1 Zoom instruction in Quran reading, Tajweed correction, and memorization in English, French, and Arabic.' },
+        { name: 'Dedicated Female Al-Azhar Scholars', title: 'Private 1-on-1 Instruction for Sisters & Youth', credentials: ['Certified Female Al-Azhar Scholars', 'Experienced in Teaching Women & Children'], bio: 'Dedicated female Al-Azhar scholars available across all time zones for sisters and youth, with full respect for teacher privacy.' }
       ],
       courses: [
-        {
-          image: '/images/course_quran.png',
-          iconName: 'Award',
-          title: 'Quran & Tajweed under Isnad',
-          tagline: 'The Ultimate Foundation',
-          desc: 'Master Quran recitation and memorization under connected chains (Isnad) using theoretical rules and practical application of Tajweed.',
-          path: 'Quranic Path',
-          stats: { duration: '40 Hrs', syllabus: '2 Recitations', level: 'Core' }
-        },
+        ...quranCards('en'),
         {
           image: '/images/article_qiraat.png',
           iconName: 'BookOpen',
@@ -957,8 +943,8 @@ const ACADEMIC_DATABASE: Record<string, Record<string, TrackData>> = {
         'Appreciate the eloquent rhetoric (Balaghah) and literary structures in the Quran.'
       ],
       teachers: [
-        { name: 'Dr. Yasser Abdel Rahman', title: 'Professor of Arabic Linguistics at Al-Azhar', credentials: ['PhD in Arabic Language and Literature from Al-Azhar University', 'Member of the Arabic Language Association'], bio: 'An expert in teaching classical grammar manuals, comparative Semitic linguistics, and educational parsing.' },
-        { name: 'Ustadh Mahmoud Al-Shafi\'i', title: 'Arabic for Non-Native Speakers Specialist', credentials: ['Master\'s in teaching Arabic as a foreign language', 'Bachelor\'s in Arabic Language and Literature'], bio: 'Specializes in creating interactive conversation-based learning systems to accelerate student speaking fluency.' }
+        { name: 'Al-Azhar Classical Arabic Faculty', title: 'Grammar, Morphology & Rhetoric Specialists', credentials: ['Al-Azhar Faculty of Arabic Language Graduates', 'Structured Classical Text Instruction'], bio: 'Specialists in teaching Nahw, Sarf, Balaghah, and classical Arabic literature through progressive 1-on-1 Zoom lessons.' },
+        { name: 'Arabic for Non-Native Speakers Faculty', title: 'Bilingual Instruction for Global Learners', credentials: ['Specialized in Teaching Arabic as a Foreign Language', 'Fluent Guidance in English & French'], bio: 'Focused on building reading comprehension, grammar accuracy, and natural Fusha fluency for international students.' }
       ],
       courses: [
         {
@@ -1039,8 +1025,8 @@ const ACADEMIC_DATABASE: Record<string, Record<string, TrackData>> = {
         'Read and understand classical Shariah literature using traditional keys.'
       ],
       teachers: [
-        { name: 'Dr. Mostafa Al-Najjar', title: 'Comparative Fiqh Professor at Al-Azhar', credentials: ['PhD in Comparative Fiqh from Faculty of Shariah and Law', 'Member of Al-Azhar Fatwa Committee'], bio: 'A specialist in presenting traditional jurisprudential systems in relation to modern socio-legal issues.' },
-        { name: 'Sheikh Hisham Muhammad', title: 'Theology and Sunni Creed Researcher', credentials: ['Master\'s in Islamic Creed and Philosophy', 'Ijaza in teaching classical Aqidah texts'], bio: 'Dedicated to teaching creed using both textual evidences and rational logic to address modern doubts.' }
+        { name: 'Al-Azhar Jurisprudence & Usul Faculty', title: 'Four-Madhhab Fiqh & Legal Theory Specialists', credentials: ['Al-Azhar Faculty of Shariah Graduates', 'Accredited Classical Manuals'], bio: 'Structured teaching of Sunni jurisprudence across the four schools, connecting foundational texts to everyday practice.' },
+        { name: 'Aqeedah, Hadith & Seerah Specialists', title: 'Usul al-Din & Prophetic Sciences Faculty', credentials: ['Al-Azhar Faculty of Usul al-Din Graduates', 'Classical Creed & Hadith Instruction'], bio: 'Dedicated to clear, balanced instruction in orthodox Sunni creed, Hadith sciences, and Prophetic biography.' }
       ],
       courses: [
         {
@@ -1121,8 +1107,8 @@ const ACADEMIC_DATABASE: Record<string, Record<string, TrackData>> = {
         'Demonstrate core Islamic ethics (truthfulness, respecting parents, kindness).'
       ],
       teachers: [
-        { name: 'Ustadh Muhammad Dawood', title: 'Youth Educator & Quran Instructor', credentials: ['Diploma in Child Psychology', 'Bachelor\'s of Education from Al-Azhar'], bio: 'Specializes in game-based, interactive learning methods that inspire children to love the Quran.' },
-        { name: 'Ustadha Shaimaa Al-Hawari', title: 'Early Childhood Quran Teacher', credentials: ['Ijaza in Quranic Memorization', 'Bachelor\'s in Early Childhood Education'], bio: 'Expert in teaching Quran to young children using visual storytelling and memory exercises.' }
+        { name: 'Youth Quran & Foundations Faculty', title: 'Child-Friendly Al-Azhar Educators', credentials: ['Al-Azhar Graduates in Islamic Education', 'Qaida Nuraniyyah & Structured Juz Amma'], bio: 'Patient, engaging 1-on-1 Zoom instruction tailored to children and teens to build confident Quran reading and love for study.' },
+        { name: 'Dedicated Female Youth Instructors', title: 'Supportive Early-Learner Quran Specialists', credentials: ['Certified Female Al-Azhar Teachers', 'Experienced with Young Learners'], bio: 'Encouraging lessons tailored to each child\'s age and attention span, with clear progress updates for parents.' }
       ],
       courses: [
         {
@@ -1282,7 +1268,7 @@ export default function ProgramsPage() {
         const supabase = createClient();
         const { data, error } = await supabase
           .from('courses')
-          .select('*')
+          .select('slug,title,image_url,short_description,duration,instructor')
           .eq('status', 'published');
 
         if (error) {
@@ -1435,17 +1421,12 @@ export default function ProgramsPage() {
     if (!staticTrack) return null;
 
     // Filter dbCourses for the active track
-    const trackDbCourses = dbCourses.filter(c => getTrackFromSlug(c.slug) === selectedTrack);
+    const trackDbCourses = dbCourses.filter(c => getTrackFromSlug(c.slug) === selectedTrack && !isCombinedCourse(c.slug, c.title));
 
     // Build the merged list of courses
     const mergedCourses = staticTrack.courses.map(staticCourse => {
-      // Find matching dbCourse
-      const matchingDbCourse = trackDbCourses.find(c => {
-        const mappedSlug = COURSE_SLUG_MAP[staticCourse.title] || '';
-        return c.slug === mappedSlug;
-      });
-
-      const slug = matchingDbCourse?.slug || COURSE_SLUG_MAP[staticCourse.title] || 'quran-tajweed';
+      const slug = staticCourse.slug || COURSE_SLUG_MAP[staticCourse.title] || 'quran-tajweed';
+      const matchingDbCourse = trackDbCourses.find(c => c.slug === slug);
 
       if (matchingDbCourse) {
         return {
@@ -1467,15 +1448,11 @@ export default function ProgramsPage() {
     });
 
     // Now find any dbCourses that are NOT in the static list
-    const newDbCourses = trackDbCourses.filter(c => {
-      return !staticTrack.courses.some(staticCourse => {
-        const mappedSlug = COURSE_SLUG_MAP[staticCourse.title] || '';
-        return c.slug === mappedSlug;
-      });
-    });
+    const existingSlugs = new Set(mergedCourses.map(course => course.slug));
+    const newDbCourses = trackDbCourses.filter(course => !existingSlugs.has(course.slug));
 
     // Map new dbCourses to CourseData structure
-    const mappedNewCourses = newDbCourses.map(c => {
+    const mappedNewCourses: (CourseData & { slug: string })[] = newDbCourses.map(c => {
       return {
         slug: c.slug,
         image: c.image_url || '/images/course_default.png',
@@ -1684,7 +1661,7 @@ export default function ProgramsPage() {
                       <div className="relative h-48 w-full overflow-hidden rounded-t-[1.4rem] bg-[#091521]">
                         <Image
                           src={resolveOptimizedImage(course.image)}
-                          alt={cleanArabic(course.title)}
+                          alt={course.imageAlt || cleanArabic(course.title)}
                           width={640}
                           height={384}
                           sizes="(max-width: 768px) 92vw, (max-width: 1200px) 45vw, 30vw"
@@ -1700,7 +1677,7 @@ export default function ProgramsPage() {
                       <div className="p-5">
                         <div className="flex items-start justify-between gap-3 mb-1.5">
                           <h3 className={`pf-type-h3 text-midnight font-bold group-hover:text-[#7A5C12] transition-colors duration-300 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
-                            {compactHeading(course.title, 20)}
+                            {isQuranFoundation(course.slug) ? course.title : compactHeading(course.title, 20)}
                           </h3>
                           <div className="p-2 bg-gold-muted/10 rounded-xl border border-gold-muted/20 text-[#7A5C12] shrink-0">
                             {getIcon(course.iconName)}
@@ -1712,7 +1689,7 @@ export default function ProgramsPage() {
                         </span>
 
                         <p className={`pf-type-caption text-[#3A332A] mb-4 ${isRtl ? 'font-noto' : 'font-lora'}`}>
-                          {compactCardCopy(course.desc, 54)}
+                          {isQuranFoundation(course.slug) ? course.desc : compactCardCopy(course.desc, 54)}
                         </p>
 
                         <div className="grid grid-cols-3 gap-2 py-2.5 px-2 border-t border-b border-gold-muted/20 text-center bg-[#FDFAF3] rounded-xl">

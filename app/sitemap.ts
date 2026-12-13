@@ -1,3 +1,4 @@
+import { QURAN_COURSE_ORDER } from '@/lib/quran-courses';
 import type { MetadataRoute } from 'next';
 import { createStaticClient } from '@/lib/supabase/server';
 import { locales } from '@/i18n';
@@ -31,7 +32,7 @@ const TEACHER_SLUGS: { slug: string; daysAgo: number }[] = [
 ];
 
 const STATIC_COURSE_SLUGS = [
-  'quran-tajweed',
+  ...QURAN_COURSE_ORDER,
   '10-qiraat',
   'shatibiyyah-durrah',
   'mushaf-script',

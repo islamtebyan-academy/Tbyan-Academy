@@ -1,3 +1,4 @@
+import { QURAN_COURSE_ORDER } from '@/lib/quran-courses';
 /**
  * Canonical course-slug to booking-track resolution and Header Mega Menu mapping.
  * Ensures course links and booking URLs always match published course routes cleanly.
@@ -6,7 +7,7 @@
 export type BookingTrack = 'quran' | 'arabic' | 'islamic';
 
 const QURAN_COURSE_SLUGS = new Set([
-  'quran-tajweed',
+  ...QURAN_COURSE_ORDER,
   '10-qiraat',
   'shatibiyyah-durrah',
   'mushaf-script',

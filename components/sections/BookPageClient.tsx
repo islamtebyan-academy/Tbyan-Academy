@@ -43,6 +43,8 @@ import {
   type PackageId, type Tuition, planFor,
 } from '@/lib/pricing';
 import { preferredTimes, timeLabels } from '@/lib/portal';
+import { isQuranFoundation, quranCourse } from '@/lib/quran-courses';
+import { normalizeLocale } from '@/lib/seo';
 import { getBookingTrackForSlug, type BookingTrack } from '@/lib/course-routing';
 import { getThankYouPath, markAssessmentFormSubmitted } from '@/lib/gtag';
 
@@ -157,7 +159,9 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
       const params = new URLSearchParams(searchQueryString);
       const trackParam = (params.get('track') || params.get('topic') || '').toLowerCase();
       const courseIdParam = (params.get('courseId') || '').trim();
-      const courseParam = (params.get('course') || '').trim();
+      const courseParam = isQuranFoundation(courseIdParam)
+        ? quranCourse(normalizeLocale(locale), courseIdParam).title
+        : (params.get('course') || '').trim();
       const planParam = (params.get('plan') || '').toLowerCase() as PackageId;
       const freqParam = (params.get('frequency') || '').toLowerCase();
       const durParam = (params.get('duration') || '').toLowerCase();
@@ -165,7 +169,9 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
 
       // 1. Resolve canonical track (from explicit track or canonical courseId slug first; never rename tracks)
       let resolvedTrack: BookingTrack = 'quran';
-      if (trackParam === 'arabic' || trackParam === 'islamic' || trackParam === 'quran') {
+      if (isQuranFoundation(courseIdParam)) {
+        resolvedTrack = 'quran';
+      } else if (trackParam === 'arabic' || trackParam === 'islamic' || trackParam === 'quran') {
         resolvedTrack = trackParam;
       } else {
         const trackFromSlug = getBookingTrackForSlug(courseIdParam);
@@ -677,7 +683,7 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
                       <span className="text-[#F2ECD8]/65">
                         {isRtl ? 'المقرر:' : locale === 'fr' ? 'Cours :' : 'Course:'}
                       </span>
-                      <span className="font-semibold text-[#E8C97A] truncate">{activeCourse.title}</span>
+                      <span className="font-semibold text-[#E8C97A] text-end break-words">{activeCourse.title}</span>
                     </div>
                   )}
                   <div className="flex items-center justify-between gap-2">
@@ -823,7 +829,7 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
                                   </p>
                                   {active && courseContext && courseContext.track === item.id && (
                                     <p
-                                      className={`text-[11px] sm:text-[11.5px] leading-snug font-semibold text-[#FDFAF3] bg-white/10 border border-[#D4A843]/45 rounded-lg px-2 py-0.5 mt-1 truncate ${
+                                      className={`text-[11px] sm:text-[11.5px] leading-snug font-semibold text-[#FDFAF3] bg-white/10 border border-[#D4A843]/45 rounded-lg px-2 py-0.5 mt-1 whitespace-normal break-words ${
                                         isRtl ? 'font-cairo' : 'font-dm'
                                       }`}
                                       title={courseContext.title}
@@ -1191,7 +1197,7 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
                             </span>
                             <span className="font-bold text-midnight block">{selectedTrackTitle}</span>
                             {activeCourse && (
-                              <span className="text-[11.5px] font-semibold text-[#7A5C12] block mt-0.5 truncate">
+                              <span className="text-[11.5px] font-semibold text-[#7A5C12] block mt-0.5 break-words">
                                 {activeCourse.title}
                               </span>
                             )}

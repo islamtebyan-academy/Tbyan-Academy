@@ -1,3 +1,4 @@
+import { QURAN_COURSE_ORDER, isQuranFoundation, isCombinedCourse } from '@/lib/quran-courses';
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -33,7 +34,7 @@ export const revalidate = 600;
 
 export async function generateStaticParams() {
   const staticSlugs = [
-    'quran-tajweed',
+    ...QURAN_COURSE_ORDER,
     '10-qiraat',
     'shatibiyyah-durrah',
     'mushaf-script',
@@ -100,6 +101,7 @@ export async function generateMetadata({ params }: CourseDetailProps): Promise<M
     route: `/programs/${slug}`,
     title: staticCourse.title,
     description: staticCourse.tagline,
+    image: isQuranFoundation(slug) ? staticCourse.image : undefined,
   });
 }
 
@@ -288,6 +290,30 @@ const LABELS_BY_LOCALE: Record<'ar' | 'en' | 'fr', CourseLabels> = {
   },
 };
 
+const QURAN_LABELS = {
+  en: {
+    action: 'Book a Free Assessment', deliveryVal: 'One-on-one on Zoom', syllabus: 'Study material',
+    certificationBadge: 'Oral assessment', certificateTitle: 'Progress and the Isnad pathway',
+    certificateDesc: 'Your teacher checks accuracy, fluency and recall through live recitation. An Ijaza is a separate qualification. It requires the approved pathway, a complete recitation as prescribed and the authorization of a qualified teacher.',
+    seal: 'Individual feedback', feedback: 'Recite, review corrections and agree on the next passage.',
+    review: 'Review the passages you have studied and set your next goal with your teacher.',
+  },
+  ar: {
+    action: 'احجز تقييمًا مجانيًا', deliveryVal: 'دروس فردية على Zoom', syllabus: 'مادة الدراسة',
+    certificationBadge: 'العرض الشفهي', certificateTitle: 'متابعة التقدم ومسار الإسناد',
+    certificateDesc: 'يقيس معلمك دقة القراءة والطلاقة وثبات الحفظ من خلال التلاوة المباشرة. وللإجازة مسار مستقل يتطلب استيفاء الشروط المعتمدة وإتمام العرض المطلوب وإذن الشيخ المجاز.',
+    seal: 'متابعة فردية', feedback: 'اعرض تلاوتك وراجع التصحيحات وحدد المقطع التالي.',
+    review: 'راجع المقاطع التي درستها وحدد هدفك التالي مع المعلم على ضوء أدائك.',
+  },
+  fr: {
+    action: 'Réserver une évaluation gratuite', deliveryVal: 'Cours individuel sur Zoom', syllabus: 'Support de cours',
+    certificationBadge: 'Évaluation orale', certificateTitle: 'Progression et parcours d’isnad',
+    certificateDesc: 'Le professeur évalue la précision, la fluidité et la mémorisation à l’oral. L’ijaza relève d’un parcours distinct. Elle exige le respect des conditions du cursus agréé, la récitation intégrale requise et l’accord du maître habilité.',
+    seal: 'Suivi individuel', feedback: 'Récitez, revoyez les corrections et choisissez le prochain passage.',
+    review: 'Reprenez les passages étudiés et fixez votre prochain objectif avec le professeur.',
+  },
+};
+
 export default async function CourseDetailPage({ params }: CourseDetailProps) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
@@ -295,11 +321,13 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
 
   // 1. Fetch course from Supabase
   const supabase = createStaticClient();
-  const { data: dbCourse } = await supabase
+  const { data: storedCourse } = await supabase
     .from('courses')
     .select('*')
     .eq('slug', slug)
     .single();
+
+  const dbCourse = isCombinedCourse(slug, storedCourse?.title) ? null : storedCourse;
 
   // 2. Fetch static fallback course
   const staticSlug = getStaticSlug(slug);
@@ -351,7 +379,8 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
   }
 
   const isRtl = loc === 'ar';
-  const labels = LABELS_BY_LOCALE[loc];
+  const foundation = isQuranFoundation(slug) ? QURAN_LABELS[loc] : null;
+  const labels = { ...LABELS_BY_LOCALE[loc], ...foundation };
   const fallbackTrack = getTrackFromSlug(slug);
   const bookingTrack =
     getBookingTrackForSlug(slug) ??
@@ -392,11 +421,11 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
     {
       num: '04',
       title: isRtl ? 'متابعة واختبارات' : loc === 'fr' ? 'Suivi & Évaluation' : 'Tracking & Evaluation',
-      desc: isRtl
+      desc: foundation?.review ?? (isRtl
         ? 'تقارير أداء دورية واختبارات شفهية للحصول على الإجازة أو الشهادة المعتمدة.'
         : loc === 'fr'
           ? 'Rapports périodiques et examens finaux menant à une certification ou Ijaza.'
-          : 'Periodic reports, oral reviews, and traditional exams culminating in verified Ijazat.',
+          : 'Periodic reports, oral reviews, and traditional exams culminating in verified Ijazat.'),
     },
   ];
 
@@ -442,7 +471,7 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
           {/* Frosted Midnight Hero Frame */}
           <MotionStagger
             immediate
-            className="glass-dark-card border border-[#D4A843]/30 rounded-[2rem] p-6 lg:p-8 relative overflow-hidden shadow-[0_24px_64px_rgba(0,0,0,0.42)]"
+            className="glass-dark-card border border-[#D4A843]/30 rounded-[1.75rem] lg:rounded-[2rem] p-4 sm:p-6 lg:p-8 relative overflow-hidden shadow-[0_24px_64px_rgba(0,0,0,0.42)]"
           >
             {/* Fine ornamental corners */}
             <div className="absolute top-3.5 left-3.5 w-5 h-5 border-t border-l border-[#D4A843]/35 pointer-events-none" aria-hidden="true" />
@@ -450,23 +479,51 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
             <div className="absolute bottom-3.5 left-3.5 w-5 h-5 border-b border-l border-[#D4A843]/35 pointer-events-none" aria-hidden="true" />
             <div className="absolute bottom-3.5 right-3.5 w-5 h-5 border-b border-r border-[#D4A843]/35 pointer-events-none" aria-hidden="true" />
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-9 items-center">
-              {/* Left Column: Title, Tagline, Full 2×2 Metadata (Zero Clipping) & CTAs */}
-              <div className="lg:col-span-7 space-y-4">
-                <MotionItem>
-                  <span
-                    className={`inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] font-bold px-3.5 py-1.5 rounded-full border border-[#D4A843]/35 bg-[#D4A843]/12 text-[#D4A843] ${
-                      isRtl ? 'font-cairo' : 'font-dm'
-                    }`}
-                  >
-                    <BookOpen size={12} aria-hidden="true" />
-                    <span>{course.path}</span>
-                  </span>
-                </MotionItem>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 lg:gap-x-9 lg:gap-y-4 items-center">
+              {/* 1. Track Tag Pill: Centered first on mobile, top of primary column on desktop */}
+              <MotionItem className="order-1 lg:col-span-7 lg:col-start-1 lg:row-start-1 flex justify-center lg:justify-start">
+                <span
+                  className={`inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] font-bold px-3.5 py-1.5 rounded-full border border-[#D4A843]/35 bg-[#D4A843]/12 text-[#D4A843] ${
+                    isRtl ? 'font-cairo' : 'font-dm'
+                  }`}
+                >
+                  <BookOpen size={12} aria-hidden="true" />
+                  <span>{course.path}</span>
+                </span>
+              </MotionItem>
 
+              {/* 2. Framed Manuscript Image: Second (below centered tag) on mobile, side column on desktop */}
+              <MotionItem className="order-2 lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:row-span-2 lg:self-center w-full">
+                <div className="relative w-full h-[220px] sm:h-[300px] lg:h-[390px] rounded-[1.5rem] lg:rounded-[1.75rem] p-2 sm:p-2.5 bg-gradient-to-br from-[#D4A843]/25 via-white/[0.06] to-transparent border border-[#D4A843]/30 shadow-[0_22px_54px_rgba(0,0,0,0.48)] group">
+                  <div className="relative w-full h-full rounded-[1.15rem] lg:rounded-[1.35rem] overflow-hidden bg-[#091521]">
+                    <Image
+                      src={heroImageSrc}
+                      alt={course.imageAlt || course.title}
+                      fill
+                      priority
+                      sizes="(max-width: 1024px) 92vw, 40vw"
+                      className="object-cover transition-transform duration-700 group-hover:scale-105 pointer-events-none"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#091521]/80 via-transparent to-transparent pointer-events-none" aria-hidden="true" />
+                    <div className="absolute right-3.5 bottom-3.5 rtl:right-auto rtl:left-3.5 sm:right-4 sm:bottom-4 sm:rtl:left-4 w-9 h-9 sm:w-11 sm:h-11 opacity-80 pointer-events-none">
+                      <Image
+                        src="/logo-new.webp"
+                        alt=""
+                        aria-hidden="true"
+                        width={44}
+                        height={44}
+                        className="w-full h-full object-contain"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </MotionItem>
+
+              {/* 3. Title, Tagline, 2×2 Metadata Cards & Full-Width Mobile CTAs */}
+              <div className="order-3 lg:col-span-7 lg:col-start-1 lg:row-start-2 space-y-4">
                 <MotionItem>
                   <h1
-                    className={`pf-type-h1 text-[#FDFAF3] font-bold leading-tight ${
+                    className={`pf-type-h1 text-[#FDFAF3] font-bold leading-tight text-center lg:text-start ${
                       isRtl ? 'font-amiri' : 'font-cormorant'
                     }`}
                   >
@@ -476,7 +533,7 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
 
                 <MotionItem>
                   <p
-                    className={`text-[14.5px] md:text-[15px] text-[#F2ECD8]/88 max-w-xl leading-relaxed ${
+                    className={`text-[14.5px] md:text-[15px] text-[#F2ECD8]/88 max-w-xl mx-auto lg:mx-0 leading-relaxed text-center lg:text-start ${
                       isRtl ? 'font-cairo' : 'font-dm'
                     }`}
                   >
@@ -486,62 +543,62 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
 
                 {/* 2×2 Metadata Grid — Full Legible Text, Zero Truncation */}
                 <MotionItem>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                    <div className="px-4 py-3 border border-[#D4A843]/22 bg-white/[0.04] rounded-2xl hover:border-[#D4A843]/50 transition-colors">
+                  <div className="grid grid-cols-2 gap-2.5 sm:gap-3 pt-1 text-start">
+                    <div className="px-3.5 py-2.5 sm:px-4 sm:py-3 border border-[#D4A843]/22 bg-white/[0.04] rounded-2xl hover:border-[#D4A843]/50 transition-colors">
                       <span className={`block text-[11px] uppercase tracking-wider text-[#D4A843] font-bold mb-0.5 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
                         {labels.duration}
                       </span>
-                      <span className={`block text-[13.5px] text-[#FDFAF3] font-semibold leading-snug ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                      <span className={`block text-[13px] sm:text-[13.5px] text-[#FDFAF3] font-semibold leading-snug ${isRtl ? 'font-cairo' : 'font-dm'}`}>
                         {course.duration}
                       </span>
                     </div>
 
-                    <div className="px-4 py-3 border border-[#D4A843]/22 bg-white/[0.04] rounded-2xl hover:border-[#D4A843]/50 transition-colors">
+                    <div className="px-3.5 py-2.5 sm:px-4 sm:py-3 border border-[#D4A843]/22 bg-white/[0.04] rounded-2xl hover:border-[#D4A843]/50 transition-colors">
                       <span className={`block text-[11px] uppercase tracking-wider text-[#D4A843] font-bold mb-0.5 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
                         {labels.level}
                       </span>
-                      <span className={`block text-[13.5px] text-[#FDFAF3] font-semibold leading-snug ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                      <span className={`block text-[13px] sm:text-[13.5px] text-[#FDFAF3] font-semibold leading-snug ${isRtl ? 'font-cairo' : 'font-dm'}`}>
                         {course.level}
                       </span>
                     </div>
 
-                    <div className="px-4 py-3 border border-[#D4A843]/22 bg-white/[0.04] rounded-2xl hover:border-[#D4A843]/50 transition-colors">
+                    <div className="px-3.5 py-2.5 sm:px-4 sm:py-3 border border-[#D4A843]/22 bg-white/[0.04] rounded-2xl hover:border-[#D4A843]/50 transition-colors">
                       <span className={`block text-[11px] uppercase tracking-wider text-[#D4A843] font-bold mb-0.5 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
                         {labels.syllabus}
                       </span>
-                      <span className={`block text-[13.5px] text-[#FDFAF3] font-semibold leading-snug ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                      <span className={`block text-[13px] sm:text-[13.5px] text-[#FDFAF3] font-semibold leading-snug ${isRtl ? 'font-cairo' : 'font-dm'}`}>
                         {course.syllabus}
                       </span>
                     </div>
 
-                    <div className="px-4 py-3 border border-[#D4A843]/22 bg-white/[0.04] rounded-2xl hover:border-[#D4A843]/50 transition-colors">
+                    <div className="px-3.5 py-2.5 sm:px-4 sm:py-3 border border-[#D4A843]/22 bg-white/[0.04] rounded-2xl hover:border-[#D4A843]/50 transition-colors">
                       <span className={`block text-[11px] uppercase tracking-wider text-[#D4A843] font-bold mb-0.5 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
                         {labels.delivery}
                       </span>
-                      <span className={`block text-[13.5px] text-[#FDFAF3] font-semibold leading-snug ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                      <span className={`block text-[13px] sm:text-[13.5px] text-[#FDFAF3] font-semibold leading-snug ${isRtl ? 'font-cairo' : 'font-dm'}`}>
                         {labels.deliveryVal}
                       </span>
                     </div>
                   </div>
                 </MotionItem>
 
-                {/* Primary Hero Actions */}
+                {/* Primary Hero Actions: Full-width stacked on mobile, inline on desktop */}
                 <MotionItem>
-                  <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <div className="flex flex-col lg:flex-row lg:flex-wrap items-stretch lg:items-center gap-3 pt-2">
                     <Link
                       href={courseBookingHref}
-                      className={`btn-gold pf-control rounded-full uppercase tracking-wider font-bold hover:scale-[1.03] active:scale-[0.97] transition-all duration-300 ${
+                      className={`btn-gold pf-control w-full lg:w-auto justify-center max-w-full whitespace-normal text-center rounded-full uppercase tracking-wider font-bold hover:scale-[1.03] active:scale-[0.97] transition-all duration-300 ${
                         isRtl ? 'font-cairo' : 'font-dm'
                       }`}
                     >
                       <CalendarCheckSvg className="w-4 h-4 text-[#091521] shrink-0" />
-                      <span>{labels.heroCta}</span>
+                      <span>{foundation?.action ?? labels.heroCta}</span>
                       {isRtl ? <ArrowLeft size={15} aria-hidden="true" /> : <ArrowRight size={15} aria-hidden="true" />}
                     </Link>
 
                     <Link
                       href={localePath(loc, '/contact')}
-                      className={`pf-control rounded-full border border-[#D4A843]/45 bg-white/[0.06] text-[#FDFAF3] hover:border-[#D4A843] hover:bg-[#D4A843]/15 font-semibold transition-all duration-300 ${
+                      className={`pf-control w-full lg:w-auto justify-center rounded-full border border-[#D4A843]/45 bg-white/[0.06] text-[#FDFAF3] hover:border-[#D4A843] hover:bg-[#D4A843]/15 font-semibold transition-all duration-300 ${
                         isRtl ? 'font-cairo' : 'font-dm'
                       }`}
                     >
@@ -550,33 +607,6 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
                   </div>
                 </MotionItem>
               </div>
-
-              {/* Right Column: Balanced Framed Manuscript Image */}
-              <MotionItem className="lg:col-span-5 w-full">
-                <div className="relative w-full h-[280px] sm:h-[330px] lg:h-[390px] rounded-[1.75rem] p-2.5 bg-gradient-to-br from-[#D4A843]/25 via-white/[0.06] to-transparent border border-[#D4A843]/30 shadow-[0_22px_54px_rgba(0,0,0,0.48)] group">
-                  <div className="relative w-full h-full rounded-[1.35rem] overflow-hidden bg-[#091521]">
-                    <Image
-                      src={heroImageSrc}
-                      alt={course.title}
-                      fill
-                      priority
-                      sizes="(max-width: 1024px) 92vw, 40vw"
-                      className="object-cover transition-transform duration-700 group-hover:scale-105 pointer-events-none"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#091521]/80 via-transparent to-transparent pointer-events-none" aria-hidden="true" />
-                    <div className="absolute right-4 bottom-4 rtl:right-auto rtl:left-4 w-11 h-11 opacity-80 pointer-events-none">
-                      <Image
-                        src="/logo-new.webp"
-                        alt=""
-                        aria-hidden="true"
-                        width={44}
-                        height={44}
-                        className="w-11 h-11 object-contain"
-                      />
-                    </div>
-                  </div>
-                </div>
-              </MotionItem>
             </div>
           </MotionStagger>
         </div>
@@ -647,10 +677,10 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
                   {/* Ornamental Ijaza Seal Box */}
                   <div className="border border-[#D4A843]/30 rounded-2xl p-4 bg-white/[0.04] backdrop-blur-md text-center">
                     <span className="block text-[11px] uppercase tracking-[0.16em] text-[#D4A843] font-bold font-dm mb-1">
-                      ACADEMY SANAD LICENSE
+                      {foundation?.seal ?? 'ACADEMY SANAD LICENSE'}
                     </span>
-                    <span dir="rtl" className="block text-[16px] font-amiri text-[#FDFAF3] font-bold">
-                      شهادة إجازة بالسند المتصل
+                    <span dir={foundation ? undefined : "rtl"} className="block text-[16px] font-amiri text-[#FDFAF3] font-bold">
+                      {foundation?.feedback ?? 'شهادة إجازة بالسند المتصل'}
                     </span>
                   </div>
 
@@ -659,7 +689,7 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
                       <Award size={15} aria-hidden="true" />
                     </div>
                     <span className={`text-[12px] text-[#F2ECD8]/90 font-semibold ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                      {isRtl ? 'مستند بالتلقي الشفهي المباشر' : loc === 'fr' ? 'Certifié par récitation orale directe' : 'Verified via Direct Oral Recitation'}
+                      {foundation?.deliveryVal ?? (isRtl ? 'مستند بالتلقي الشفهي المباشر' : loc === 'fr' ? 'Certifié par récitation orale directe' : 'Verified via Direct Oral Recitation')}
                     </span>
                   </div>
                 </div>
@@ -869,7 +899,7 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
                         <div className="relative h-44 w-full overflow-hidden bg-[#091521]">
                           <Image
                             src={relImageSrc}
-                            alt={rel.data.title}
+                            alt={rel.data.imageAlt || rel.data.title}
                             fill
                             sizes="(max-width: 768px) 92vw, (max-width: 1200px) 45vw, 30vw"
                             className="object-cover transition-transform duration-700 group-hover:scale-105 pointer-events-none"
@@ -979,12 +1009,12 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
                 <div className="flex flex-col sm:flex-row gap-3.5 justify-center pt-1">
                   <Link
                     href={courseBookingHref}
-                    className={`btn-gold pf-control rounded-full uppercase tracking-wider font-bold hover:scale-[1.03] active:scale-[0.97] transition-all duration-300 ${
+                    className={`btn-gold pf-control max-w-full whitespace-normal text-center rounded-full uppercase tracking-wider font-bold hover:scale-[1.03] active:scale-[0.97] transition-all duration-300 ${
                       isRtl ? 'font-cairo' : 'font-dm'
                     }`}
                   >
                     <CalendarCheckSvg className="w-4 h-4 text-[#091521] shrink-0" />
-                    <span>{labels.ctaBtn}</span>
+                    <span>{foundation?.action ?? labels.ctaBtn}</span>
                     {isRtl ? <ArrowLeft size={15} aria-hidden="true" /> : <ArrowRight size={15} aria-hidden="true" />}
                   </Link>
 
