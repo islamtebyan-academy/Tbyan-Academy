@@ -75,7 +75,7 @@
 .portal-kicker, .portal-link { color: var(--accent); font-weight: 600; font-size: .9375rem }
 .portal-heading h1 { font-family: var(--font-primary); font-size: clamp(1.7rem, 3vw, 2.3rem); font-weight: 700; line-height: 1.35; margin-top: .25rem }
 .portal-sub, .portal-person span, .portal-note { color: var(--muted); font-size: .875rem; font-weight: 500 }
-.portal-link, .portal-section-head h2, .portal-metrics a span, .portal-tools a, .portal-delete button {
+.portal-link, .portal-section-head h2, .portal-metrics a span, .portal-tools a {
   display: inline-flex; align-items: center; gap: .55rem;
 }
 .portal a.portal-link:hover { text-decoration: underline; text-underline-offset: 4px }
@@ -141,8 +141,28 @@ html:has(.portal dialog[open]) { overflow-y: hidden }
 .portal-edit, .portal-edit label { display: grid; gap: 1rem; min-width: 0; font-weight: 600 }
 .portal-edit label { gap: .375rem; font-size: .875rem }
 .portal-edit :is(select,input) { width: 100% }
-.portal-delete { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding-top: 1rem; margin-top: 1rem; border-top: 1px solid var(--line); color: var(--ruby) }
-.portal-delete button { font-weight: 600; min-height: 44px }
+.portal-file-actions { display: grid; grid-template-columns: 1.2fr 1fr; gap: .625rem }
+.portal-file-actions .portal-button, .portal-delete-actions .portal-button { gap: .4rem; padding-inline: .625rem }
+.portal-file-actions svg, .portal-delete svg { flex-shrink: 0 }
+.portal-file-content > .portal-error, .portal-delete { grid-column: 1 / -1 }
+.portal-delete {
+  display: flex; flex-wrap: wrap; gap: 1rem; align-items: center;
+  background: #fff3ee; border: 1px solid #efb3a7; border-inline-start: 4px solid var(--ruby);
+  border-radius: .875rem; padding: 1rem; scroll-margin-block: 5rem 1rem;
+}
+.portal-delete-message { display: flex; align-items: flex-start; gap: .75rem; flex: 1 1 17rem; color: #951526 }
+.portal-delete-message svg { margin-top: .2rem; color: var(--ruby) }
+.portal-delete-message h3 { font-size: 1rem; font-weight: 700; line-height: 1.6 }
+.portal-delete-message p { margin-top: .25rem; font-size: .9rem; line-height: 1.65; color: #632a24 }
+.portal-delete-actions { display: flex; gap: .625rem; margin-inline-start: auto }
+.portal-delete-actions .portal-button { padding-inline: 1rem }
+.portal .portal-delete-confirm { color: white; background: var(--ruby); border-color: var(--ruby) }
+.portal .portal-delete-confirm:not(:disabled):hover { background: #9e0c1c; border-color: #9e0c1c }
+@media (max-width: 30rem) {
+  .portal-delete-actions { width: 100% }
+  .portal-delete-actions .portal-button { flex: 1 1 auto; padding-inline: .5rem }
+  .portal-file-actions .portal-button { font-size: .85rem; padding-inline: .35rem }
+}
 @media(max-width: 63.99rem) {
   .portal-sidebar { display: none }
   .portal-main { margin-inline-start: 0 }

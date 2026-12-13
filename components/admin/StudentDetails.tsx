@@ -1,8 +1,8 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Mail, MessageCircle, X, Trash2, ChevronRight } from 'lucide-react';
+import { Mail, MessageCircle, X, Trash2, ChevronRight, TriangleAlert, Save } from 'lucide-react';
 import { deleteStudent, getStudent, updateStudentSubscription } from '@/app/actions/students';
 import { labels, label, translate, planName, timeLabels, schedulingNote } from '@/lib/portal';
 
@@ -11,6 +11,9 @@ export default function StudentDetails({ id, locale, onSaved, disabled }: {
 }) {
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
+  const deleteButton = useRef<HTMLButtonElement>(null);
+  const warning = useRef<HTMLElement>(null);
+  const warningId = useId();
   const request = useRef(0);
   const [record, setRecord] = useState<Awaited<ReturnType<typeof getStudent>>>(null);
   const [error, setError] = useState('');
@@ -22,6 +25,18 @@ export default function StudentDetails({ id, locale, onSaved, disabled }: {
   const failed = t('لم يُحفظ التغيير. ربما حدّث مشرف آخر الملف. افتحه مرة أخرى.', 'Change not saved. Another admin may have edited this record. Reopen it.', 'Modification non enregistrée. Rouvrez le dossier.');
   const close = t('إغلاق', 'Close', 'Fermer');
   const title = t('ملف الطالب', 'Student file', 'Dossier étudiant');
+
+  useEffect(() => {
+    if (!confirm) return;
+    warning.current?.querySelector('button')?.focus({ preventScroll: true });
+    warning.current?.scrollIntoView({ block: 'nearest' });
+  }, [confirm]);
+
+  function cancelDelete() {
+    setConfirm(false);
+    setError('');
+    requestAnimationFrame(() => deleteButton.current?.focus());
+  }
 
   async function open() {
     const current = ++request.current;
@@ -46,7 +61,7 @@ export default function StudentDetails({ id, locale, onSaved, disabled }: {
     setError('');
     const ok = await (values ? updateStudentSubscription({ ...version, ...values }) : deleteStudent(version)).catch(() => false);
     setBusy(false);
-    if (!ok) return setError(failed);
+    if (!ok) return setError(form ? failed : t('تعذّر حذف السجل. أعد فتح الملف وحاول مرة أخرى.', 'Could not delete the record. Reopen the file and try again.', 'Suppression impossible. Rouvrez le dossier et réessayez.'));
     dialog.current?.close();
     if (onSaved) onSaved(form ? t('تم حفظ التعديلات.', 'Changes saved.', 'Modifications enregistrées.') : t('تم حذف السجل.', 'Record removed.', 'Dossier supprimé.'));
     else router.refresh();
@@ -61,7 +76,10 @@ export default function StudentDetails({ id, locale, onSaved, disabled }: {
       <button className="portal-button portal-open" type="button" disabled={disabled} onClick={open} aria-haspopup="dialog">
         {t('فتح الملف','Open file','Ouvrir')}<ChevronRight size={15} className="rtl:rotate-180" />
       </button>
-      <dialog ref={dialog} className="portal-file" aria-label={title} onCancel={e => { if (busy) e.preventDefault(); }}
+      <dialog ref={dialog} className="portal-file" aria-label={title} onCancel={e => {
+        if (busy || confirm) e.preventDefault();
+        if (confirm && !busy) cancelDelete();
+      }}
         onClose={() => { request.current++; setRecord(null); setConfirm(false); setError(''); }}>
         <div className="portal-section-head">
           <h2>{title}</h2>
@@ -99,17 +117,37 @@ export default function StudentDetails({ id, locale, onSaved, disabled }: {
                 <label>{t('البدء','Start','Début')}<input type="date" lang="en-GB" dir="ltr" name="startsAt" defaultValue={record.subscription_starts_at?.slice(0,10) || ''}/></label>
                 <label>{t('الانتهاء','End','Fin')}<input type="date" lang="en-GB" dir="ltr" name="endsAt" defaultValue={record.subscription_ends_at?.slice(0,10) || ''}/></label>
               </div>
-              <button className="portal-button primary" type="submit">{busy ? t('جارٍ الحفظ…','Saving…','Enregistrement…') : t('حفظ التعديلات','Save changes','Enregistrer')}</button>
+              <div className="portal-file-actions">
+                <button className="portal-button primary" type="submit">
+                  <Save size={17} aria-hidden="true"/>
+                  {busy && !confirm ? t('جارٍ الحفظ…','Saving…','Enregistrement…') : t('حفظ التعديلات','Save changes','Enregistrer')}
+                </button>
+                <button ref={deleteButton} className="portal-button danger" type="button"
+                  aria-expanded={confirm} aria-controls={confirm ? warningId : undefined}
+                  onClick={() => { setError(''); setConfirm(true); }}>
+                  <Trash2 size={17} aria-hidden="true"/>{t('حذف السجل','Delete record','Supprimer')}
+                </button>
+              </div>
             </fieldset>
-            <div className="portal-delete">
-              {confirm ? <>
-                <p>{t('حذف السجل نهائيًا؟ لا يمكن التراجع.', 'Permanently delete this record? This cannot be undone.', 'Suppression définitive et irréversible ?')}</p>
-                <button type="button" disabled={busy} onClick={() => setConfirm(false)}>{t('إلغاء','Cancel','Annuler')}</button>
-                <button type="button" disabled={busy} onClick={() => void save()}>{t('تأكيد الحذف','Confirm deletion','Confirmer')}</button>
-              </> : <button type="button" disabled={busy} onClick={() => setConfirm(true)}><Trash2 size={16}/>{t('حذف السجل','Delete record','Supprimer')}</button>}
-            </div>
-            {error && <p className="portal-error" role="alert">{error}</p>}
           </form>
+          {confirm && <section ref={warning} id={warningId} className="portal-delete"
+            role="group" aria-labelledby={warningId + '-title'} aria-describedby={warningId + '-note'}>
+            <div className="portal-delete-message">
+              <TriangleAlert size={22} aria-hidden="true"/>
+              <div>
+                <h3 id={warningId + '-title'}>{t('هل تريد حذف سجل الطالب؟', 'Delete this student record?', 'Supprimer ce dossier étudiant ?')}</h3>
+                <p id={warningId + '-note'}>{t('سيُحذف السجل نهائيًا، ولن تتمكن من استعادته.', 'This will permanently delete the record. You can’t undo this action.', 'Le dossier sera supprimé définitivement. Cette action est irréversible.')}</p>
+              </div>
+            </div>
+            <div className="portal-delete-actions">
+              <button type="button" className="portal-button" disabled={busy} onClick={cancelDelete}>{t('إلغاء','Cancel','Annuler')}</button>
+              <button type="button" className="portal-button portal-delete-confirm" disabled={busy} onClick={() => void save()}>
+                <Trash2 size={16} aria-hidden="true"/>
+                {busy ? t('جارٍ الحذف…','Deleting…','Suppression…') : t('تأكيد الحذف','Confirm deletion','Confirmer')}
+              </button>
+            </div>
+          </section>}
+          {error && <p className="portal-error" role="alert">{error}</p>}
         </div> : <p className="portal-empty" role="status">{error || t('جارٍ فتح الملف…','Loading…','Chargement…')}</p>}
       </dialog>
     </>
