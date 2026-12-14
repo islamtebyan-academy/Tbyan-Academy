@@ -82,7 +82,7 @@ export default async function BookPage({ params }: { params: Promise<{ locale: s
           >
             {t('subtitle')}
           </p>
-        </div
+        </div>
 
         <Suspense fallback={<BookPageFallback />}>
           <BookPageLoader tuition={tuition} />
