@@ -1,10 +1,9 @@
-import { redirect } from 'next/navigation';
+import { ProgramsCatalog, programsMetadata, type ProgramsProps } from '../catalog';
 
-interface RedirectProps {
-  params: Promise<{ locale: string }>;
+export function generateMetadata(props: ProgramsProps) {
+  return programsMetadata(props, 'quran');
 }
 
-export default async function QuranRedirectPage({ params }: RedirectProps) {
-  const { locale } = await params;
-  redirect(`/${locale}/programs?track=quran`);
+export default function QuranPage(props: ProgramsProps) {
+  return <ProgramsCatalog {...props} fixedTrack="quran" />;
 }

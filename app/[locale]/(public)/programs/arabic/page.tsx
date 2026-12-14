@@ -1,11 +1,9 @@
-import { redirect } from 'next/navigation';
-import { localePath, normalizeLocale } from '@/lib/seo';
+import { ProgramsCatalog, programsMetadata, type ProgramsProps } from '../catalog';
 
-interface RedirectProps {
-  params: Promise<{ locale: string }>;
+export function generateMetadata(props: ProgramsProps) {
+  return programsMetadata(props, 'arabic');
 }
 
-export default async function ArabicRedirectPage({ params }: RedirectProps) {
-  const { locale } = await params;
-  redirect(localePath(normalizeLocale(locale), '/programs?track=arabic'));
+export default function ArabicPage(props: ProgramsProps) {
+  return <ProgramsCatalog {...props} fixedTrack="arabic" />;
 }

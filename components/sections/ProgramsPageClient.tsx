@@ -17,6 +17,8 @@ import { QURAN_COURSE_ORDER, isCombinedCourse, isQuranFoundation, quranCourse } 
 import { ARABIC_COURSE_ORDER, isArabicFoundation, arabicCourse } from '@/lib/arabic-courses';
 import { ISLAMIC_COURSE_ORDER, isIslamicFoundation, islamicCourse } from '@/lib/islamic-courses';
 import { localePath } from '@/lib/seo';
+import { buildCourseBookingHref, getBookingTrackForSlug } from '@/lib/course-routing';
+import { buildCourseItemListNode, serializeJsonLd } from '@/lib/schema';
 import { resolveOptimizedImage } from '@/lib/images';
 
 const fadeInUp: Variants = {
@@ -69,7 +71,6 @@ const COURSE_SLUG_MAP: Record<string, string> = {
   // Arabic Arabic
   'النحو والصرف العربي': 'arabic-grammar',
   'الأدب والبلاغة والبيان': 'arabic-literature',
-  'متن ألفية ابن مالك في النحو والصرف': 'alfiya-ibn-malik',
   'فقه اللغة وأسرار العربية': 'arabic-philology',
   'علم العروض والقوافي وموسيقى الشعر': 'arabic-metrics',
   'الإنشاء والخطابة والكتابة الأدبية': 'creative-writing',
@@ -77,7 +78,6 @@ const COURSE_SLUG_MAP: Record<string, string> = {
   // Arabic French
   'Syntaxe & Morphologie Arabes': 'arabic-grammar',
   'Littérature, Rhétorique & Éloquence': 'arabic-literature',
-  "L'Alfiya d'Ibn Malik en Syntaxe & Conjugaison": 'alfiya-ibn-malik',
   'Philologie Arabe & Sémantique': 'arabic-philology',
   'Métrique (Arud) & Poésie Classique': 'arabic-metrics',
   'Rédaction Littéraire & Art Oratoire': 'creative-writing',
@@ -85,7 +85,6 @@ const COURSE_SLUG_MAP: Record<string, string> = {
   // Arabic English
   'Arabic Grammar & Morphology': 'arabic-grammar',
   'Literature, Rhetoric & Eloquence': 'arabic-literature',
-  "Ibn Malik's Alfiya (Advanced Grammar)": 'alfiya-ibn-malik',
   'Arabic Philology & Semantics': 'arabic-philology',
   'Arabic Metrics (Arud) & Poetics': 'arabic-metrics',
   'Eloquent Prose & Creative Writing': 'creative-writing',
@@ -350,6 +349,7 @@ const ACADEMIC_DATABASE: Record<string, Record<string, TrackData>> = {
         {
           image: '/images/article_grammar.png',
           iconName: 'Award',
+          slug: 'alfiya-ibn-malik',
           title: 'متن ألفية ابن مالك في النحو والصرف',
           tagline: 'تاج العلوم اللغوية والنحوية',
           desc: 'شرح ألفية ابن مالك في النحو والصرف وتدريب الطالب على إعراب الشواهد الشعرية والقرآنية المتقدمة لتمكين الملكة اللغوية والتأصيل النحوي.',
@@ -665,6 +665,7 @@ const ACADEMIC_DATABASE: Record<string, Record<string, TrackData>> = {
         {
           image: '/images/article_grammar.png',
           iconName: 'Award',
+          slug: 'alfiya-ibn-malik',
           title: 'L\'Alfiyyah d\'Ibn Malik',
           tagline: 'Le Sommet de la Syntaxe Arabe',
           desc: 'Étude approfondie du célèbre poème de 1000 vers résumant les règles de grammaire et de morphologie pour les étudiants avancés.',
@@ -980,6 +981,7 @@ const ACADEMIC_DATABASE: Record<string, Record<string, TrackData>> = {
         {
           image: '/images/article_grammar.png',
           iconName: 'Award',
+          slug: 'alfiya-ibn-malik',
           title: 'Ibn Malik\'s Alfiyyah in Grammar',
           tagline: 'The Pinnacle of Arabic Grammar',
           desc: 'In-depth study of the legendary 1,000-line poem on syntax and morphology, training students to parse advanced Arabic structures.',
@@ -1262,17 +1264,25 @@ const getTrackTitle = (track: string, locale: string): string => {
 
 interface ProgramsPageProps {
   initialTrack: string;
+  landing?: { title: string; description: string };
   dbCourses: DbCourse[];
   campaign: string;
 }
 
-export default function ProgramsPageClient({ initialTrack, dbCourses, campaign }: ProgramsPageProps) {
+export default function ProgramsPageClient({ initialTrack, landing, dbCourses, campaign }: ProgramsPageProps) {
   const locale = useLocale();
   const isRtl = locale === 'ar';
   const [selectedTrack, setSelectedTrack] = useState(initialTrack);
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
-  const topic = selectedTrack === 'kids' ? 'quran' : selectedTrack;
-  const bookingHref = localePath(locale, `/book?topic=${topic}${campaign ? `&${campaign}` : ''}`);
+  const topic = selectedTrack === 'arabic' || selectedTrack === 'islamic' ? selectedTrack : 'quran';
+  function localLink(path: string) {
+    const suffix = campaign ? (path.includes('?') ? '&' : '?') + campaign : '';
+    return localePath(locale, path + suffix);
+  }
+  const bookingHref = localLink(`/book?topic=${topic}`);
+  function courseBookingHref(slug: string, title: string) {
+    return localLink(buildCourseBookingHref({ slug, title, track: getBookingTrackForSlug(slug) ?? topic }));
+  }
 
   // Program-specific FAQs (concise 1-line triggers for fluid control metrics)
   const faqs = useMemo<FAQItem[]>(() => {
@@ -1319,7 +1329,9 @@ export default function ProgramsPageClient({ initialTrack, dbCourses, campaign }
         btnContact: 'تواصل معنا',
         btnBlog: 'المقالات',
         btnBook: 'التفاصيل',
+        allPrograms: 'كل البرامج',
         btnTrackBook: 'احجز تقييم مجاني',
+        btnCourseBook: 'احجز تقييم مجاني',
         ctaTitle: 'ابدأ رحلة التلقي اليوم',
         ctaDesc: 'اختر مسارك الأكاديمي وحدد أوقاتك المفضلة وابدأ رحلتك الفردية مع علماء الأزهر الشريف.',
         levelsHeader: 'المستويات الأربعة',
@@ -1349,7 +1361,9 @@ export default function ProgramsPageClient({ initialTrack, dbCourses, campaign }
         btnContact: 'Contacter',
         btnBlog: 'Articles',
         btnBook: 'Détails',
-        btnTrackBook: 'Essai Gratuit',
+        allPrograms: 'Tous les programmes',
+        btnTrackBook: landing ? 'Réserver un bilan gratuit' : 'Essai Gratuit',
+        btnCourseBook: 'Bilan gratuit',
         ctaTitle: 'Démarrez Vos Études',
         ctaDesc: 'Choisissez votre parcours, définissez vos horaires et commencez vos cours particuliers avec des savants d\'Al-Azhar.',
         levelsHeader: 'Les 4 Niveaux',
@@ -1378,7 +1392,9 @@ export default function ProgramsPageClient({ initialTrack, dbCourses, campaign }
       btnContact: 'Contact Us',
       btnBlog: 'Articles',
       btnBook: 'Details',
-      btnTrackBook: 'Book Free Trial',
+      allPrograms: 'All programs',
+      btnTrackBook: landing ? 'Book a free assessment' : 'Book Free Trial',
+      btnCourseBook: 'Free assessment',
       ctaTitle: 'Begin Traditional Study',
       ctaDesc: 'Choose your academic path, select your preferred hours, and start private study with Al-Azhar graduate scholars.',
       levelsHeader: 'Four Developmental Levels',
@@ -1396,7 +1412,7 @@ export default function ProgramsPageClient({ initialTrack, dbCourses, campaign }
         kids: 'Youth & Kids',
       },
     };
-  }, [locale]);
+  }, [locale, landing]);
 
   const activeTrackData = useMemo(() => {
     const staticTrack = ACADEMIC_DATABASE[locale]?.[selectedTrack] || ACADEMIC_DATABASE.en[selectedTrack];
@@ -1461,77 +1477,165 @@ export default function ProgramsPageClient({ initialTrack, dbCourses, campaign }
 
   if (!activeTrackData) return null;
 
-  return (
-    <article className="min-h-screen bg-ivory text-midnight overflow-x-clip">
-      {/* ── SECTION 1: HERO HEADER (DARK WITH PARALLAX PHOTOGRAPHY & MOTION) ── */}
-      <section className="relative min-h-[82vh] bg-[#091521] flex flex-col justify-center pt-32 pb-20 overflow-hidden border-b border-gold-hi/25">
-        <ParallaxBackground src="/images/about-us-bg.webp" className="md:bg-[length:100%_100%]" />
-
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0b162c]/82 via-[#0e1d3a]/68 to-[#091521]/92 pointer-events-none z-0" aria-hidden="true" />
-        <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:120px_120px] opacity-[0.04] filter invert pointer-events-none z-0" aria-hidden="true" />
-        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[420px] h-[280px] rounded-full bg-[#D4A843]/[0.09] blur-[120px] animate-soft-pulse pointer-events-none z-0" aria-hidden="true" />
-
-        <div
-          className="pf-wrap relative z-10 text-center flex flex-col justify-center items-center"
-        >
-          <span className={`inline-block pf-type-micro uppercase tracking-[0.2em] text-[#D4A843] font-bold mb-4 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-            {labels.tag}
+  const overview = (
+    <>
+      {/* Part A: Track Overview Description Card */}
+      <div
+        className="bg-white border border-gold-muted/20 rounded-3xl p-6 lg:p-8 shadow-sm relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
+      >
+        <div>
+          <span className={`inline-block pf-type-micro uppercase tracking-widest text-[#7A5C12] font-bold mb-2 pb-1 border-b border-gold-muted/25 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+            {cleanArabic(activeTrackData.subtitle)}
           </span>
-
-          <h1 className={`pf-type-h1 text-parchment max-w-3xl mx-auto mb-5 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
-            {labels.title}
-          </h1>
-
-          <div className="flex flex-col items-center justify-center my-4 max-w-2xl">
-            <div className="h-[1px] w-24 bg-gradient-to-r from-transparent via-gold-hi to-transparent mb-4" aria-hidden="true" />
-            <div dir="rtl" className="text-[#D4A843] font-amiri pf-type-h3 mb-2 select-none font-bold">
-              ﴿اقرأ باسم ربك الذي خلق﴾
-            </div>
-            <span className="pf-type-caption text-parchment uppercase tracking-wider font-semibold">
-              {isRtl ? 'سورة العلق: 1' : 'Surah Al-Alaq: 1'}
-            </span>
-            <div className="h-[1px] w-24 bg-gradient-to-r from-transparent via-gold-hi to-transparent mt-4" aria-hidden="true" />
-          </div>
-
-          <p className={`text-[15px] md:text-[16px] leading-relaxed max-w-2xl mx-auto text-parchment/90 mt-4 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-            {labels.subtitle}
+          <h2 className={`pf-type-h2 text-midnight font-bold mb-3 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
+            {cleanArabic(activeTrackData.title)}
+          </h2>
+          <p className={`pf-type-caption md:text-[15px] leading-relaxed pf-measure text-[#3A332A] ${isRtl ? 'font-noto' : 'font-lora'}`}>
+            {cleanArabic(activeTrackData.desc)}
           </p>
         </div>
-
-        <div className="absolute bottom-0 left-0 right-0 h-[2px] overflow-hidden pointer-events-none" aria-hidden="true">
-          <div className="w-full h-full bg-gradient-to-r from-transparent via-gold-hi/55 via-white/75 via-gold-hi/55 to-transparent bg-[length:200%_100%] animate-gold-shimmer" />
+        <div className="shrink-0 w-full md:w-auto">
+          <Link
+            href={bookingHref}
+            className={`btn-gold pf-control rounded-full uppercase tracking-wider font-bold w-full md:w-auto hover:scale-[1.03] transition-transform ${isRtl ? 'font-cairo' : 'font-dm'}`}
+          >
+            {labels.btnTrackBook}
+          </Link>
         </div>
-      </section>
+      </div>
+
+      {/* Part B: Timeline of Academic Levels (2x2 for comfortable prose measure) */}
+      <div>
+        <div className="flex items-center gap-3 mb-8 border-b border-gold-muted/20 pb-4">
+          <Layers className="w-5 h-5 text-[#7A5C12]" aria-hidden="true" />
+          <h2 className={`pf-type-h2 text-midnight font-bold ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
+            {labels.levelsHeader}
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+          {activeTrackData.levels.map((level) => (
+            <div
+              key={level.num}
+              className="bg-white border border-gold-muted/20 rounded-2xl p-5 shadow-sm hover:shadow-md hover:border-gold/45 hover:-translate-y-1 transition-all duration-300 group text-start relative"
+            >
+              <span className="absolute top-5 right-5 rtl:right-auto rtl:left-5 font-cormorant pf-type-h2 font-bold text-[#7A5C12]">
+                {level.num}
+              </span>
+              <div className="w-9 h-9 rounded-full bg-ivory border border-gold-muted/20 flex items-center justify-center mb-3.5">
+                <Award className="w-4 h-4 text-[#7A5C12]" aria-hidden="true" />
+              </div>
+              <h3 className={`pf-type-h3 text-midnight font-bold mb-1.5 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                {compactHeading(level.title, 24)}
+              </h3>
+              <p className={`pf-type-caption pf-measure text-[#3A332A] ${isRtl ? 'font-noto' : 'font-lora'}`}>
+                {cleanArabic(level.desc)}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+
+  return (
+    <article className="min-h-screen bg-ivory text-midnight overflow-x-clip">
+      {landing ? (
+        <section className="relative overflow-hidden border-b border-gold-hi/30 bg-gradient-to-br from-[#122038] to-[#091521] pt-24 pb-8 md:pt-32 md:pb-12 text-parchment text-center">
+          <script type="application/ld+json" dangerouslySetInnerHTML={{
+            __html: serializeJsonLd(buildCourseItemListNode(locale, activeTrackData.courses.map(course => ({
+              name: course.title, description: course.desc, route: `/programs/${course.slug}`,
+            })))).replace(/</g, '\\u003c'),
+          }} />
+          <div aria-hidden="true" className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:100px_100px] invert opacity-[0.05] pointer-events-none" />
+          <div className="pf-wrap relative">
+            <Link href={localLink('/programs')} className={`inline-flex items-center gap-2 pf-type-caption text-gold-hi hover:underline ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+              {isRtl ? <ArrowRight size={15} aria-hidden="true" /> : <ArrowLeft size={15} aria-hidden="true" />}
+              {labels.allPrograms}
+            </Link>
+            <h1 className={`pf-type-h1 mt-2 mb-3 text-balance ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
+              {landing.title}
+            </h1>
+            <p className={`pf-type-caption max-w-xl mx-auto text-parchment/90 text-balance ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+              {landing.description}
+            </p>
+            <Link href={bookingHref} prefetch={false} className={`btn-gold pf-control rounded-full mt-5 min-h-11! px-6! hover:scale-[1.03] ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+              {labels.btnTrackBook}
+              {isRtl ? <ArrowLeft size={16} aria-hidden="true" /> : <ArrowRight size={16} aria-hidden="true" />}
+            </Link>
+          </div>
+        </section>
+      ) : (
+        <section className="relative min-h-[82vh] bg-[#091521] flex flex-col justify-center pt-32 pb-20 overflow-hidden border-b border-gold-hi/25">
+          <ParallaxBackground src="/images/about-us-bg.webp" className="md:bg-[length:100%_100%]" />
+
+          <div className="absolute inset-0 bg-gradient-to-b from-[#0b162c]/82 via-[#0e1d3a]/68 to-[#091521]/92 pointer-events-none z-0" aria-hidden="true" />
+          <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:120px_120px] opacity-[0.04] filter invert pointer-events-none z-0" aria-hidden="true" />
+          <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[420px] h-[280px] rounded-full bg-[#D4A843]/[0.09] blur-[120px] animate-soft-pulse pointer-events-none z-0" aria-hidden="true" />
+
+          <div
+            className="pf-wrap relative z-10 text-center flex flex-col justify-center items-center"
+          >
+            <span className={`inline-block pf-type-micro uppercase tracking-[0.2em] text-[#D4A843] font-bold mb-4 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+              {labels.tag}
+            </span>
+
+            <h1 className={`pf-type-h1 text-parchment max-w-3xl mx-auto mb-5 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
+              {labels.title}
+            </h1>
+
+            <div className="flex flex-col items-center justify-center my-4 max-w-2xl">
+              <div className="h-[1px] w-24 bg-gradient-to-r from-transparent via-gold-hi to-transparent mb-4" aria-hidden="true" />
+              <div dir="rtl" className="text-[#D4A843] font-amiri pf-type-h3 mb-2 select-none font-bold">
+                ﴿اقرأ باسم ربك الذي خلق﴾
+              </div>
+              <span className="pf-type-caption text-parchment uppercase tracking-wider font-semibold">
+                {isRtl ? 'سورة العلق: 1' : 'Surah Al-Alaq: 1'}
+              </span>
+              <div className="h-[1px] w-24 bg-gradient-to-r from-transparent via-gold-hi to-transparent mt-4" aria-hidden="true" />
+            </div>
+
+            <p className={`text-[15px] md:text-[16px] leading-relaxed max-w-2xl mx-auto text-parchment/90 mt-4 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+              {labels.subtitle}
+            </p>
+          </div>
+
+          <div className="absolute bottom-0 left-0 right-0 h-[2px] overflow-hidden pointer-events-none" aria-hidden="true">
+            <div className="w-full h-full bg-gradient-to-r from-transparent via-gold-hi/55 via-white/75 via-gold-hi/55 to-transparent bg-[length:200%_100%] animate-gold-shimmer" />
+          </div>
+        </section>
+      )}
 
       {/* ── SECTION 2: INTERACTIVE PROGRAMS SWITCHER & VIEW ── */}
-      <section id="programs-catalog-section" className="bg-[#FDFAF3] py-16 lg:py-20 relative z-10 border-b border-gold-muted/15">
+      <section id="programs-catalog-section" className={`bg-[#FDFAF3] relative z-10 border-b border-gold-muted/15 ${landing ? 'pt-7 pb-16 lg:pt-10 lg:pb-20' : 'py-16 lg:py-20'}`}>
         <div className="pf-wrap">
-          {/* Switcher Tabs */}
-          <div
-            className="flex flex-wrap items-center justify-center gap-3 mb-12"
-            role="tablist"
-            aria-label={labels.tag}
-          >
-            {Object.entries(labels.tabs).map(([key, name]) => {
-              const isActive = selectedTrack === key;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => setSelectedTrack(key)}
-                  className={`pf-control rounded-full uppercase tracking-wider transition-all duration-300 cursor-pointer ${
-                    isActive
-                      ? 'bg-[#091521] text-parchment border border-[#091521] shadow-md'
-                      : 'bg-white text-[#3A332A] border border-gold-muted/25 hover:border-gold hover:text-midnight shadow-sm'
-                  } ${isRtl ? 'font-cairo' : 'font-dm'}`}
-                >
-                  {name}
-                </button>
-              );
-            })}
-          </div>
+          {!landing && (
+            <div
+              className="flex flex-wrap items-center justify-center gap-3 mb-12"
+              role="tablist"
+              aria-label={labels.tag}
+            >
+              {Object.entries(labels.tabs).map(([key, name]) => {
+                const isActive = selectedTrack === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setSelectedTrack(key)}
+                    className={`pf-control rounded-full uppercase tracking-wider transition-all duration-300 cursor-pointer ${
+                      isActive
+                        ? 'bg-[#091521] text-parchment border border-[#091521] shadow-md'
+                        : 'bg-white text-[#3A332A] border border-gold-muted/25 hover:border-gold hover:text-midnight shadow-sm'
+                    } ${isRtl ? 'font-cairo' : 'font-dm'}`}
+                  >
+                    {name}
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           {/* Active Program Dashboard Container */}
           <AnimatePresence initial={false} mode="wait">
@@ -1543,66 +1647,11 @@ export default function ProgramsPageClient({ initialTrack, dbCourses, campaign }
             transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
             className="space-y-16 text-start"
           >
-            {/* Part A: Track Overview Description Card */}
-            <div
-              className="bg-white border border-gold-muted/20 rounded-3xl p-6 lg:p-8 shadow-sm relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
-            >
-              <div>
-                <span className={`inline-block pf-type-micro uppercase tracking-widest text-[#7A5C12] font-bold mb-2 pb-1 border-b border-gold-muted/25 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                  {cleanArabic(activeTrackData.subtitle)}
-                </span>
-                <h2 className={`pf-type-h2 text-midnight font-bold mb-3 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
-                  {cleanArabic(activeTrackData.title)}
-                </h2>
-                <p className={`pf-type-caption md:text-[15px] leading-relaxed pf-measure text-[#3A332A] ${isRtl ? 'font-noto' : 'font-lora'}`}>
-                  {cleanArabic(activeTrackData.desc)}
-                </p>
-              </div>
-              <div className="shrink-0 w-full md:w-auto">
-                <Link
-                  href={bookingHref}
-                  className={`btn-gold pf-control rounded-full uppercase tracking-wider font-bold w-full md:w-auto hover:scale-[1.03] transition-transform ${isRtl ? 'font-cairo' : 'font-dm'}`}
-                >
-                  {labels.btnTrackBook}
-                </Link>
-              </div>
-            </div>
-
-            {/* Part B: Timeline of Academic Levels (2x2 for comfortable prose measure) */}
-            <div>
-              <div className="flex items-center gap-3 mb-8 border-b border-gold-muted/20 pb-4">
-                <Layers className="w-5 h-5 text-[#7A5C12]" aria-hidden="true" />
-                <h2 className={`pf-type-h2 text-midnight font-bold ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
-                  {labels.levelsHeader}
-                </h2>
-              </div>
-
-              <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-                {activeTrackData.levels.map((level) => (
-                  <div
-                    key={level.num}
-                    className="bg-white border border-gold-muted/20 rounded-2xl p-5 shadow-sm hover:shadow-md hover:border-gold/45 hover:-translate-y-1 transition-all duration-300 group text-start relative"
-                  >
-                    <span className="absolute top-5 right-5 rtl:right-auto rtl:left-5 font-cormorant pf-type-h2 font-bold text-[#7A5C12]">
-                      {level.num}
-                    </span>
-                    <div className="w-9 h-9 rounded-full bg-ivory border border-gold-muted/20 flex items-center justify-center mb-3.5">
-                      <Award className="w-4 h-4 text-[#7A5C12]" aria-hidden="true" />
-                    </div>
-                    <h3 className={`pf-type-h3 text-midnight font-bold mb-1.5 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                      {compactHeading(level.title, 24)}
-                    </h3>
-                    <p className={`pf-type-caption pf-measure text-[#3A332A] ${isRtl ? 'font-noto' : 'font-lora'}`}>
-                      {cleanArabic(level.desc)}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
+            {!landing && overview}
 
             {/* Part C: Offered Courses & Study Programs (Preserved 3-column luxury grid) */}
             <div>
-              <div className="flex items-center gap-3 mb-8 border-b border-gold-muted/20 pb-4">
+              <div className={`flex items-center gap-3 border-b border-gold-muted/20 ${landing ? 'mb-5 pb-3' : 'mb-8 pb-4'}`}>
                 <BookOpen className="w-5 h-5 text-[#7A5C12]" aria-hidden="true" />
                 <h2 className={`pf-type-h2 text-midnight font-bold ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
                   {labels.coursesHeader}
@@ -1622,6 +1671,7 @@ export default function ProgramsPageClient({ initialTrack, dbCourses, campaign }
                       <div className="relative h-48 w-full overflow-hidden rounded-t-[1.4rem] bg-[#091521]">
                         <Image
                           src={resolveOptimizedImage(course.image)}
+                          preload={Boolean(landing && idx === 0)}
                           alt={course.imageAlt || cleanArabic(course.title)}
                           width={640}
                           height={384}
@@ -1682,9 +1732,9 @@ export default function ProgramsPageClient({ initialTrack, dbCourses, campaign }
                       </div>
                     </div>
 
-                    <div className="px-5 pb-5 flex items-center justify-between gap-4">
+                    <div className={`px-5 pb-5 flex items-center justify-between ${landing ? 'flex-wrap gap-2' : 'gap-4'}`}>
                       <Link
-                        href={localePath(locale, `/programs/${course.slug}${campaign ? `?${campaign}` : ''}`)}
+                        href={localLink(`/programs/${course.slug}`)}
                         className={`pf-control whitespace-nowrap rounded-full border border-gold-muted/30 bg-[#FDFAF3] text-midnight hover:border-gold hover:text-[#7A5C12] transition-all duration-300 ${isRtl ? 'font-cairo' : 'font-dm'}`}
                       >
                         <span>{labels.btnBook}</span>
@@ -1695,21 +1745,34 @@ export default function ProgramsPageClient({ initialTrack, dbCourses, campaign }
                         )}
                       </Link>
 
-                      <div className="hidden xl:flex w-10 h-10 items-center justify-center select-none pointer-events-none shrink-0">
-                        <Image
-                          src="/logo-new.webp"
-                          alt=""
-                          aria-hidden="true"
-                          width={40}
-                          height={40}
-                          className="object-contain opacity-80 group-hover:opacity-100 transition-opacity duration-500"
-                        />
-                      </div>
+                      {landing ? (
+                        <Link
+                          href={courseBookingHref(course.slug, course.title)}
+                          prefetch={false}
+                          aria-label={`${labels.btnTrackBook} — ${cleanArabic(course.title)}`}
+                          className={`btn-gold pf-control rounded-full min-h-11! grow sm:grow-0 ${isRtl ? 'font-cairo' : 'font-dm'}`}
+                        >
+                          {labels.btnCourseBook}
+                        </Link>
+                      ) : (
+                        <div className="hidden xl:flex w-10 h-10 items-center justify-center select-none pointer-events-none shrink-0">
+                          <Image
+                            src="/logo-new.webp"
+                            alt=""
+                            aria-hidden="true"
+                            width={40}
+                            height={40}
+                            className="object-contain opacity-80 group-hover:opacity-100 transition-opacity duration-500"
+                          />
+                        </div>
+                      )}
                     </div>
                   </div>
                 ))}
               </div>
             </div>
+
+            {landing && overview}
 
             {/* Part D: Prescribed Books & Primers */}
             <motion.div
