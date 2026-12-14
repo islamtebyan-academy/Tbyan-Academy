@@ -1,6 +1,7 @@
 import { quranCourse } from '@/lib/quran-courses';
 import { arabicCourse } from '@/lib/arabic-courses';
 import { islamicCourse } from '@/lib/islamic-courses';
+import { EXTRA_COURSES_BY_LOCALE } from '@/lib/extra-courses';
 
 export interface CourseDetailProps {
   params: Promise<{ locale: string; slug: string }>;
@@ -33,25 +34,8 @@ export interface CourseDbItem {
 }
 
 export const getStaticSlug = (slug: string): string => {
-  const mapping: Record<string, string> = {
-    // Arabic track mappings
-    'arabic-philology': 'arabic-grammar',
-    'arabic-metrics': 'arabic-literature',
-    'creative-writing': 'arabic-literature',
-
-    // Shariah track mappings
-    'hadith-sciences': 'principles-of-fiqh',
-    'seerah': 'islamic-creed',
-
-    // Kids/Youth track mappings
-    'qaida-nuraniyyah': 'quran-reading',
-    'juz-amma': 'quran-memorization',
-    'kids-salah': 'islamic-fiqh',
-    'prophet-stories': 'quranic-sciences-tafsir',
-    'kids-adhkar': 'islamic-creed',
-    'kids-ethics': 'islamic-creed',
-  };
-  return mapping[slug] || slug;
+  if (slug === 'seerah') return 'prophetic-seerah';
+  return slug;
 };
 
 export const COURSES_DATABASE: Record<string, Record<string, CourseDbItem>> = {
@@ -599,7 +583,8 @@ export const COURSES_DATABASE: Record<string, Record<string, CourseDbItem>> = {
         { title: "الأدلة الشرعية المتفق عليها والمختلف فيها أصوليا", desc: "حجية القرآن والسنة وشروطهما، والإجماع، والقياس وأركانه وعلله، والمصالح المرسلة والاستصحاب." },
         { title: "الاجتهاد وشروطه وأحكام التقليد والإفتاء والتنازع", desc: "شروط مرتبة الاجتهاد، وأحكام المقلد والمجتهد، وآداب الفتوى وحل تعارض الأدلة والترجيح." }
       ]
-    }
+    },
+    ...EXTRA_COURSES_BY_LOCALE.ar
   },
   fr: {
     'quran-reading': {
@@ -935,6 +920,7 @@ export const COURSES_DATABASE: Record<string, Record<string, CourseDbItem>> = {
         { title: 'Écoles de Tafsir', desc: 'Présentation des méthodes exégétiques classiques.' },
       ],
     },
+    ...EXTRA_COURSES_BY_LOCALE.fr,
   },
   en: {
     'quran-reading': {
@@ -1480,6 +1466,7 @@ export const COURSES_DATABASE: Record<string, Record<string, CourseDbItem>> = {
         { title: "Agreed & Disputed Sources of Shariah", desc: "Analysing the Quran, Sunnah, consensus (Ijma'), legal analogy (Qiyas), and secondary proofs." },
         { title: "Ijtihad, Scholar Criteria & Fatwas", desc: "Reaching scholar independence (Ijtihad), rule following (Taqlid), and resolving contradictions." }
       ]
-    }
+    },
+    ...EXTRA_COURSES_BY_LOCALE.en
   }
 };

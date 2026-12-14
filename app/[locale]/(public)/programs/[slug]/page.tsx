@@ -1,11 +1,12 @@
 import { QURAN_COURSE_ORDER, isQuranFoundation, isCombinedCourse } from '@/lib/quran-courses';
 import { ARABIC_COURSE_ORDER, isArabicFoundation, type ArabicCourse } from '@/lib/arabic-courses';
 import { ISLAMIC_COURSE_ORDER, isIslamicFoundation, type IslamicCourse } from '@/lib/islamic-courses';
-import React from 'react';
+import { EXTRA_COURSE_SLUGS } from '@/lib/extra-courses';
+import React, { cache } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
 import { createStaticClient } from '@/lib/supabase/server';
 import {
@@ -34,6 +35,22 @@ import {
 
 export const revalidate = 600;
 
+const REDIRECTED_COURSE_SLUGS = new Set(['seerah']);
+
+const fetchStoredCourse = cache(async (slug: string) => {
+  try {
+    const supabase = createStaticClient();
+    const { data: storedCourse } = await supabase
+      .from('courses')
+      .select('*')
+      .eq('slug', slug)
+      .single();
+    return isCombinedCourse(slug, storedCourse?.title) ? null : storedCourse;
+  } catch {
+    return null;
+  }
+});
+
 export async function generateStaticParams() {
   const staticSlugs = [
     ...QURAN_COURSE_ORDER,
@@ -51,6 +68,7 @@ export async function generateStaticParams() {
     'islamic-creed',
     'islamic-logic',
     'principles-of-fiqh',
+    ...EXTRA_COURSE_SLUGS,
   ];
 
   try {
@@ -58,7 +76,9 @@ export async function generateStaticParams() {
     const { data: courses } = await supabase.from('courses').select('slug');
 
     const dbSlugs = courses?.map((c) => c.slug) || [];
-    const allSlugs = Array.from(new Set([...staticSlugs, ...dbSlugs]));
+    const allSlugs = Array.from(new Set([...staticSlugs, ...dbSlugs])).filter(
+      (s) => !REDIRECTED_COURSE_SLUGS.has(s),
+    );
     const locales = ['en', 'fr', 'ar'];
     const params: { locale: string; slug: string }[] = [];
 
@@ -85,13 +105,21 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: CourseDetailProps): Promise<Metadata> {
   const { locale, slug } = await params;
   const loc = normalizeLocale(locale);
-  const staticSlug = getStaticSlug(slug);
+  const effectiveSlug = slug === 'seerah' ? 'prophetic-seerah' : slug;
+  const dbCourse = await fetchStoredCourse(effectiveSlug);
+  const staticSlug = getStaticSlug(effectiveSlug);
   const staticCourse = COURSES_DATABASE[loc]?.[staticSlug] || COURSES_DATABASE.en?.[staticSlug];
 
-  if (!staticCourse) {
+  const resolvedTitle = dbCourse?.title?.[loc] || dbCourse?.title?.en || staticCourse?.title;
+  const resolvedDescription =
+    dbCourse?.short_description?.[loc] ||
+    dbCourse?.short_description?.en ||
+    staticCourse?.tagline;
+
+  if (!resolvedTitle) {
     return buildPageMetadata({
       locale: loc,
-      route: `/programs/${slug}`,
+      route: `/programs/${effectiveSlug}`,
       title: loc === 'ar' ? 'تفاصيل المقرر الدراسي' : loc === 'fr' ? 'Détails du Programme' : 'Course Details',
       description:
         loc === 'ar'
@@ -102,12 +130,18 @@ export async function generateMetadata({ params }: CourseDetailProps): Promise<M
 
   return buildPageMetadata({
     locale: loc,
-    route: `/programs/${slug}`,
-    title: staticCourse.title,
-    description: staticCourse.tagline,
+    route: `/programs/${effectiveSlug}`,
+    title: resolvedTitle,
+    description:
+      resolvedDescription ||
+      (loc === 'ar'
+        ? 'دراسة فردية مباشرة عبر الإنترنت مع نخبة من علماء الأزهر المجازين.'
+        : 'Private 1-on-1 live online instruction with certified Al-Azhar scholars.'),
     image:
-      isQuranFoundation(slug) || isArabicFoundation(slug) || isIslamicFoundation(slug)
-        ? staticCourse.image
+      isQuranFoundation(effectiveSlug) ||
+      isArabicFoundation(effectiveSlug) ||
+      isIslamicFoundation(effectiveSlug)
+        ? staticCourse?.image
         : undefined,
   });
 }
@@ -601,15 +635,12 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
   setRequestLocale(locale);
   const loc = normalizeLocale(locale);
 
-  // 1. Fetch course from Supabase
-  const supabase = createStaticClient();
-  const { data: storedCourse } = await supabase
-    .from('courses')
-    .select('*')
-    .eq('slug', slug)
-    .single();
+  if (slug === 'seerah') {
+    permanentRedirect(localePath(loc, '/programs/prophetic-seerah'));
+  }
 
-  const dbCourse = isCombinedCourse(slug, storedCourse?.title) ? null : storedCourse;
+  // 1. Fetch course from Supabase (deduplicated with generateMetadata via React.cache)
+  const dbCourse = await fetchStoredCourse(slug);
 
   // 2. Fetch static fallback course
   const staticSlug = getStaticSlug(slug);

@@ -72,48 +72,49 @@ const COURSE_SLUG_MAP: Record<string, string> = {
   'النحو والصرف العربي': 'arabic-grammar',
   'الأدب والبلاغة والبيان': 'arabic-literature',
   'متن ألفية ابن مالك في النحو والصرف': 'alfiya-ibn-malik',
-  'فقه اللغة وأسرار العربية': 'arabic-grammar',
-  'علم العروض والقوافي وموسيقى الشعر': 'arabic-literature',
-  'الإنشاء والخطابة والكتابة الأدبية': 'arabic-literature',
+  'فقه اللغة وأسرار العربية': 'arabic-philology',
+  'علم العروض والقوافي وموسيقى الشعر': 'arabic-metrics',
+  'الإنشاء والخطابة والكتابة الأدبية': 'creative-writing',
 
   // Arabic French
   'Syntaxe & Morphologie Arabes': 'arabic-grammar',
   'Littérature, Rhétorique & Éloquence': 'arabic-literature',
   "L'Alfiya d'Ibn Malik en Syntaxe & Conjugaison": 'alfiya-ibn-malik',
-  'Philologie Arabe & Sémantique': 'arabic-grammar',
-  'Métrique (Arud) & Poésie Classique': 'arabic-literature',
-  'Rédaction Littéraire & Art Oratoire': 'arabic-literature',
+  'Philologie Arabe & Sémantique': 'arabic-philology',
+  'Métrique (Arud) & Poésie Classique': 'arabic-metrics',
+  'Rédaction Littéraire & Art Oratoire': 'creative-writing',
 
   // Arabic English
   'Arabic Grammar & Morphology': 'arabic-grammar',
   'Literature, Rhetoric & Eloquence': 'arabic-literature',
   "Ibn Malik's Alfiya (Advanced Grammar)": 'alfiya-ibn-malik',
-  'Arabic Philology & Semantics': 'arabic-grammar',
-  'Arabic Metrics (Arud) & Poetics': 'arabic-literature',
-  'Eloquent Prose & Creative Writing': 'arabic-literature',
+  'Arabic Philology & Semantics': 'arabic-philology',
+  'Arabic Metrics (Arud) & Poetics': 'arabic-metrics',
+  'Eloquent Prose & Creative Writing': 'creative-writing',
 
   // Shariah Arabic
   'الفقه الإسلامي وتأصيل الأحكام': 'islamic-fiqh',
   'العقيدة الإسلامية والتوحيد': 'islamic-creed',
   'أصول الفقه وقواعد الاستنباط الفقهي': 'principles-of-fiqh',
-  'مصطلح الحديث وعلوم الأثر الشريف': 'principles-of-fiqh',
-  'السيرة النبوية والشمائل المحمدية المطهرة': 'islamic-creed',
+  'أصول الفقه وقواعد الاستدلال الفقهي': 'principles-of-fiqh',
+  'مصطلح الحديث وعلوم الأثر الشريف': 'hadith-sciences',
+  'السيرة النبوية والشمائل المحمدية المطهرة': 'prophetic-seerah',
   'علم المنطق السني وعلم الكلام الأزهري': 'islamic-logic',
 
   // Shariah French
   'Jurisprudence Islamique (Fiqh)': 'islamic-fiqh',
   'Dogme Sunnite & Théologie': 'islamic-creed',
   'Principes de Jurisprudence (Usul al-Fiqh)': 'principles-of-fiqh',
-  'Sciences & Terminologie du Hadith': 'principles-of-fiqh',
-  'Vie du Prophète & Nobles Caractères': 'islamic-creed',
+  'Sciences & Terminologie du Hadith': 'hadith-sciences',
+  'Vie du Prophète & Nobles Caractères': 'prophetic-seerah',
   'Théologie & Logique Sunnite': 'islamic-logic',
 
   // Shariah English
   'Islamic Jurisprudence (Fiqh)': 'islamic-fiqh',
   'Islamic Creed (Aqidah)': 'islamic-creed',
   'Principles of Jurisprudence (Usul al-Fiqh)': 'principles-of-fiqh',
-  'Hadith Sciences & Terminology': 'principles-of-fiqh',
-  'Seerah & Prophetic Noble Qualities': 'islamic-creed',
+  'Hadith Sciences & Terminology': 'hadith-sciences',
+  'Seerah & Prophetic Noble Qualities': 'prophetic-seerah',
   'Sunni Logic (Mantiq) & Theology': 'islamic-logic',
 
   // Youth Arabic
@@ -137,7 +138,9 @@ const COURSE_SLUG_MAP: Record<string, string> = {
   'Juz Amma Memorization & Tajweed': 'juz-amma',
   'Salah, Wudu & Practical Daily Adab': 'kids-salah',
   "Stories of the Prophets & Qur'an Stories": 'prophet-stories',
+  "Stories of the Prophets & Qur'anic Tales": 'prophet-stories',
   "Daily Adhkar & Prophet's Prayers": 'kids-adhkar',
+  "Daily Adhkar & Prophet's Supplications": 'kids-adhkar',
   'Islamic Ethics & Noble Character': 'kids-ethics'
 };
 
@@ -446,15 +449,6 @@ const ACADEMIC_DATABASE: Record<string, Record<string, TrackData>> = {
           desc: 'دراسة تصنيف الأحاديث من حيث القبول والرد، وفهم مناهج المحدثين في الجرح والتعديل وتخريج الأسانيد النبوية وصون السنة من الشبهات.',
           path: 'مسار العلوم الشرعية',
           stats: { duration: '40 ساعة', syllabus: 'نخبة الفكر والأثر', level: 'تأصيلي' }
-        },
-        {
-          image: '/images/course_seerah.png',
-          iconName: 'Users',
-          title: 'السيرة النبوية والشمائل المحمدية المطهرة',
-          tagline: 'حياة المصطفى والشمائل المحمدية',
-          desc: 'تتبع سيرة النبي ﷺ من الولادة للوفاة، واستخلاص العبر السياسية والتربوية والجهادية، ودراسة صفاته وشمائله الخلقية والخلقية لبناء القدوة.',
-          path: 'مسار العلوم الشرعية',
-          stats: { duration: '32 ساعة', syllabus: 'الرحيق المختوم والشمائل', level: 'تأصيلي' }
         },
         {
           image: '/images/course_logic.png',
@@ -772,15 +766,6 @@ const ACADEMIC_DATABASE: Record<string, Record<string, TrackData>> = {
           stats: { duration: '40 h', syllabus: 'Nukhbat al-Fikar d\'Ibn Hajar', level: 'Théorique' }
         },
         {
-          image: '/images/course_seerah.png',
-          iconName: 'Users',
-          title: 'Vie du Prophète & Nobles Caractères',
-          tagline: 'Seerah & Shama\'il al-Muhammadiyyah',
-          desc: 'Étude chronologique de la vie du Prophète ﷺ, de sa gouvernance, et de ses descriptions physiques et morales (Shama\'il).',
-          path: 'Sciences Islamiques',
-          stats: { duration: '32 h', syllabus: 'Le Nectar Cacheté & Shama\'il', level: 'Histoire' }
-        },
-        {
           image: '/images/course_logic.png',
           iconName: 'BookOpen',
           title: 'Théologie & Logique Sunnite',
@@ -1094,15 +1079,6 @@ const ACADEMIC_DATABASE: Record<string, Record<string, TrackData>> = {
           desc: 'Critical study of hadith classification, chains of narrators (Isnad), grading standards, narrator reliability, and textual critique.',
           path: 'Shariah Path',
           stats: { duration: '40 Hrs', syllabus: 'Nukhbat al-Fikar', level: 'Core' }
-        },
-        {
-          image: '/images/course_seerah.png',
-          iconName: 'Users',
-          title: 'Seerah & Prophetic Noble Qualities',
-          tagline: 'Prophetic Biography & Shama\'il',
-          desc: 'Detailed study of the Prophet\'s life, political and social wisdom, and his physical and moral descriptions (Shama\'il).',
-          path: 'Shariah Path',
-          stats: { duration: '32 Hrs', syllabus: 'Seerah & Shama\'il', level: 'Core' }
         },
         {
           image: '/images/course_logic.png',
@@ -1456,8 +1432,10 @@ export default function ProgramsPage() {
     const staticTrack = ACADEMIC_DATABASE[locale]?.[selectedTrack] || ACADEMIC_DATABASE.en[selectedTrack];
     if (!staticTrack) return null;
 
-    // Filter dbCourses for the active track
-    const trackDbCourses = dbCourses.filter(c => getTrackFromSlug(c.slug) === selectedTrack && !isCombinedCourse(c.slug, c.title));
+    // Filter dbCourses for the active track (exclude redirected duplicate slug 'seerah')
+    const trackDbCourses = dbCourses.filter(
+      c => c.slug !== 'seerah' && getTrackFromSlug(c.slug) === selectedTrack && !isCombinedCourse(c.slug, c.title),
+    );
 
     // Build the merged list of courses
     const mergedCourses = staticTrack.courses.map(staticCourse => {

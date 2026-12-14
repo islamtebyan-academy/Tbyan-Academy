@@ -1,6 +1,7 @@
 import { QURAN_COURSE_ORDER } from '@/lib/quran-courses';
 import { ARABIC_COURSE_ORDER } from '@/lib/arabic-courses';
 import { ISLAMIC_COURSE_ORDER } from '@/lib/islamic-courses';
+import { EXTRA_COURSE_SLUGS } from '@/lib/extra-courses';
 import type { MetadataRoute } from 'next';
 import { createStaticClient } from '@/lib/supabase/server';
 import { locales } from '@/i18n';
@@ -49,7 +50,10 @@ const STATIC_COURSE_SLUGS = [
   'islamic-creed',
   'islamic-logic',
   'principles-of-fiqh',
+  ...EXTRA_COURSE_SLUGS,
 ];
+
+const REDIRECTED_COURSE_SLUGS = new Set(['seerah']);
 
 function staggeredDate(daysAgo: number, saltMinutes = 0): Date {
   const baseMs = Date.now() - daysAgo * 86_400_000 - saltMinutes * 60_000;
@@ -123,7 +127,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const dbCourseMap = new Map(dbCourses.map((c) => [c.slug, c]));
   const allCourseSlugs = Array.from(
     new Set([...STATIC_COURSE_SLUGS, ...dbCourses.map((c) => c.slug)]),
-  );
+  ).filter((slug) => !REDIRECTED_COURSE_SLUGS.has(slug));
 
   allCourseSlugs.forEach((slug, idx) => {
     const route = `/programs/${slug}`;

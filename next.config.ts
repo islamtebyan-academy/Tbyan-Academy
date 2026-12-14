@@ -44,6 +44,25 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async redirects() {
+    return [
+      {
+        source: '/programs/seerah',
+        destination: '/programs/prophetic-seerah',
+        permanent: true,
+      },
+      {
+        source: '/en/programs/seerah',
+        destination: '/programs/prophetic-seerah',
+        permanent: true,
+      },
+      {
+        source: '/:locale(ar|fr)/programs/seerah',
+        destination: '/:locale/programs/prophetic-seerah',
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {
