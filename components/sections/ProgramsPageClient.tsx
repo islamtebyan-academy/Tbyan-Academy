@@ -1,12 +1,10 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useSearchParams } from 'next/navigation';
 import { useLocale } from 'next-intl';
 import { motion, AnimatePresence, type Variants } from 'framer-motion';
-import { createClient } from '@/lib/supabase/client';
 import {
   Award, BookOpen, CheckCircle2, ChevronDown,
   ArrowRight, ArrowLeft, Book, Users, Star, GraduationCap,
@@ -1191,7 +1189,7 @@ const getIcon = (iconName: string) => {
   }
 };
 
-interface DbCourse {
+export interface DbCourse {
   slug: string;
   image_url?: string | null;
   title?: Record<string, string> | null;
@@ -1262,47 +1260,19 @@ const getTrackTitle = (track: string, locale: string): string => {
   }
 };
 
-export default function ProgramsPage() {
+interface ProgramsPageProps {
+  initialTrack: string;
+  dbCourses: DbCourse[];
+  campaign: string;
+}
+
+export default function ProgramsPageClient({ initialTrack, dbCourses, campaign }: ProgramsPageProps) {
   const locale = useLocale();
-  const searchParams = useSearchParams();
   const isRtl = locale === 'ar';
-
-  const trackQuery = searchParams.get('track');
-  const [selectedTrack, setSelectedTrack] = useState(
-    trackQuery && ['quran', 'arabic', 'islamic', 'kids'].includes(trackQuery) ? trackQuery : 'quran',
-  );
+  const [selectedTrack, setSelectedTrack] = useState(initialTrack);
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
-  const [dbCourses, setDbCourses] = useState<DbCourse[]>([]);
-
-  useEffect(() => {
-    async function fetchCourses() {
-      try {
-        const supabase = createClient();
-        const { data, error } = await supabase
-          .from('courses')
-          .select('slug,title,image_url,short_description,duration,instructor')
-          .eq('status', 'published');
-
-        if (error) {
-          console.error('Error fetching courses:', error);
-        } else if (data) {
-          setDbCourses(data as DbCourse[]);
-        }
-      } catch (err) {
-        console.error('Failed to load courses:', err);
-      }
-    }
-    fetchCourses();
-  }, []);
-
-  useEffect(() => {
-    if (trackQuery && ['quran', 'arabic', 'islamic', 'kids'].includes(trackQuery)) {
-      const raf = window.requestAnimationFrame(() => {
-        setSelectedTrack(trackQuery);
-      });
-      return () => window.cancelAnimationFrame(raf);
-    }
-  }, [trackQuery]);
+  const topic = selectedTrack === 'kids' ? 'quran' : selectedTrack;
+  const bookingHref = localePath(locale, `/book?topic=${topic}${campaign ? `&${campaign}` : ''}`);
 
   // Program-specific FAQs (concise 1-line triggers for fluid control metrics)
   const faqs = useMemo<FAQItem[]>(() => {
@@ -1349,7 +1319,7 @@ export default function ProgramsPage() {
         btnContact: 'تواصل معنا',
         btnBlog: 'المقالات',
         btnBook: 'التفاصيل',
-        btnTrackBook: 'احجز تقييما مجانيا',
+        btnTrackBook: 'احجز تقييم مجاني',
         ctaTitle: 'ابدأ رحلة التلقي اليوم',
         ctaDesc: 'اختر مسارك الأكاديمي وحدد أوقاتك المفضلة وابدأ رحلتك الفردية مع علماء الأزهر الشريف.',
         levelsHeader: 'المستويات الأربعة',
@@ -1501,21 +1471,18 @@ export default function ProgramsPage() {
         <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:120px_120px] opacity-[0.04] filter invert pointer-events-none z-0" aria-hidden="true" />
         <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[420px] h-[280px] rounded-full bg-[#D4A843]/[0.09] blur-[120px] animate-soft-pulse pointer-events-none z-0" aria-hidden="true" />
 
-        <motion.div
+        <div
           className="pf-wrap relative z-10 text-center flex flex-col justify-center items-center"
-          variants={staggerContainer}
-          initial="hidden"
-          animate="visible"
         >
-          <motion.span variants={fadeInUp} className={`inline-block pf-type-micro uppercase tracking-[0.2em] text-[#D4A843] font-bold mb-4 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+          <span className={`inline-block pf-type-micro uppercase tracking-[0.2em] text-[#D4A843] font-bold mb-4 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
             {labels.tag}
-          </motion.span>
+          </span>
 
-          <motion.h1 variants={fadeInUp} className={`pf-type-h1 text-parchment max-w-3xl mx-auto mb-5 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
+          <h1 className={`pf-type-h1 text-parchment max-w-3xl mx-auto mb-5 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
             {labels.title}
-          </motion.h1>
+          </h1>
 
-          <motion.div variants={scaleIn} className="flex flex-col items-center justify-center my-4 max-w-2xl">
+          <div className="flex flex-col items-center justify-center my-4 max-w-2xl">
             <div className="h-[1px] w-24 bg-gradient-to-r from-transparent via-gold-hi to-transparent mb-4" aria-hidden="true" />
             <div dir="rtl" className="text-[#D4A843] font-amiri pf-type-h3 mb-2 select-none font-bold">
               ﴿اقرأ باسم ربك الذي خلق﴾
@@ -1524,12 +1491,12 @@ export default function ProgramsPage() {
               {isRtl ? 'سورة العلق: 1' : 'Surah Al-Alaq: 1'}
             </span>
             <div className="h-[1px] w-24 bg-gradient-to-r from-transparent via-gold-hi to-transparent mt-4" aria-hidden="true" />
-          </motion.div>
+          </div>
 
-          <motion.p variants={fadeInUp} className={`text-[15px] md:text-[16px] leading-relaxed max-w-2xl mx-auto text-parchment/90 mt-4 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+          <p className={`text-[15px] md:text-[16px] leading-relaxed max-w-2xl mx-auto text-parchment/90 mt-4 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
             {labels.subtitle}
-          </motion.p>
-        </motion.div>
+          </p>
+        </div>
 
         <div className="absolute bottom-0 left-0 right-0 h-[2px] overflow-hidden pointer-events-none" aria-hidden="true">
           <div className="w-full h-full bg-gradient-to-r from-transparent via-gold-hi/55 via-white/75 via-gold-hi/55 to-transparent bg-[length:200%_100%] animate-gold-shimmer" />
@@ -1540,11 +1507,7 @@ export default function ProgramsPage() {
       <section id="programs-catalog-section" className="bg-[#FDFAF3] py-16 lg:py-20 relative z-10 border-b border-gold-muted/15">
         <div className="pf-wrap">
           {/* Switcher Tabs */}
-          <motion.div
-            variants={fadeInUp}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: '-40px' }}
+          <div
             className="flex flex-wrap items-center justify-center gap-3 mb-12"
             role="tablist"
             aria-label={labels.tag}
@@ -1568,10 +1531,10 @@ export default function ProgramsPage() {
                 </button>
               );
             })}
-          </motion.div>
+          </div>
 
           {/* Active Program Dashboard Container */}
-          <AnimatePresence mode="wait">
+          <AnimatePresence initial={false} mode="wait">
           <motion.div
             key={selectedTrack}
             initial={{ opacity: 0, y: 16 }}
@@ -1581,11 +1544,7 @@ export default function ProgramsPage() {
             className="space-y-16 text-start"
           >
             {/* Part A: Track Overview Description Card */}
-            <motion.div
-              variants={fadeInUp}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: '-40px' }}
+            <div
               className="bg-white border border-gold-muted/20 rounded-3xl p-6 lg:p-8 shadow-sm relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
             >
               <div>
@@ -1601,33 +1560,27 @@ export default function ProgramsPage() {
               </div>
               <div className="shrink-0 w-full md:w-auto">
                 <Link
-                  href={localePath(locale, `/book?topic=${selectedTrack === 'kids' ? 'quran' : selectedTrack}`)}
+                  href={bookingHref}
                   className={`btn-gold pf-control rounded-full uppercase tracking-wider font-bold w-full md:w-auto hover:scale-[1.03] transition-transform ${isRtl ? 'font-cairo' : 'font-dm'}`}
                 >
                   {labels.btnTrackBook}
                 </Link>
               </div>
-            </motion.div>
+            </div>
 
             {/* Part B: Timeline of Academic Levels (2x2 for comfortable prose measure) */}
-            <motion.div
-              variants={staggerContainer}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: '-40px' }}
-            >
-              <motion.div variants={fadeInUp} className="flex items-center gap-3 mb-8 border-b border-gold-muted/20 pb-4">
+            <div>
+              <div className="flex items-center gap-3 mb-8 border-b border-gold-muted/20 pb-4">
                 <Layers className="w-5 h-5 text-[#7A5C12]" aria-hidden="true" />
                 <h2 className={`pf-type-h2 text-midnight font-bold ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
                   {labels.levelsHeader}
                 </h2>
-              </motion.div>
+              </div>
 
               <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
                 {activeTrackData.levels.map((level) => (
-                  <motion.div
+                  <div
                     key={level.num}
-                    variants={fadeInUp}
                     className="bg-white border border-gold-muted/20 rounded-2xl p-5 shadow-sm hover:shadow-md hover:border-gold/45 hover:-translate-y-1 transition-all duration-300 group text-start relative"
                   >
                     <span className="absolute top-5 right-5 rtl:right-auto rtl:left-5 font-cormorant pf-type-h2 font-bold text-[#7A5C12]">
@@ -1642,30 +1595,24 @@ export default function ProgramsPage() {
                     <p className={`pf-type-caption pf-measure text-[#3A332A] ${isRtl ? 'font-noto' : 'font-lora'}`}>
                       {cleanArabic(level.desc)}
                     </p>
-                  </motion.div>
+                  </div>
                 ))}
               </div>
-            </motion.div>
+            </div>
 
             {/* Part C: Offered Courses & Study Programs (Preserved 3-column luxury grid) */}
-            <motion.div
-              variants={staggerContainer}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: '-40px' }}
-            >
-              <motion.div variants={fadeInUp} className="flex items-center gap-3 mb-8 border-b border-gold-muted/20 pb-4">
+            <div>
+              <div className="flex items-center gap-3 mb-8 border-b border-gold-muted/20 pb-4">
                 <BookOpen className="w-5 h-5 text-[#7A5C12]" aria-hidden="true" />
                 <h2 className={`pf-type-h2 text-midnight font-bold ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
                   {labels.coursesHeader}
                 </h2>
-              </motion.div>
+              </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
                 {activeTrackData.courses.map((course, idx) => (
-                  <motion.div
+                  <div
                     key={idx}
-                    variants={fadeInUp}
                     className="bg-white border border-gold-muted/20 rounded-3xl p-0 shadow-[0_8px_30px_rgba(139,115,85,0.08)] hover:border-gold hover:-translate-y-1.5 hover:shadow-[0_20px_45px_rgba(139,115,85,0.14)] transition-all duration-500 relative overflow-hidden group flex flex-col justify-between text-start"
                   >
                     <div className="absolute top-0 left-0 right-0 h-[3.5px] bg-gradient-to-r from-gold-muted/20 via-gold-hi to-gold-muted/20 opacity-80 group-hover:opacity-100 z-20" aria-hidden="true" />
@@ -1737,7 +1684,7 @@ export default function ProgramsPage() {
 
                     <div className="px-5 pb-5 flex items-center justify-between gap-4">
                       <Link
-                        href={localePath(locale, `/programs/${course.slug || 'quran-tajweed'}`)}
+                        href={localePath(locale, `/programs/${course.slug}${campaign ? `?${campaign}` : ''}`)}
                         className={`pf-control whitespace-nowrap rounded-full border border-gold-muted/30 bg-[#FDFAF3] text-midnight hover:border-gold hover:text-[#7A5C12] transition-all duration-300 ${isRtl ? 'font-cairo' : 'font-dm'}`}
                       >
                         <span>{labels.btnBook}</span>
@@ -1759,10 +1706,10 @@ export default function ProgramsPage() {
                         />
                       </div>
                     </div>
-                  </motion.div>
+                  </div>
                 ))}
               </div>
-            </motion.div>
+            </div>
 
             {/* Part D: Prescribed Books & Primers */}
             <motion.div
@@ -1938,9 +1885,8 @@ export default function ProgramsPage() {
         <motion.div
           className="pf-wrap text-center relative z-10"
           variants={staggerContainer}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-40px' }}
+          initial={false}
+          animate="visible"
         >
           <motion.div
             variants={scaleIn}
@@ -1956,7 +1902,7 @@ export default function ProgramsPage() {
           </motion.p>
           <motion.div variants={fadeInUp}>
             <Link
-              href={localePath(locale, `/book?topic=${selectedTrack === 'kids' ? 'quran' : selectedTrack}`)}
+              href={bookingHref}
               className={`btn-gold pf-control rounded-full font-bold uppercase tracking-wider hover:scale-[1.03] active:scale-[0.97] transition-all duration-300 ${isRtl ? 'font-cairo' : 'font-dm'}`}
             >
               <span>{labels.btnTrackBook}</span>
