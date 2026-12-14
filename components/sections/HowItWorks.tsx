@@ -361,7 +361,7 @@ export default function HowItWorks({
               </div>
 
               {/* Dedicated Left-Side Card: Optional Study Goals / Additional Message + Al-Azhar Seal */}
-              <div className="glass-dark-card border border-[#D4A843]/30 rounded-2xl p-4 flex flex-col gap-2.5">
+              <div className="glass-dark-card border border-[#D4A843]/30 rounded-2xl p-4 hidden lg:flex flex-col gap-2.5">
                 <div className="flex items-center justify-between gap-3">
                   <label
                     htmlFor="home-message"
@@ -584,6 +584,28 @@ export default function HowItWorks({
                             />
                           </div>
                         </div>
+                      </div>
+
+                      {/* Mobile: optional message before the submit button */}
+                      <div className="lg:hidden">
+                        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-1">
+                          <label htmlFor="home-message-mobile" className={`${labelClass} mb-0`}>{activeContent.message}</label>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <Image fetchPriority="low" src="/logo-new.webp" alt="" aria-hidden="true" width={22} height={22} className="w-4 h-4 object-contain shrink-0" />
+                            <span className={`text-[10px] text-[#7A5C12] ${isRtl ? 'font-cairo' : 'font-dm italic'}`}>
+                              {isRtl ? 'سند متصل بالأزهر' : locale === 'fr' ? 'Certifié Al-Azhar' : 'Al-Azhar Certified'}
+                            </span>
+                          </div>
+                        </div>
+                        <textarea
+                          id="home-message-mobile"
+                          name="message"
+                          value={formData.message}
+                          onChange={handleChange}
+                          rows={2}
+                          placeholder={activeContent.messagePlaceholder}
+                          className={`w-full bg-white border border-gold-muted/25 text-midnight px-3 py-2 rounded-xl text-[13px] focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/15 transition-all duration-200 placeholder:text-[#4A4035]/60 resize-none ${isRtl ? 'font-cairo' : 'font-dm'}`}
+                        />
                       </div>
 
                       {failure && <p role="alert" className="my-3 text-sm font-semibold text-red-800">{failure}</p>}
