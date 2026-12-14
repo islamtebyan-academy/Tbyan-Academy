@@ -59,13 +59,6 @@ const fadeInUp: Variants = {
   },
 };
 
-const staggerContainer: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.08, delayChildren: 0.03 },
-  },
-};
 
 
 
@@ -440,41 +433,7 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
   }`;
 
   return (
-    <section className="bg-[#FDFAF3] min-h-screen pt-20 sm:pt-24 lg:pt-28 pb-8 sm:pb-12 lg:pb-16 relative overflow-hidden">
-      <div className="absolute inset-0 bg-gradient-to-b from-[#FDFAF3] to-[#F2ECD8]" aria-hidden="true" />
-      <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:100px_100px] opacity-[0.03] pointer-events-none" aria-hidden="true" />
-
-      <div className="pf-wrap relative z-10">
-        {/* Compact Page Header */}
-        <motion.div
-          className="text-center mb-3 sm:mb-5 lg:mb-6"
-          variants={staggerContainer}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-        >
-          <motion.span
-            variants={fadeInUp}
-            className={`inline-block pf-type-micro uppercase tracking-[0.2em] text-[#7A5C12] font-bold mb-1 ${
-              isRtl ? 'font-cairo' : 'font-dm'
-            }`}
-          >
-            {isRtl ? 'جلسة تقييم مجانية' : locale === 'fr' ? 'ÉVALUATION GRATUITE' : 'COMPLIMENTARY ASSESSMENT'}
-          </motion.span>
-          <motion.h1
-            variants={fadeInUp}
-            className={`text-[28px] leading-tight sm:pf-type-h1 text-midnight font-bold mb-1 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}
-          >
-            {t('title')}
-          </motion.h1>
-          <motion.p
-            variants={fadeInUp}
-            className={`hidden sm:block text-[14px] md:text-[15px] max-w-3xl mx-auto text-[#3A332A] ${isRtl ? 'font-cairo' : 'font-dm'}`}
-          >
-            {t('subtitle')}
-          </motion.p>
-        </motion.div>
-
+    <>
         {/* FULL-WIDTH INTERACTIVE PROGRESS BAR (Spans Edge-to-Edge across pf-wrap) */}
         <motion.nav
           aria-label={isRtl ? 'مراحل الحجز' : locale === 'fr' ? 'Étapes de réservation' : 'Booking Steps'}
@@ -1336,7 +1295,6 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
             </div>
           </div>
         </motion.div>
-      </div>
-    </section>
+    </>
   );
 }

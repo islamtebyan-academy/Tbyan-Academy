@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic';
 import type { Tuition } from '@/lib/pricing';
 
 export function BookPageFallback() {
-  return <section aria-busy="true" aria-label="Loading booking form" className="bg-[#FDFAF3] min-h-screen pt-20 sm:pt-24 lg:pt-28 pb-8" />;
+  return <div aria-busy="true" className="min-h-[65vh]" />;
 }
 
 const BookPageClient = dynamic(() => import('./BookPageClient'), {

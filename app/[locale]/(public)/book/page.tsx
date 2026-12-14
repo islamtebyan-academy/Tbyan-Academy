@@ -1,7 +1,7 @@
 import { getTuition } from '@/lib/public-content';
 import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
-import { setRequestLocale } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import BookPageLoader, { BookPageFallback } from '@/components/sections/BookPageLoader';
 import { buildPageMetadata, normalizeLocale } from '@/lib/seo';
 import { buildBreadcrumbNode, buildOrganizationNode, serializeJsonLd } from '@/lib/schema';
@@ -41,7 +41,8 @@ export default async function BookPage({ params }: { params: Promise<{ locale: s
   setRequestLocale(locale);
   const loc = normalizeLocale(locale);
   const m = META[loc];
-  const tuition = await getTuition();
+  const [tuition, t] = await Promise.all([getTuition(), getTranslations({ locale, namespace: 'Booking' })]);
+  const isRtl = locale === 'ar';
 
   const orgJsonLd = serializeJsonLd(buildOrganizationNode(loc));
   const breadcrumbJsonLd = serializeJsonLd(
@@ -55,9 +56,39 @@ export default async function BookPage({ params }: { params: Promise<{ locale: s
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: orgJsonLd }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: breadcrumbJsonLd }} />
-      <Suspense fallback={<BookPageFallback />}>
-        <BookPageLoader tuition={tuition} />
-      </Suspense>
+    <section className="bg-[#FDFAF3] min-h-screen pt-20 sm:pt-24 lg:pt-28 pb-8 sm:pb-12 lg:pb-16 relative overflow-hidden">
+      <div className="absolute inset-0 bg-gradient-to-b from-[#FDFAF3] to-[#F2ECD8]" aria-hidden="true" />
+      <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:100px_100px] opacity-[0.03] pointer-events-none" aria-hidden="true" />
+
+      <div className="pf-wrap relative z-10">
+        {/* Compact Page Header */}
+        <div
+          className="text-center mb-3 sm:mb-5 lg:mb-6"
+        >
+          <span
+            className={`inline-block pf-type-micro uppercase tracking-[0.2em] text-[#7A5C12] font-bold mb-1 ${
+              isRtl ? 'font-cairo' : 'font-dm'
+            }`}
+          >
+            {isRtl ? 'جلسة تقييم مجانية' : locale === 'fr' ? 'ÉVALUATION GRATUITE' : 'COMPLIMENTARY ASSESSMENT'}
+          </span
+          <h1
+            className={`text-[28px] leading-tight sm:pf-type-h1 text-midnight font-bold mb-1 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}
+          >
+            {t('title')}
+          </h1
+          <p
+            className={`hidden sm:block text-[14px] md:text-[15px] max-w-3xl mx-auto text-[#3A332A] ${isRtl ? 'font-cairo' : 'font-dm'}`}
+          >
+            {t('subtitle')}
+          </p
+        </div
+
+        <Suspense fallback={<BookPageFallback />}>
+          <BookPageLoader tuition={tuition} />
+        </Suspense>
+      </div>
+    </section>
     </>
   );
 }

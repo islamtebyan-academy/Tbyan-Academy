@@ -2,6 +2,7 @@ import { GOOGLE_ADS_ID } from '@/lib/gtag';
 import React from 'react';
 import Header from '@/components/layout/Header';
 import GoogleTagRoute from '@/components/ui/GoogleTagRoute';
+import { DEFERRED_PROGRAM_PATHS, DEFERRED_PROGRAM_TRACKS } from '@/lib/google-tag-route';
 import Footer from '@/components/layout/Footer';
 import WhatsAppFloating from '@/components/ui/WhatsAppFloating';
 import { createStaticClient } from '@/lib/supabase/server';
@@ -25,10 +26,10 @@ export default async function PublicLayout({ children, params }: PublicLayoutPro
   if (window.__tebyanLoadGoogleTag) return;
   function isDeferred(pathname, search) {
     var path = pathname.replace(/^\\/(?:en|ar|fr)(?=\\/|$)/, '').replace(/\\/$/, '');
-    if (/^\\/programs\\/(?:islamic-studies-for-beginners|quran-memorization|quran-tajweed)$/.test(path)) return true;
+    if (${JSON.stringify(DEFERRED_PROGRAM_PATHS)}.includes(path)) return true;
     if (path !== '/programs') return false;
     var track = new URLSearchParams(search).get('track');
-    return track === 'quran' || track === 'islamic';
+    return ${JSON.stringify(DEFERRED_PROGRAM_TRACKS)}.includes(track);
   }
   window.__tebyanLandingSearch = window.location.search;
   function loadGoogleTag() {

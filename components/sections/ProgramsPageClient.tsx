@@ -1540,7 +1540,7 @@ export default function ProgramsPageClient({ initialTrack, landing, dbCourses, c
   );
 
   return (
-    <article className={`min-h-screen bg-ivory text-midnight overflow-x-clip ${landing && (initialTrack === 'quran' || initialTrack === 'islamic') ? 'campaign-program-catalog' : ''}`}>
+    <article className={`min-h-screen bg-ivory text-midnight overflow-x-clip ${landing && (initialTrack === 'quran' || initialTrack === 'islamic' || initialTrack === 'arabic') ? 'campaign-program-catalog' : ''}`}>
       {landing ? (
         <section className="relative overflow-hidden border-b border-gold-hi/30 bg-gradient-to-br from-[#122038] to-[#091521] pt-24 pb-8 md:pt-32 md:pb-12 text-parchment text-center">
           <script type="application/ld+json" dangerouslySetInnerHTML={{
