@@ -1,0 +1,23 @@
+name: Isolated diagnostic build
+on:
+  push:
+    branches: ['diagnostics/build-20261214']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      NEXT_PUBLIC_SUPABASE_URL: 'https://example.supabase.co'
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: 'diagnostic-placeholder'
+      SUPABASE_SERVICE_ROLE_KEY: 'diagnostic-placeholder'
+      RESEND_API_KEY: 're_diagnostic_placeholder'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
