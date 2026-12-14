@@ -607,3 +607,16 @@ summary:focus-visible,
     translate: none !important;
   }
 }
+
+/* Keep the server-rendered booking heading visible during its entrance. */
+@media (prefers-reduced-motion: no-preference) {
+  .booking-header-enter > :is(span, h1, p) {
+    animation: bookingHeaderEnter 550ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .booking-header-enter > h1 { animation-delay: 80ms; }
+  .booking-header-enter > p { animation-delay: 160ms; }
+}
+@keyframes bookingHeaderEnter {
+  from { opacity: 0.92; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}

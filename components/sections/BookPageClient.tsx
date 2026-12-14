@@ -51,7 +51,7 @@ import { getBookingTrackForSlug, type BookingTrack } from '@/lib/course-routing'
 import { getThankYouPath, markAssessmentFormSubmitted } from '@/lib/gtag';
 
 const fadeInUp: Variants = {
-  hidden: { opacity: 0, y: 18 },
+  hidden: { opacity: 0.92, y: 18 },
   visible: {
     opacity: 1,
     y: 0,
@@ -708,7 +708,7 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
                     {currentStep === 1 && (
                       <motion.div
                         key="step-1"
-                        initial={{ opacity: 0, x: isRtl ? -14 : 14 }}
+                        initial={{ opacity: 0.92, x: isRtl ? -14 : 14 }}
                         animate={{ opacity: 1, x: 0 }}
                         exit={{ opacity: 0, x: isRtl ? 14 : -14 }}
                         transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}

@@ -63,7 +63,7 @@ export default async function BookPage({ params }: { params: Promise<{ locale: s
       <div className="pf-wrap relative z-10">
         {/* Compact Page Header */}
         <div
-          className="text-center mb-3 sm:mb-5 lg:mb-6"
+          className="booking-header-enter text-center mb-3 sm:mb-5 lg:mb-6"
         >
           <span
             className={`inline-block pf-type-micro uppercase tracking-[0.2em] text-[#7A5C12] font-bold mb-1 ${
