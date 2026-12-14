@@ -185,9 +185,9 @@ export default function Testimonials({
 
         {/* Carousel Controls */}
         {maxIndex > 0 && (
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-6 mt-8 relative z-20">
-            {/* Slide indicators (44x44 accessible tap targets) */}
-            <div className="flex items-center gap-1" role="tablist" aria-label={isRtl ? 'شرائح الشهادات' : 'Testimonial slides'}>
+          <div className="flex flex-row items-center justify-center gap-2 mt-4 sm:justify-between sm:gap-6 sm:mt-8 relative z-20">
+            {/* Slide indicators: compact on mobile, 44px targets on larger screens */}
+            <div className="flex items-center gap-0 sm:gap-1 max-sm:order-2" role="tablist" aria-label={isRtl ? 'شرائح الشهادات' : 'Testimonial slides'}>
               {Array.from({ length: maxIndex + 1 }).map((_, idx) => (
                 <button
                   key={idx}
@@ -195,24 +195,24 @@ export default function Testimonials({
                   role="tab"
                   aria-selected={idx === safeIndex}
                   onClick={() => setCurrentIndex(idx)}
-                  className="w-11 h-11 p-0 flex items-center justify-center rounded-full cursor-pointer transition-transform hover:scale-110"
+                  className="w-6 sm:w-11 h-11 p-0 flex items-center justify-center rounded-full cursor-pointer transition-transform hover:scale-110"
                   aria-label={isRtl ? `الشريحة ${idx + 1}` : `Go to slide ${idx + 1}`}
                 >
                   <span
                     className={`block transition-all duration-300 rounded-full h-2 ${
-                      idx === safeIndex ? 'w-6 bg-[#7A5C12]' : 'w-2 bg-[#7A5C12]/35'
+                      idx === safeIndex ? 'w-4 sm:w-6 bg-[#7A5C12]' : 'w-2 bg-[#7A5C12]/35'
                     }`}
                   />
                 </button>
               ))}
             </div>
 
-            {/* Navigation Arrows */}
-            <div className="flex items-center gap-3">
+            {/* Navigation Arrows: flank the dots on mobile; keep desktop grouping */}
+            <div className="contents sm:flex sm:items-center sm:gap-3">
               <button
                 type="button"
                 onClick={prevSlide}
-                className="bg-ivory border border-gold-muted/40 hover:border-gold hover:bg-gold/10 text-[#7A5C12] transition-all duration-300 rounded-full w-12 h-12 p-0 flex items-center justify-center shadow-sm hover:scale-105 active:scale-95 cursor-pointer"
+                className="max-sm:order-1 shrink-0 bg-ivory border border-gold-muted/40 hover:border-gold hover:bg-gold/10 text-[#7A5C12] transition-all duration-300 rounded-full w-11 h-11 sm:w-12 sm:h-12 p-0 flex items-center justify-center shadow-sm hover:scale-105 active:scale-95 cursor-pointer"
                 aria-label={isRtl ? 'الشريحة السابقة' : 'Previous slide'}
               >
                 {isRtl ? <ChevronRight className="w-5 h-5" aria-hidden="true" /> : <ChevronLeft className="w-5 h-5" aria-hidden="true" />}
@@ -220,7 +220,7 @@ export default function Testimonials({
               <button
                 type="button"
                 onClick={nextSlide}
-                className="bg-ivory border border-gold-muted/40 hover:border-gold hover:bg-gold/10 text-[#7A5C12] transition-all duration-300 rounded-full w-12 h-12 p-0 flex items-center justify-center shadow-sm hover:scale-105 active:scale-95 cursor-pointer"
+                className="max-sm:order-3 shrink-0 bg-ivory border border-gold-muted/40 hover:border-gold hover:bg-gold/10 text-[#7A5C12] transition-all duration-300 rounded-full w-11 h-11 sm:w-12 sm:h-12 p-0 flex items-center justify-center shadow-sm hover:scale-105 active:scale-95 cursor-pointer"
                 aria-label={isRtl ? 'الشريحة التالية' : 'Next slide'}
               >
                 {isRtl ? <ChevronLeft className="w-5 h-5" aria-hidden="true" /> : <ChevronRight className="w-5 h-5" aria-hidden="true" />}
