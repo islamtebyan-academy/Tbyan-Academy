@@ -1,5 +1,6 @@
+import MotionLoop from '@/components/ui/MotionLoop';
 import React from 'react';
-import Link from 'next/link';
+import Link from '@/components/ui/PublicLink';
 import { setRequestLocale } from 'next-intl/server';
 import { ShieldAlert, BookOpen, Compass, ArrowLeft, ArrowRight } from 'lucide-react';
 import { MotionReveal, MotionStagger, MotionItem } from '@/components/ui/MotionReveal';
@@ -89,7 +90,7 @@ export default async function MethodPage({ params }: PageProps) {
         <MotionReveal>
           <div className="bg-[#091521] text-parchment border border-gold-hi/30 rounded-3xl p-8 lg:p-10 text-center shadow-xl relative overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-br from-[#162742] via-[#122038] to-[#091521] pointer-events-none" aria-hidden="true" />
-            <div className="absolute -top-16 left-1/2 -translate-x-1/2 w-80 h-40 rounded-full bg-[#D4A843]/12 blur-3xl animate-soft-pulse pointer-events-none" aria-hidden="true" />
+            <MotionLoop className="absolute -top-16 left-1/2 -translate-x-1/2 w-80 h-40 rounded-full bg-[#D4A843]/12 blur-3xl animate-soft-pulse pointer-events-none" aria-hidden="true" />
             <div className="relative z-10">
               <h3 className={`pf-type-h2 font-bold text-[#D4A843] mb-3 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
                 {isRtl ? 'تتبع التقدم وتقارير الأداء' : 'Continuous Quality Assurance'}

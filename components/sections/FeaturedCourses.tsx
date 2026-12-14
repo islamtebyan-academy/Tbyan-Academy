@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
+import Link from '@/components/ui/PublicLink';
 import Image from 'next/image';
 import { useLocale } from 'next-intl';
 import { motion } from 'framer-motion';
@@ -369,6 +369,7 @@ export default function FeaturedCourses({
                 {/* Course Header Image Frame */}
                 <div className="relative h-48 w-full overflow-hidden rounded-t-[1.4rem] bg-[#091521]">
                   <Image
+                    fetchPriority="low"
                     src={course.image}
                     alt={course.title}
                     width={640}
@@ -453,6 +454,7 @@ export default function FeaturedCourses({
 
                 <div className="hidden xl:flex w-10 h-10 items-center justify-center select-none pointer-events-none shrink-0">
                   <Image
+                    fetchPriority="low"
                     src="/logo-new.webp"
                     alt=""
                     aria-hidden="true"

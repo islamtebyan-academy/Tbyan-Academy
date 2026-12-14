@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
+import Link from '@/components/ui/PublicLink';
 import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
@@ -173,6 +173,7 @@ export default function TeachersSpotlight(props: TeachersSpotlightProps) {
               <div className="lg:w-72 shrink-0 bg-[#091521] flex flex-col">
                 <div className="overflow-hidden bg-[#091521]">
                   <Image
+                    fetchPriority="low"
                     src={teacher.image}
                     alt={teacher.name}
                     width={480}

@@ -1,5 +1,6 @@
 'use client';
 
+import MotionLoop from '@/components/ui/MotionLoop';
 import { useBooking } from './useBooking';
 
 import React, { useState, useEffect } from 'react';
@@ -467,7 +468,8 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
           className="text-center mb-3 sm:mb-5 lg:mb-6"
           variants={staggerContainer}
           initial="hidden"
-          animate="visible"
+          whileInView="visible"
+          viewport={{ once: true }}
         >
           <motion.span
             variants={fadeInUp}
@@ -496,7 +498,8 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
           aria-label={isRtl ? 'مراحل الحجز' : locale === 'fr' ? 'Étapes de réservation' : 'Booking Steps'}
           variants={fadeInUp}
           initial="hidden"
-          animate="visible"
+          whileInView="visible"
+          viewport={{ once: true }}
           className="w-full mb-3 sm:mb-5"
         >
           <div className="relative bg-white border border-gold-muted/25 rounded-2xl p-2 sm:p-2.5 shadow-[0_8px_24px_rgba(9,21,33,0.05)]">
@@ -558,7 +561,8 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
         <motion.div
           variants={fadeInUp}
           initial="hidden"
-          animate="visible"
+          whileInView="visible"
+          viewport={{ once: true }}
           className="w-full bg-white border border-[#D4A843]/30 rounded-3xl shadow-[0_24px_65px_rgba(9,21,33,0.12)] overflow-hidden relative"
         >
           {/* Full-width unified top gold accent hairline */}
@@ -578,7 +582,7 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
                 className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:65px_65px] opacity-[0.045] filter invert pointer-events-none"
                 aria-hidden="true"
               />
-              <div
+              <MotionLoop
                 className="absolute -bottom-12 -right-12 w-40 h-40 rounded-full bg-[#D4A843]/[0.12] blur-3xl animate-soft-pulse pointer-events-none"
                 aria-hidden="true"
               />

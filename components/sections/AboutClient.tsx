@@ -1,7 +1,8 @@
 'use client';
 
+import MotionLoop from '@/components/ui/MotionLoop';
 import React from 'react';
-import Link from 'next/link';
+import Link from '@/components/ui/PublicLink';
 import { motion, type Variants } from 'framer-motion';
 import ParallaxBackground from '@/components/ui/ParallaxBackground';
 import {
@@ -235,7 +236,7 @@ export default function AboutClient({ settings, locale }: AboutClientProps) {
 
         <div className="absolute inset-0 bg-gradient-to-b from-midnight/75 via-midnight/60 to-[#091521]/90 pointer-events-none z-0" aria-hidden="true" />
         <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:120px_120px] opacity-[0.04] filter invert pointer-events-none z-0" aria-hidden="true" />
-        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[420px] h-[300px] rounded-full bg-[#D4A843]/[0.09] blur-[120px] animate-soft-pulse pointer-events-none z-0" aria-hidden="true" />
+        <MotionLoop className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[420px] h-[300px] rounded-full bg-[#D4A843]/[0.09] blur-[120px] animate-soft-pulse pointer-events-none z-0" aria-hidden="true" />
 
         <motion.div
           className="pf-wrap relative z-10 text-center"
@@ -266,7 +267,7 @@ export default function AboutClient({ settings, locale }: AboutClientProps) {
         </motion.div>
 
         <div className="absolute bottom-0 left-0 right-0 h-[2.5px] overflow-hidden pointer-events-none" aria-hidden="true">
-          <div className="w-full h-full bg-gradient-to-r from-transparent via-gold-hi/55 via-white/80 via-parchment/65 via-gold-hi/55 to-transparent bg-[length:200%_100%] animate-gold-shimmer" />
+          <MotionLoop className="w-full h-full bg-gradient-to-r from-transparent via-gold-hi/55 via-white/80 via-parchment/65 via-gold-hi/55 to-transparent bg-[length:200%_100%] animate-gold-shimmer" />
         </div>
       </section>
 
@@ -286,7 +287,7 @@ export default function AboutClient({ settings, locale }: AboutClientProps) {
               className="xl:col-span-6 bg-[#091521] border border-gold-hi/35 hover:border-gold-hi/60 rounded-[2rem] p-6 lg:p-8 shadow-2xl relative overflow-hidden transition-all duration-500 hover:-translate-y-1 group"
             >
               <div className="absolute inset-0 bg-gradient-to-br from-[#162742] via-[#122038] to-[#091521] pointer-events-none" aria-hidden="true" />
-              <div className="absolute -top-12 -left-12 w-40 h-40 rounded-full bg-[#D4A843]/10 blur-[60px] animate-soft-pulse pointer-events-none" aria-hidden="true" />
+              <MotionLoop className="absolute -top-12 -left-12 w-40 h-40 rounded-full bg-[#D4A843]/10 blur-[60px] animate-soft-pulse pointer-events-none" aria-hidden="true" />
               <div className="relative z-10">
                 <div dir="rtl" className="text-[#D4A843]/90 pf-type-body font-amiri mb-3 text-center select-none transition-transform duration-500 group-hover:scale-[1.02]">
                   بسم الله الرحمن الرحيم
@@ -312,7 +313,7 @@ export default function AboutClient({ settings, locale }: AboutClientProps) {
                   <span className={`pf-type-micro uppercase tracking-wider text-[#D4A843] font-semibold ${isRtl ? 'font-cairo' : 'font-dm'}`}>
                     {d.philosophyFooter}
                   </span>
-                  <div className="w-2 h-2 rounded-full bg-gold-hi animate-pulse" aria-hidden="true" />
+                  <MotionLoop className="w-2 h-2 rounded-full bg-gold-hi animate-pulse" aria-hidden="true" />
                 </div>
               </div>
             </motion.div>
@@ -345,7 +346,7 @@ export default function AboutClient({ settings, locale }: AboutClientProps) {
       <section className="bg-[#091521] py-16 lg:py-20 relative z-10 border-b border-gold-muted/15 overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-[#091521] via-[#122038] to-[#091521] pointer-events-none" aria-hidden="true" />
         <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:80px_80px] opacity-[0.06] filter invert pointer-events-none" aria-hidden="true" />
-        <div className="absolute top-1/2 right-1/4 w-[400px] h-[280px] rounded-full bg-[#D4A843]/[0.12] blur-[110px] animate-soft-pulse pointer-events-none" aria-hidden="true" />
+        <MotionLoop className="absolute top-1/2 right-1/4 w-[400px] h-[280px] rounded-full bg-[#D4A843]/[0.12] blur-[110px] animate-soft-pulse pointer-events-none" aria-hidden="true" />
 
         <div className="pf-wrap relative z-10">
           <motion.div
@@ -440,7 +441,7 @@ export default function AboutClient({ settings, locale }: AboutClientProps) {
       <section className="bg-[#091521] py-16 lg:py-20 relative z-10 border-b border-gold-muted/15 overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-[#091521] via-[#122038] to-[#091521] pointer-events-none" aria-hidden="true" />
         <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:80px_80px] opacity-[0.06] filter invert pointer-events-none" aria-hidden="true" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[280px] rounded-full bg-[#3A68B8]/[0.16] blur-[120px] animate-soft-pulse pointer-events-none" aria-hidden="true" />
+        <MotionLoop className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[280px] rounded-full bg-[#3A68B8]/[0.16] blur-[120px] animate-soft-pulse pointer-events-none" aria-hidden="true" />
 
         <div className="pf-wrap relative z-10">
           <motion.div
@@ -529,7 +530,7 @@ export default function AboutClient({ settings, locale }: AboutClientProps) {
             <div className="absolute inset-0 bg-gradient-to-br from-[#162742]/80 via-[#22314b]/85 to-[#122038]/90 pointer-events-none" aria-hidden="true" />
             <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-gold-muted via-gold-hi to-gold-muted opacity-85" aria-hidden="true" />
             <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:90px_90px] opacity-[0.04] filter invert pointer-events-none" aria-hidden="true" />
-            <div className="absolute -top-20 left-1/3 w-72 h-72 rounded-full bg-[#D4A843]/12 blur-[90px] animate-soft-pulse pointer-events-none" aria-hidden="true" />
+            <MotionLoop className="absolute -top-20 left-1/3 w-72 h-72 rounded-full bg-[#D4A843]/12 blur-[90px] animate-soft-pulse pointer-events-none" aria-hidden="true" />
 
             <div className="relative z-10">
               <span className={`inline-block pf-type-micro uppercase tracking-[0.2em] text-[#D4A843] font-bold mb-4 ${isRtl ? 'font-cairo' : 'font-dm'}`}>

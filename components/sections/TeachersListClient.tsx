@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
+import Link from '@/components/ui/PublicLink';
 import Image from 'next/image';
 import { motion, type Variants } from 'framer-motion';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
@@ -104,8 +104,8 @@ export default function TeachersListClient({ loc, copy, scholars }: TeachersList
                   alt={teacher.name}
                   width={480}
                   height={384}
-                  priority={idx === 0}
-                  fetchPriority={idx === 0 ? 'high' : undefined}
+                  preload={idx === 0}
+                  fetchPriority={idx === 0 ? 'high' : idx >= 3 ? 'low' : 'auto'}
                   sizes="(max-width: 768px) 360px, 320px"
                   quality={65}
                   className="w-full h-60 sm:h-64 object-cover object-top transition-transform duration-700 group-hover:scale-105"

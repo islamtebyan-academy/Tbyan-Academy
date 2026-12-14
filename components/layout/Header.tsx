@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import Link from 'next/link';
+import Link from '@/components/ui/PublicLink';
 import { usePathname } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { QURAN_COURSE_ORDER, quranCourse } from '@/lib/quran-courses';
@@ -234,7 +234,7 @@ export default function Header() {
         <div className="w-full flex items-center justify-between gap-4">
           {/* Prominent Academy Logo */}
           <Link href={homeUrl} className="group shrink-0 focus:outline-none">
-            <Logo variant="horizontal" light={useLightInk} />
+            <Logo variant="horizontal" loading="eager" light={useLightInk} />
           </Link>
 
           {/* Desktop Navigation (Home removed — Logo returns home) */}

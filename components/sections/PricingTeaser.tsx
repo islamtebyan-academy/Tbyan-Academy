@@ -1,7 +1,8 @@
 'use client';
 
+import MotionLoop from '@/components/ui/MotionLoop';
 import React, { useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/ui/PublicLink';
 import { useLocale, useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
 import { Check, Calendar, RotateCcw, ShieldCheck } from 'lucide-react';
@@ -258,9 +259,9 @@ export default function PricingTeaser({
                 } ${isRtl ? 'font-cairo' : 'font-dm'}`}
               >
                 <span>{l.quarterlyLabel}</span>
-                <span className="bg-[#065F46] text-[#FFFFFF] text-[11px] font-bold px-2 py-0.5 rounded-full animate-pulse">
+                <MotionLoop as="span" className="bg-[#065F46] text-[#FFFFFF] text-[11px] font-bold px-2 py-0.5 rounded-full animate-pulse">
                   -10%
-                </span>
+                </MotionLoop>
               </button>
             </div>
           </div>

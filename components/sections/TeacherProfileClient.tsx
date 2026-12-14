@@ -1,7 +1,8 @@
 'use client';
 
+import MotionLoop from '@/components/ui/MotionLoop';
 import React, { useRef } from 'react';
-import Link from 'next/link';
+import Link from '@/components/ui/PublicLink';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import {
@@ -450,8 +451,8 @@ export default function TeacherProfileClient({ settings, locale, slug }: Teacher
       {/* Deep midnight atmospheric gradient & geometric pattern */}
       <div className="absolute inset-0 bg-gradient-to-br from-[#162742] via-[#101E35] to-[#091521] pointer-events-none z-0" aria-hidden="true" />
       <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:70px_70px] opacity-[0.045] filter invert pointer-events-none z-0" aria-hidden="true" />
-      <div className="absolute top-16 left-10 w-80 h-80 bg-[#D4A843]/[0.09] blur-[120px] rounded-full animate-soft-pulse pointer-events-none z-0" aria-hidden="true" />
-      <div className="absolute bottom-10 right-10 w-80 h-80 bg-[#3A68B8]/[0.14] blur-[120px] rounded-full animate-soft-pulse pointer-events-none z-0" aria-hidden="true" />
+      <MotionLoop className="absolute top-16 left-10 w-80 h-80 bg-[#D4A843]/[0.09] blur-[120px] rounded-full animate-soft-pulse pointer-events-none z-0" aria-hidden="true" />
+      <MotionLoop className="absolute bottom-10 right-10 w-80 h-80 bg-[#3A68B8]/[0.14] blur-[120px] rounded-full animate-soft-pulse pointer-events-none z-0" aria-hidden="true" />
 
       <div className="pf-wrap relative z-10">
         {/* Back to Faculty Navigation */}
@@ -495,7 +496,8 @@ export default function TeacherProfileClient({ settings, locale, slug }: Teacher
                   sizes="(max-width: 1024px) 92vw, 380px"
                   quality={80}
                   className="object-cover object-top transition-transform duration-700 hover:scale-[1.03]"
-                  priority
+                  preload
+                  fetchPriority="high"
                 />
               </div>
 

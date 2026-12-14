@@ -1,6 +1,6 @@
 import React from 'react';
 import { setRequestLocale } from 'next-intl/server';
-import Link from 'next/link';
+import Link from '@/components/ui/PublicLink';
 import { MotionReveal, MotionStagger, MotionItem } from '@/components/ui/MotionReveal';
 import { localePath } from '@/lib/seo';
 

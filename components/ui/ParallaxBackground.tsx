@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef } from 'react';
 import Image from 'next/image';
+import { observeMotion } from './visibleMotion';
 
 interface ParallaxBackgroundProps {
   src: string;
@@ -29,11 +30,20 @@ export default function ParallaxBackground({ src, className = '' }: ParallaxBack
       }
     };
 
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
+    const stop = () => {
       window.removeEventListener('scroll', onScroll);
       if (rafId) window.cancelAnimationFrame(rafId);
+      rafId = 0;
+    };
+
+    const unobserve = observeMotion(el.parentElement ?? el, (active) => {
+      if (!active) return stop();
+      update();
+      window.addEventListener('scroll', onScroll, { passive: true });
+    });
+    return () => {
+      stop();
+      unobserve();
     };
   }, []);
 
@@ -50,7 +60,7 @@ export default function ParallaxBackground({ src, className = '' }: ParallaxBack
         role="presentation"
         width={1920}
         height={1080}
-        priority
+        preload
         fetchPriority="high"
         sizes="(max-width: 768px) 640px, 100vw"
         quality={60}

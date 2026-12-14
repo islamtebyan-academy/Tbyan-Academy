@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { observeMotion } from '@/components/ui/visibleMotion';
 import { useLocale, useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
@@ -29,6 +30,10 @@ export default function Testimonials({
 
   const [currentIndex, setCurrentIndex] = React.useState(0);
   const [visibleCards, setVisibleCards] = React.useState(2);
+  const [isVisible, setIsVisible] = React.useState(false);
+  const watchSection = React.useCallback((element: HTMLElement | null) => {
+    if (element) return observeMotion(element, setIsVisible);
+  }, []);
   const [isPaused, setIsPaused] = React.useState(false);
 
   React.useEffect(() => {
@@ -48,12 +53,12 @@ export default function Testimonials({
   const safeIndex = Math.min(currentIndex, maxIndex);
 
   React.useEffect(() => {
-    if (isPaused || maxIndex <= 0) return;
+    if (!isVisible || isPaused || maxIndex <= 0) return;
     const interval = setInterval(() => {
       setCurrentIndex((prev) => (prev < maxIndex ? prev + 1 : 0));
     }, 5000);
     return () => clearInterval(interval);
-  }, [isPaused, maxIndex, currentIndex]);
+  }, [isVisible, isPaused, maxIndex, currentIndex]);
 
   const nextSlide = () => {
     setCurrentIndex((prev) => (prev < maxIndex ? prev + 1 : 0));
@@ -65,7 +70,7 @@ export default function Testimonials({
 
   if (!testimonials.length) return null;
   return (
-    <section className="bg-parchment py-16 lg:py-20 border-b border-gold-muted/15 relative z-10 overflow-hidden">
+    <section ref={watchSection} className="bg-parchment py-16 lg:py-20 border-b border-gold-muted/15 relative z-10 overflow-hidden">
       {/* Repeating 8-star pattern background */}
       <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:100px_100px] opacity-[0.02] pointer-events-none" aria-hidden="true" />
 

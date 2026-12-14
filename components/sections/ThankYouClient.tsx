@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect } from 'react';
-import Link from 'next/link';
+import Link from '@/components/ui/PublicLink';
 import { useLocale } from 'next-intl';
 import { CheckCircle2, ArrowRight, ArrowLeft, MessageCircle } from 'lucide-react';
 import { fireAssessmentFormConversionOnThankYou, gtag_report_conversion } from '@/lib/gtag';

@@ -114,6 +114,7 @@ export default function Methodology({
               >
                 <div className="w-full xl:w-1/2 border border-[#7A5C12]/20 rounded-2xl overflow-hidden aspect-[4/3] relative shrink-0 shadow-md group-hover:border-[#D4A843]/60 transition-colors duration-500 bg-[#091521]">
                   <Image
+                    fetchPriority="low"
                     src={p.image}
                     alt={p.title}
                     width={640}

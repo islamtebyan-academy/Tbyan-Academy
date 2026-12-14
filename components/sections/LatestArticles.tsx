@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
+import Link from '@/components/ui/PublicLink';
 import Image from 'next/image';
 import { useLocale } from 'next-intl';
 import { motion } from 'framer-motion';
@@ -304,6 +304,7 @@ export default function LatestArticles({
               {/* Image Container */}
               <div className="relative h-56 w-full overflow-hidden bg-[#091521]">
                 <Image
+                  fetchPriority="low"
                   src={resolveOptimizedImage(article.image)}
                   alt={article.title}
                   width={640}

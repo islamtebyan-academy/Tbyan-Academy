@@ -1,7 +1,8 @@
 'use client';
 
+import MotionLoop from '@/components/ui/MotionLoop';
 import React, { useState, useMemo } from 'react';
-import Link from 'next/link';
+import Link from '@/components/ui/PublicLink';
 import Image from 'next/image';
 import { useLocale } from 'next-intl';
 import { motion, AnimatePresence, type Variants } from 'framer-motion';
@@ -1571,7 +1572,7 @@ export default function ProgramsPageClient({ initialTrack, landing, dbCourses, c
 
           <div className="absolute inset-0 bg-gradient-to-b from-[#0b162c]/82 via-[#0e1d3a]/68 to-[#091521]/92 pointer-events-none z-0" aria-hidden="true" />
           <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:120px_120px] opacity-[0.04] filter invert pointer-events-none z-0" aria-hidden="true" />
-          <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[420px] h-[280px] rounded-full bg-[#D4A843]/[0.09] blur-[120px] animate-soft-pulse pointer-events-none z-0" aria-hidden="true" />
+          <MotionLoop className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[420px] h-[280px] rounded-full bg-[#D4A843]/[0.09] blur-[120px] animate-soft-pulse pointer-events-none z-0" aria-hidden="true" />
 
           <div
             className="pf-wrap relative z-10 text-center flex flex-col justify-center items-center"
@@ -1601,7 +1602,7 @@ export default function ProgramsPageClient({ initialTrack, landing, dbCourses, c
           </div>
 
           <div className="absolute bottom-0 left-0 right-0 h-[2px] overflow-hidden pointer-events-none" aria-hidden="true">
-            <div className="w-full h-full bg-gradient-to-r from-transparent via-gold-hi/55 via-white/75 via-gold-hi/55 to-transparent bg-[length:200%_100%] animate-gold-shimmer" />
+            <MotionLoop className="w-full h-full bg-gradient-to-r from-transparent via-gold-hi/55 via-white/75 via-gold-hi/55 to-transparent bg-[length:200%_100%] animate-gold-shimmer" />
           </div>
         </section>
       )}
@@ -1672,7 +1673,7 @@ export default function ProgramsPageClient({ initialTrack, landing, dbCourses, c
                         <Image
                           src={resolveOptimizedImage(course.image)}
                           preload={Boolean(landing && idx === 0)}
-                          fetchPriority={landing && idx === 0 ? 'high' : undefined}
+                          fetchPriority={landing && idx === 0 ? 'high' : idx >= 3 ? 'low' : 'auto'}
                           alt={course.imageAlt || cleanArabic(course.title)}
                           width={640}
                           height={384}
@@ -1759,6 +1760,7 @@ export default function ProgramsPageClient({ initialTrack, landing, dbCourses, c
                         <div className="hidden xl:flex w-10 h-10 items-center justify-center select-none pointer-events-none shrink-0">
                           <Image
                             src="/logo-new.webp"
+                            fetchPriority="low"
                             alt=""
                             aria-hidden="true"
                             width={40}
@@ -1945,7 +1947,7 @@ export default function ProgramsPageClient({ initialTrack, landing, dbCourses, c
       <section className="relative py-16 lg:py-20 bg-[#091521] text-parchment overflow-hidden border-b border-gold-hi/20">
         <div className="absolute inset-0 bg-gradient-to-br from-[#122038] to-[#091521] pointer-events-none" aria-hidden="true" />
         <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:100px_100px] opacity-[0.04] pointer-events-none" aria-hidden="true" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[420px] h-[240px] rounded-full bg-[#D4A843]/[0.1] blur-[110px] animate-soft-pulse pointer-events-none" aria-hidden="true" />
+        <MotionLoop className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[420px] h-[240px] rounded-full bg-[#D4A843]/[0.1] blur-[110px] animate-soft-pulse pointer-events-none" aria-hidden="true" />
         <motion.div
           className="pf-wrap text-center relative z-10"
           variants={staggerContainer}

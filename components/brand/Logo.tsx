@@ -6,9 +6,10 @@ interface LogoProps {
   variant?: 'horizontal' | 'stacked' | 'icon';
   className?: string;
   light?: boolean;
+  loading?: 'eager' | 'lazy';
 }
 
-export default function Logo({ variant = 'horizontal', className = '', light = false }: LogoProps) {
+export default function Logo({ variant = 'horizontal', className = '', light = false, loading }: LogoProps) {
   const locale = useLocale();
   const isRtl = locale === 'ar';
 
@@ -87,7 +88,8 @@ export default function Logo({ variant = 'horizontal', className = '', light = f
         width={56}
         height={56}
         sizes="(max-width: 768px) 48px, 56px"
-        priority
+        preload={loading === undefined}
+        loading={loading}
         className="h-12 w-12 md:h-14 md:w-14 object-contain rendering-crisp shrink-0 transition-transform duration-300 group-hover:scale-105"
       />
       {isRtl ? (

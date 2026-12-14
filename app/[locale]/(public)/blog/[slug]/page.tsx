@@ -1,5 +1,5 @@
 import React from 'react';
-import Link from 'next/link';
+import Link from '@/components/ui/PublicLink';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
@@ -333,7 +333,8 @@ export default async function ArticlePage({ params }: PageProps) {
                   src={article.image}
                   alt={article.translation.title}
                   fill
-                  priority
+                  preload
+                  fetchPriority="high"
                   sizes="(max-width: 1200px) 100vw, 896px"
                   className="object-cover"
                 />
@@ -451,6 +452,7 @@ export default async function ArticlePage({ params }: PageProps) {
                 <div className="relative h-44 w-full overflow-hidden bg-sand/5">
                   <Image 
                     src={relArt.image}
+                    fetchPriority="low"
                     alt={relArt.translation.title}
                     fill
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 33vw, 25vw"

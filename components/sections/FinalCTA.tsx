@@ -1,7 +1,8 @@
 'use client';
 
+import MotionLoop from '@/components/ui/MotionLoop';
 import React from 'react';
-import Link from 'next/link';
+import Link from '@/components/ui/PublicLink';
 import { useLocale } from 'next-intl';
 import { motion } from 'framer-motion';
 import { BookOpen, MessageSquare } from 'lucide-react';
@@ -88,7 +89,7 @@ export default function FinalCTA({
             aria-hidden="true"
             className="absolute left-4 top-4 sm:left-6 sm:top-6 w-16 h-16 sm:w-28 sm:h-28 bg-[url('/logo-new.webp')] bg-contain bg-no-repeat opacity-[0.22] group-hover:opacity-[0.42] group-hover:scale-105 transition-all duration-1000 pointer-events-none filter invert brightness-200"
           />
-          <div
+          <MotionLoop
             aria-hidden="true"
             className="absolute -top-24 left-1/3 w-[320px] h-[320px] bg-[#D4A843]/15 blur-[90px] rounded-full animate-soft-pulse pointer-events-none"
           />

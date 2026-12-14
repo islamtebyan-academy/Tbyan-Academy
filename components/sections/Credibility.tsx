@@ -1,5 +1,6 @@
 'use client';
 
+import MotionLoop from '@/components/ui/MotionLoop';
 import React from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Award, BookOpen, Clock, Globe2, UserCheck } from 'lucide-react';
@@ -71,11 +72,11 @@ export default function Credibility({
         aria-hidden="true"
         className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:72px_72px] opacity-[0.09] filter invert pointer-events-none"
       />
-      <div
+      <MotionLoop
         aria-hidden="true"
         className="absolute -top-24 left-1/4 w-[460px] h-[340px] rounded-full bg-[#D4A843]/[0.16] blur-[110px] animate-soft-pulse pointer-events-none"
       />
-      <div
+      <MotionLoop
         aria-hidden="true"
         className="absolute -bottom-24 right-1/4 w-[460px] h-[340px] rounded-full bg-[#3A68B8]/[0.2] blur-[120px] animate-soft-pulse [animation-delay:1.5s] pointer-events-none"
       />

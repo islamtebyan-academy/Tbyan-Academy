@@ -1,10 +1,11 @@
+import MotionLoop from '@/components/ui/MotionLoop';
 import { QURAN_COURSE_ORDER, isQuranFoundation, isCombinedCourse } from '@/lib/quran-courses';
 import { ARABIC_COURSE_ORDER, isArabicFoundation, type ArabicCourse } from '@/lib/arabic-courses';
 import { ISLAMIC_COURSE_ORDER, isIslamicFoundation, type IslamicCourse } from '@/lib/islamic-courses';
 import { EXTRA_COURSE_SLUGS } from '@/lib/extra-courses';
 import React, { cache } from 'react';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/ui/PublicLink';
 import Image from 'next/image';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
@@ -766,8 +767,8 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
       <section className="relative pt-24 lg:pt-28 pb-12 lg:pb-16 bg-[#091521] text-parchment border-b border-gold-hi/25 overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-[#162742] via-[#101E35] to-[#091521] pointer-events-none" aria-hidden="true" />
         <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:70px_70px] opacity-[0.05] filter invert pointer-events-none" aria-hidden="true" />
-        <div className="absolute -left-20 top-10 w-80 h-80 bg-[#D4A843]/[0.11] rounded-full blur-[110px] animate-soft-pulse pointer-events-none" aria-hidden="true" />
-        <div className="absolute right-10 -bottom-20 w-80 h-80 bg-[#3A68B8]/[0.16] rounded-full blur-[110px] animate-soft-pulse pointer-events-none" aria-hidden="true" />
+        <MotionLoop className="absolute -left-20 top-10 w-80 h-80 bg-[#D4A843]/[0.11] rounded-full blur-[110px] animate-soft-pulse pointer-events-none" aria-hidden="true" />
+        <MotionLoop className="absolute right-10 -bottom-20 w-80 h-80 bg-[#3A68B8]/[0.16] rounded-full blur-[110px] animate-soft-pulse pointer-events-none" aria-hidden="true" />
 
         <div className="pf-wrap relative z-10 text-start">
           {/* Compact Back Navigation */}
@@ -819,7 +820,8 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
                       src={heroImageSrc}
                       alt={course.imageAlt || course.title}
                       fill
-                      priority
+                      preload
+                      fetchPriority="high"
                       sizes="(max-width: 1024px) 92vw, 40vw"
                       className="object-cover transition-transform duration-700 group-hover:scale-105 pointer-events-none"
                     />
@@ -931,7 +933,7 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
         </div>
 
         <div className="absolute bottom-0 left-0 right-0 h-[2px] overflow-hidden pointer-events-none" aria-hidden="true">
-          <div className="w-full h-full bg-gradient-to-r from-transparent via-gold-hi/55 via-white/75 via-gold-hi/55 to-transparent bg-[length:200%_100%] animate-gold-shimmer" />
+          <MotionLoop className="w-full h-full bg-gradient-to-r from-transparent via-gold-hi/55 via-white/75 via-gold-hi/55 to-transparent bg-[length:200%_100%] animate-gold-shimmer" />
         </div>
       </section>
 
@@ -973,7 +975,7 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
             <MotionItem className="lg:col-span-5 flex">
               <div className="w-full bg-[#091521] text-parchment border border-gold-hi/30 rounded-3xl p-6 lg:p-7 relative overflow-hidden shadow-xl flex flex-col justify-between group">
                 <div className="absolute inset-0 bg-gradient-to-br from-[#162742] via-[#122038] to-[#091521] pointer-events-none" aria-hidden="true" />
-                <div className="absolute -top-10 -right-10 w-36 h-36 rounded-full bg-[#D4A843]/12 blur-3xl animate-soft-pulse pointer-events-none" aria-hidden="true" />
+                <MotionLoop className="absolute -top-10 -right-10 w-36 h-36 rounded-full bg-[#D4A843]/12 blur-3xl animate-soft-pulse pointer-events-none" aria-hidden="true" />
 
                 <div className="relative z-10">
                   <span
@@ -1092,7 +1094,7 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
         <section className="py-16 lg:py-20 bg-[#091521] text-parchment relative z-10 border-b border-gold-hi/20 overflow-hidden text-start">
           <div className="absolute inset-0 bg-gradient-to-b from-[#091521] via-[#122038] to-[#091521] pointer-events-none" aria-hidden="true" />
           <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:70px_70px] opacity-[0.05] filter invert pointer-events-none" aria-hidden="true" />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] h-[280px] bg-[#D4A843]/[0.09] rounded-full blur-[120px] animate-soft-pulse pointer-events-none" aria-hidden="true" />
+          <MotionLoop className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] h-[280px] bg-[#D4A843]/[0.09] rounded-full blur-[120px] animate-soft-pulse pointer-events-none" aria-hidden="true" />
 
           <div className="pf-wrap relative z-10">
             <MotionStagger className="text-center mb-12 space-y-2.5">
@@ -1309,7 +1311,7 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
               <div className="absolute inset-0 bg-gradient-to-br from-[#162742] via-[#122038] to-[#091521] pointer-events-none" aria-hidden="true" />
               <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-gold-muted via-gold-hi to-gold-muted opacity-85" aria-hidden="true" />
               <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:80px_80px] opacity-[0.04] filter invert pointer-events-none" aria-hidden="true" />
-              <div className="absolute -top-16 left-1/2 -translate-x-1/2 w-80 h-44 rounded-full bg-[#D4A843]/12 blur-[90px] animate-soft-pulse pointer-events-none" aria-hidden="true" />
+              <MotionLoop className="absolute -top-16 left-1/2 -translate-x-1/2 w-80 h-44 rounded-full bg-[#D4A843]/12 blur-[90px] animate-soft-pulse pointer-events-none" aria-hidden="true" />
 
               <div className="relative z-10 max-w-2xl mx-auto space-y-6">
                 <div className="w-14 h-14 mx-auto rounded-2xl glass-dark-card border border-[#D4A843]/40 flex items-center justify-center text-[#D4A843] shadow-[0_8px_28px_rgba(212,168,67,0.18)]">

@@ -1,5 +1,6 @@
 'use client';
 
+import MotionLoop from '@/components/ui/MotionLoop';
 import { useBooking } from './useBooking';
 
 import React, { useState, useEffect } from 'react';
@@ -264,7 +265,7 @@ export default function HowItWorks({
     <section className="bg-[#091521] py-12 lg:py-16 relative z-10 border-b border-gold-muted/15 overflow-hidden text-parchment">
       <div className="absolute inset-0 bg-gradient-to-b from-[#162742] via-[#122038] to-[#091521] pointer-events-none" aria-hidden="true" />
       <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:60px_60px] opacity-[0.04] pointer-events-none" aria-hidden="true" />
-      <div
+      <MotionLoop
         aria-hidden="true"
         className="absolute top-1/3 left-1/4 w-[420px] h-[300px] rounded-full bg-[#D4A843]/[0.08] blur-[120px] animate-soft-pulse pointer-events-none"
       />
@@ -289,7 +290,7 @@ export default function HowItWorks({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 relative max-w-4xl mx-auto">
             <div className="hidden sm:block absolute top-6 left-[15%] right-[15%] z-0" aria-hidden="true">
-              <div className="w-full h-[2px] bg-gradient-to-r from-gold/15 via-gold-hi to-gold/15 shadow-[0_0_8px_rgba(212,175,55,0.5)] rounded-full animate-pulse" />
+              <MotionLoop className="w-full h-[2px] bg-gradient-to-r from-gold/15 via-gold-hi to-gold/15 shadow-[0_0_8px_rgba(212,175,55,0.5)] rounded-full animate-pulse" />
             </div>
             {steps.map((step, idx) => (
               <motion.div key={idx} className="text-center relative z-10 group" variants={itemVariants}>
@@ -370,6 +371,7 @@ export default function HowItWorks({
                   </label>
                   <div className="flex items-center gap-1.5 shrink-0">
                     <Image
+                      fetchPriority="low"
                       src="/logo-new.webp"
                       alt=""
                       aria-hidden="true"

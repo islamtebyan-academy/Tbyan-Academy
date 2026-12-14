@@ -1,7 +1,8 @@
 'use client';
 
+import MotionLoop from '@/components/ui/MotionLoop';
 import React, { useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/ui/PublicLink';
 import { motion, type Variants } from 'framer-motion';
 import {
   Check,
@@ -372,7 +373,7 @@ export default function PricingClient({ settings, locale, tuition }: PricingClie
         <ParallaxBackground src="/images/about-us-bg.webp" className="md:bg-[length:100%_100%]" />
         <div className="absolute inset-0 bg-gradient-to-b from-midnight/88 via-midnight/76 to-[#091521]/96 pointer-events-none z-0" aria-hidden="true" />
         <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:120px_120px] opacity-[0.04] filter invert pointer-events-none z-0" aria-hidden="true" />
-        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[420px] h-[280px] rounded-full bg-[#D4A843]/[0.09] blur-[120px] animate-soft-pulse pointer-events-none z-0" aria-hidden="true" />
+        <MotionLoop className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[420px] h-[280px] rounded-full bg-[#D4A843]/[0.09] blur-[120px] animate-soft-pulse pointer-events-none z-0" aria-hidden="true" />
 
         <motion.div
           className="pf-wrap relative z-10 text-center"
@@ -422,7 +423,7 @@ export default function PricingClient({ settings, locale, tuition }: PricingClie
         </motion.div>
 
         <div className="absolute bottom-0 left-0 right-0 h-[2.5px] overflow-hidden pointer-events-none" aria-hidden="true">
-          <div className="w-full h-full bg-gradient-to-r from-transparent via-gold-hi/55 via-white/80 via-parchment/65 via-gold-hi/55 to-transparent bg-[length:200%_100%] animate-gold-shimmer" />
+          <MotionLoop className="w-full h-full bg-gradient-to-r from-transparent via-gold-hi/55 via-white/80 via-parchment/65 via-gold-hi/55 to-transparent bg-[length:200%_100%] animate-gold-shimmer" />
         </div>
       </section>
 
@@ -813,7 +814,7 @@ export default function PricingClient({ settings, locale, tuition }: PricingClie
             <div className="absolute inset-0 bg-gradient-to-br from-[#162742] via-[#22314b] to-[#122038] pointer-events-none" aria-hidden="true" />
             <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-gold-muted via-gold-hi to-gold-muted opacity-85" aria-hidden="true" />
             <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:90px_90px] opacity-[0.04] filter invert pointer-events-none" aria-hidden="true" />
-            <div className="absolute -top-20 left-1/3 w-72 h-72 rounded-full bg-[#D4A843]/12 blur-[90px] animate-soft-pulse pointer-events-none" aria-hidden="true" />
+            <MotionLoop className="absolute -top-20 left-1/3 w-72 h-72 rounded-full bg-[#D4A843]/12 blur-[90px] animate-soft-pulse pointer-events-none" aria-hidden="true" />
 
             <div className="relative z-10">
               <span className={`inline-block pf-type-micro uppercase tracking-[0.2em] text-[#D4A843] font-bold mb-4 ${isRtl ? 'font-cairo' : 'font-dm'}`}>

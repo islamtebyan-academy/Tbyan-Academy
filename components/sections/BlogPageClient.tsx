@@ -1,15 +1,16 @@
 'use client';
 
+import { observeMotion } from '@/components/ui/visibleMotion';
+import MotionLoop, { watchAnimation } from '@/components/ui/MotionLoop';
 import React, { useState, useMemo, useEffect } from 'react';
-import Link from 'next/link';
+import Link from '@/components/ui/PublicLink';
 import Image from 'next/image';
 import { useLocale } from 'next-intl';
-import { motion, AnimatePresence, Variants } from 'framer-motion';
+import { motion, AnimatePresence, useAnimationControls, type Variants } from 'framer-motion';
 import { 
   Search, X, Calendar, Clock, Bookmark, ArrowLeft, ArrowRight
 } from 'lucide-react';
 import ParallaxBackground from '@/components/ui/ParallaxBackground';
-import { createClient } from '@/lib/supabase/client';
 import { Article, ARTICLES_DATA, BASE_ARTICLES } from '@/app/[locale]/(public)/blog/data';
 
 const fadeInUp: Variants = {
@@ -36,6 +37,17 @@ export default function BlogPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [dbArticles, setDbArticles] = useState<Article[]>([]);
+
+  const indicator = React.useRef<HTMLDivElement>(null);
+  const bounce = useAnimationControls();
+
+  useEffect(() => {
+    if (!indicator.current) return;
+    return observeMotion(indicator.current, (active) => {
+      if (active) void bounce.start({ y: [0, 8, 0], opacity: 1 });
+      else bounce.stop();
+    });
+  }, [bounce]);
 
   // Localization labels
   const labels = useMemo(() => {
@@ -121,6 +133,7 @@ export default function BlogPage() {
   useEffect(() => {
     const fetchArticles = async () => {
       try {
+        const { createClient } = await import('@/lib/supabase/client');
         const supabase = createClient();
         const { data, error } = await supabase
           .from('articles')
@@ -259,7 +272,8 @@ export default function BlogPage() {
         {/* Scroll Indicator */}
         <motion.div 
           className="absolute bottom-10 left-1/2 -translate-x-1/2 z-20 cursor-pointer flex flex-col items-center gap-2 text-gold-champagne text-center"
-          animate={{ y: [0, 8, 0], opacity: 1 }}
+          ref={indicator}
+          animate={bounce}
           transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
           onClick={() => document.getElementById('articles-listing-section')?.scrollIntoView({ behavior: 'smooth' })}
           initial={{ opacity: 0 }}
@@ -271,7 +285,7 @@ export default function BlogPage() {
         </motion.div>
 
         <div className="absolute bottom-0 left-0 right-0 h-[2px] overflow-hidden pointer-events-none">
-          <div className="w-full h-full bg-gradient-to-r from-transparent via-gold-hi/50 via-white/70 via-gold-hi/50 to-transparent animate-gold-shimmer" />
+          <MotionLoop className="w-full h-full bg-gradient-to-r from-transparent via-gold-hi/50 via-white/70 via-gold-hi/50 to-transparent animate-gold-shimmer" />
         </div>
       </section>
 
@@ -340,9 +354,10 @@ export default function BlogPage() {
                 className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
                 variants={staggerContainer}
                 initial="hidden"
-                animate="visible"
+                whileInView="visible"
+                viewport={{ once: true }}
               >
-                {filteredArticles.map((article) => (
+                {filteredArticles.map((article, index) => (
                   <motion.article
                     key={article.slug}
                     className="flex flex-col bg-white rounded-3xl border border-gold-muted/15 overflow-hidden shadow-[0_12px_40px_rgba(139,115,85,0.03)] hover:shadow-[0_24px_60px_rgba(139,115,85,0.08)] hover:border-gold-hi/30 transition-all duration-500 group"
@@ -353,7 +368,10 @@ export default function BlogPage() {
                     {/* Image frame */}
                     <div className="relative h-56 w-full overflow-hidden bg-[#FDFAF3]">
                       <Image
+                        ref={watchAnimation}
+                        style={{ animationPlayState: 'paused' }}
                         src={article.image}
+                        fetchPriority={index >= 3 ? 'low' : 'auto'}
                         alt={article.translation.title}
                         fill
                         sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
@@ -411,7 +429,8 @@ export default function BlogPage() {
               <motion.div 
                 className="text-center py-20 bg-white border border-gold-muted/12 rounded-3xl"
                 initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true }}
                 exit={{ opacity: 0 }}
               >
                 <Bookmark className="w-12 h-12 text-gold-muted/30 mx-auto mb-4" />

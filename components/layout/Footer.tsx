@@ -1,7 +1,8 @@
 'use client';
 
+import MotionLoop from '@/components/ui/MotionLoop';
 import React from 'react';
-import Link from 'next/link';
+import Link from '@/components/ui/PublicLink';
 import { usePathname } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
@@ -28,14 +29,14 @@ export default function Footer({ verseOverride }: { verseOverride?: string }) {
   return (
     <footer className="relative z-10 bg-[#091521] text-[#F2ECD8] border-t border-[#D4A843]/30 dark-pattern-overlay overflow-hidden">
       {/* Ambient pulsing glow behind footer glass card */}
-      <div
+      <MotionLoop
         aria-hidden="true"
         className="absolute top-12 left-1/2 -translate-x-1/2 w-[520px] h-[220px] rounded-full bg-[#D4A843]/[0.07] blur-[110px] animate-soft-pulse pointer-events-none"
       />
 
       {/* Signature Animated Gold Shimmer Top Hairline */}
       <div className="absolute top-0 left-0 right-0 h-[2px] overflow-hidden pointer-events-none">
-        <div className="w-full h-full bg-gradient-to-r from-transparent via-[#D4A843]/60 via-white/85 via-[#F2ECD8]/75 via-[#D4A843]/60 to-transparent bg-[length:200%_100%] animate-gold-shimmer" />
+        <MotionLoop className="w-full h-full bg-gradient-to-r from-transparent via-[#D4A843]/60 via-white/85 via-[#F2ECD8]/75 via-[#D4A843]/60 to-transparent bg-[length:200%_100%] animate-gold-shimmer" />
       </div>
 
       <div className="pf-wrap relative z-10 pt-12 pb-14">
@@ -48,7 +49,7 @@ export default function Footer({ verseOverride }: { verseOverride?: string }) {
           className="glass-dark-card border border-[#D4A843]/30 rounded-3xl p-6 md:p-7 mb-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 shadow-[0_14px_45px_rgba(0,0,0,0.3)]"
         >
           <div className="flex flex-col gap-3.5 max-w-2xl text-start">
-            <Logo variant="horizontal" light={true} />
+            <Logo variant="horizontal" loading="lazy" light={true} />
             <blockquote
               className={`border-s-2 border-[#D4A843] ps-4 text-[14px] leading-relaxed pf-measure italic text-[#F2ECD8]/90 ${
                 isRtl ? 'font-cairo' : 'font-dm'

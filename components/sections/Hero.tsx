@@ -1,5 +1,6 @@
+import MotionLoop from '@/components/ui/MotionLoop';
 import React from 'react';
-import Link from 'next/link';
+import Link from '@/components/ui/PublicLink';
 import { useLocale, useTranslations } from 'next-intl';
 import ParallaxBackground from '../ui/ParallaxBackground';
 import { CalendarCheckSvg, ManuscriptOpenSvg } from '../ui/AcademyIcons';
@@ -80,7 +81,7 @@ export default function Hero({
       />
 
       {/* Ambient Subtle Pulsing Gold Glow */}
-      <div
+      <MotionLoop
         aria-hidden="true"
         className="absolute top-1/4 start-1/4 w-[380px] h-[380px] rounded-full bg-[#D4A843]/[0.06] blur-[120px] animate-soft-pulse pointer-events-none z-0"
       />
@@ -91,7 +92,7 @@ export default function Hero({
           {/* Tagline with live subtle gold pulse dot */}
           <div className="inline-flex items-center gap-2.5 mb-4 animate-fade-up">
             <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#D4A843] opacity-75" />
+              <MotionLoop as="span" className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#D4A843] opacity-75" />
               <span className="relative inline-flex rounded-full h-2 w-2 bg-[#D4A843]" />
             </span>
             <span
@@ -198,7 +199,7 @@ export default function Hero({
         </div>
         {/* Animated bottom gold shimmer border */}
         <div className="absolute bottom-0 left-0 right-0 h-[2px] overflow-hidden pointer-events-none">
-          <div className="w-full h-full bg-gradient-to-r from-transparent via-[#D4A843]/60 via-white/85 via-[#F2ECD8]/75 via-[#D4A843]/60 to-transparent bg-[length:200%_100%] animate-gold-shimmer" />
+          <MotionLoop className="w-full h-full bg-gradient-to-r from-transparent via-[#D4A843]/60 via-white/85 via-[#F2ECD8]/75 via-[#D4A843]/60 to-transparent bg-[length:200%_100%] animate-gold-shimmer" />
         </div>
       </div>
     </section>

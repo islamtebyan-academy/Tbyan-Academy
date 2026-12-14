@@ -1,7 +1,8 @@
 'use client';
 
+import MotionLoop from '@/components/ui/MotionLoop';
 import React from 'react';
-import Link from 'next/link';
+import Link from '@/components/ui/PublicLink';
 import { useLocale } from 'next-intl';
 import { motion } from 'framer-motion';
 import { Scroll, UserCheck, GraduationCap, ArrowRight, ArrowLeft } from 'lucide-react';
@@ -147,7 +148,7 @@ export default function AboutTeaser({
               aria-hidden="true"
               className="absolute right-4 bottom-4 w-28 h-28 bg-[url('/logo-new.webp')] bg-contain bg-no-repeat opacity-[0.1] filter invert brightness-200 pointer-events-none group-hover:scale-110 transition-transform duration-1000"
             />
-            <div
+            <MotionLoop
               aria-hidden="true"
               className="absolute -top-10 -left-10 w-[180px] h-[180px] bg-[#D4A843]/12 blur-[60px] rounded-full animate-soft-pulse pointer-events-none"
             />
@@ -188,7 +189,7 @@ export default function AboutTeaser({
               <span className="pf-type-micro uppercase tracking-widest text-[#D4A843] font-semibold font-dm">
                 AL-AZHAR SCHOLASTIC WAY
               </span>
-              <div className="w-2 h-2 rounded-full bg-[#D4A843] rotate-45 animate-pulse" aria-hidden="true" />
+              <MotionLoop className="w-2 h-2 rounded-full bg-[#D4A843] rotate-45 animate-pulse" aria-hidden="true" />
             </div>
           </motion.div>
 
