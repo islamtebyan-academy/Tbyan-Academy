@@ -273,13 +273,13 @@ export default function HowItWorks({
       <div className="pf-wrap relative z-10">
         {/* ═══ Top: 3-Step Mini Process ═══ */}
         <motion.div
-          className="mb-10"
+          className="mb-6 sm:mb-10"
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: '-50px' }}
           variants={containerVariants}
         >
-          <motion.div className="text-center mb-8" variants={itemVariants}>
+          <motion.div className="text-center mb-5 sm:mb-8" variants={itemVariants}>
             <span className={`inline-block pf-type-micro uppercase tracking-[0.2em] text-[#D4A843] font-bold mb-2 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
               {isRtl ? 'كيف يعمل النظام' : locale === 'fr' ? 'COMMENT ÇA MARCHE' : 'HOW IT WORKS'}
             </span>
@@ -288,19 +288,19 @@ export default function HowItWorks({
             </h2>
           </motion.div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 relative max-w-4xl mx-auto">
+          <div className="grid grid-cols-3 gap-2 sm:gap-5 relative max-w-4xl mx-auto">
             <div className="hidden sm:block absolute top-6 left-[15%] right-[15%] z-0" aria-hidden="true">
               <MotionLoop className="w-full h-[2px] bg-gradient-to-r from-gold/15 via-gold-hi to-gold/15 shadow-[0_0_8px_rgba(212,175,55,0.5)] rounded-full animate-pulse" />
             </div>
             {steps.map((step, idx) => (
               <motion.div key={idx} className="text-center relative z-10 group" variants={itemVariants}>
-                <div className="relative w-12 h-12 mx-auto rounded-2xl bg-white border border-gold-muted/25 shadow-[0_6px_24px_rgba(139,115,85,0.16)] flex items-center justify-center text-[#7A5C12] mb-2.5 transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-105">
+                <div className="relative w-9 h-9 sm:w-12 sm:h-12 mx-auto rounded-xl sm:rounded-2xl bg-white border border-gold-muted/25 shadow-[0_6px_24px_rgba(139,115,85,0.16)] flex items-center justify-center text-[#7A5C12] mb-2 sm:mb-2.5 max-sm:[&>svg]:w-4 max-sm:[&>svg]:h-4 transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-105">
                   {step.icon}
-                  <span className="absolute -top-2 -right-2 bg-[#D4A843] text-[#091521] text-[11px] font-bold rounded-full w-5 h-5 flex items-center justify-center">
+                  <span className="absolute -top-1.5 -right-1.5 sm:-top-2 sm:-right-2 bg-[#D4A843] text-[#091521] text-[9px] sm:text-[11px] font-bold rounded-full w-4 h-4 sm:w-5 sm:h-5 flex items-center justify-center">
                     {step.number}
                   </span>
                 </div>
-                <h3 className={`text-[17px] text-parchment font-bold ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
+                <h3 className={`text-[13px] sm:text-[17px] max-sm:leading-snug text-parchment font-bold ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
                   {step.title}
                 </h3>
               </motion.div>
@@ -318,7 +318,7 @@ export default function HowItWorks({
             variants={containerVariants}
           >
             {/* LEFT: Why + Benefits + Stats + Dedicated Notes/Goals Glass Card */}
-            <motion.div className={`lg:col-span-1 flex flex-col justify-between gap-4 ${isRtl ? 'lg:order-2' : 'lg:order-1'}`} variants={itemVariants}>
+            <motion.div className={`order-2 lg:col-span-1 flex flex-col justify-between gap-4 ${isRtl ? 'lg:order-2' : 'lg:order-1'}`} variants={itemVariants}>
               <div>
                 <h3 className={`pf-type-h2 text-parchment font-bold mb-4 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
                   {whyTitleOverride || activeContent.whyTitle}
@@ -397,8 +397,8 @@ export default function HowItWorks({
             </motion.div>
 
             {/* RIGHT: Compact Single-Screen Booking Form */}
-            <motion.div className={`lg:col-span-1 ${isRtl ? 'lg:order-1' : 'lg:order-2'} w-full flex`} variants={itemVariants}>
-              <div className="w-full bg-white rounded-3xl border border-gold-muted/20 shadow-[0_20px_60px_rgba(0,0,0,0.28)] p-5 relative overflow-hidden text-midnight flex flex-col justify-between">
+            <motion.div className={`order-1 lg:col-span-1 ${isRtl ? 'lg:order-1' : 'lg:order-2'} w-full flex`} variants={itemVariants}>
+              <div className="w-full bg-white rounded-3xl border border-gold-muted/20 shadow-[0_20px_60px_rgba(0,0,0,0.28)] p-3.5 sm:p-5 relative overflow-hidden text-midnight flex flex-col justify-between">
                 <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-gold-muted/20 via-gold-hi to-gold-muted/20" aria-hidden="true" />
 
                 {isSuccess ? (
@@ -426,7 +426,7 @@ export default function HowItWorks({
 
                     <div className="space-y-2.5">
                       {/* Row 1: First + Last Name */}
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
                         <div>
                           <label htmlFor="home-firstName" className={labelClass}>{activeContent.firstName}</label>
                           <input
@@ -456,8 +456,8 @@ export default function HowItWorks({
                       </div>
 
                       {/* Row 2: Email + Age */}
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                        <div className="sm:col-span-2">
+                      <div className="grid grid-cols-3 gap-2 sm:gap-2.5 max-sm:items-end">
+                        <div className="col-span-2 max-sm:min-w-0">
                           <label htmlFor="home-email" className={labelClass}>{activeContent.email}</label>
                           <input
                             type="email"
@@ -549,8 +549,8 @@ export default function HowItWorks({
                       </div>
 
                       {/* Row 6: Country (aligned h-9) + WhatsApp (aligned h-9) */}
-                      <div className="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
-                        <div className="sm:col-span-2">
+                      <div className="grid grid-cols-5 gap-2 sm:gap-2.5 max-sm:items-end">
+                        <div className="col-span-2 max-sm:min-w-0">
                           <label htmlFor="home-country" className={labelClass}>{activeContent.countryLabel}</label>
                           <select
                             id="home-country"
@@ -566,7 +566,7 @@ export default function HowItWorks({
                           </select>
                           <input type="hidden" name="country" value={formData.country} />
                         </div>
-                        <div className="sm:col-span-3">
+                        <div className="col-span-3 max-sm:min-w-0">
                           <label htmlFor="home-whatsapp" className={labelClass}>{activeContent.whatsapp}</label>
                           <div className="h-9 flex items-center rounded-xl border border-gold-muted/25 bg-white overflow-hidden focus-within:border-gold focus-within:ring-2 focus-within:ring-gold/15">
                             <span className={`h-full px-2.5 bg-parchment/45 border-e border-gold-muted/20 text-[12px] font-semibold text-[#3A332A] shrink-0 flex items-center gap-1 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
