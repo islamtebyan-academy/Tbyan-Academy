@@ -13,6 +13,7 @@ export default function WhatsAppFloating() {
   if (normalizedPath === '/book') {
     return null;
   }
+  const isCatalog = /^\/programs(?:\/(?:quran|arabic|islamic|kids))?\/?$/.test(normalizedPath);
   const tooltipText =
     locale === 'ar'
       ? 'تواصل معنا عبر واتساب'
@@ -35,18 +36,18 @@ export default function WhatsAppFloating() {
         onClick={() => gtag_report_conversion(whatsappUrl)}
         aria-label="WhatsApp Chat"
         title={tooltipText}
-        className="group w-12 h-12 lg:w-13 lg:h-13 p-0 bg-[#128C7E] bg-gradient-to-br from-[#25D366] to-[#128C7E] text-[#FFFFFF] rounded-full flex items-center justify-center shadow-[0_10px_32px_rgba(37,211,102,0.32)] relative transition-all duration-300 hover:scale-110 hover:shadow-[0_14px_40px_rgba(37,211,102,0.45)] active:scale-95 cursor-pointer"
+        className={`group ${isCatalog ? 'size-[42px] md:size-12' : 'size-12'} lg:size-13 p-0 bg-[#128C7E] bg-gradient-to-br from-[#25D366] to-[#128C7E] text-[#FFFFFF] rounded-full flex items-center justify-center shadow-[0_10px_32px_rgba(37,211,102,0.32)] relative transition-all duration-300 hover:scale-110 hover:shadow-[0_14px_40px_rgba(37,211,102,0.45)] active:scale-95 cursor-pointer`}
       >
         <span
           aria-hidden="true"
-          className="absolute -inset-1.5 rounded-full bg-gradient-to-r from-[#25D366] to-[#128C7E] opacity-25 animate-ping pointer-events-none"
+          className={`absolute ${isCatalog ? '-inset-1 md:-inset-1.5' : '-inset-1.5'} rounded-full bg-gradient-to-r from-[#25D366] to-[#128C7E] opacity-25 animate-ping pointer-events-none`}
         />
         <span
           aria-hidden="true"
-          className="absolute -inset-3 rounded-full bg-gradient-to-r from-[#25D366]/45 to-[#128C7E]/45 opacity-15 animate-pulse pointer-events-none"
+          className={`absolute ${isCatalog ? '-inset-2 md:-inset-3' : '-inset-3'} rounded-full bg-gradient-to-r from-[#25D366]/45 to-[#128C7E]/45 opacity-15 animate-pulse pointer-events-none`}
         />
         <svg
-          className="w-6 h-6 relative z-10 filter drop-shadow-sm transition-transform duration-300 group-hover:scale-110"
+          className={`${isCatalog ? 'size-[21px] md:size-6' : 'size-6'} relative z-10 filter drop-shadow-sm transition-transform duration-300 group-hover:scale-110`}
           fill="currentColor"
           viewBox="0 0 24 24"
           aria-hidden="true"

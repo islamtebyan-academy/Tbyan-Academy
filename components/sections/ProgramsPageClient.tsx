@@ -1672,6 +1672,7 @@ export default function ProgramsPageClient({ initialTrack, landing, dbCourses, c
                         <Image
                           src={resolveOptimizedImage(course.image)}
                           preload={Boolean(landing && idx === 0)}
+                          fetchPriority={landing && idx === 0 ? 'high' : undefined}
                           alt={course.imageAlt || cleanArabic(course.title)}
                           width={640}
                           height={384}
