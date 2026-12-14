@@ -6,7 +6,7 @@ import BookPageLoader, { BookPageFallback } from '@/components/sections/BookPage
 import { buildPageMetadata, normalizeLocale } from '@/lib/seo';
 import { buildBreadcrumbNode, buildOrganizationNode, serializeJsonLd } from '@/lib/schema';
 
-export const revalidate = 600;
+export const dynamic = 'force-dynamic';
 
 const META = {
   ar: {

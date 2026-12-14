@@ -34,7 +34,7 @@ import {
   getStaticSlug,
 } from '../data';
 
-export const revalidate = 600;
+export const revalidate = 86400;
 
 const REDIRECTED_COURSE_SLUGS = new Set(['seerah']);
 

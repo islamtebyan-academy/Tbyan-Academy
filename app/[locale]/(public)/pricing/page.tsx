@@ -1,12 +1,12 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
-import { pageText, getTuition } from '@/lib/public-content';
+import { pageText, getPublicTuition } from '@/lib/public-content';
 import PricingClient from '@/components/sections/PricingClient';
 import { buildPageMetadata, normalizeLocale } from '@/lib/seo';
 import { buildBreadcrumbNode, buildOrganizationNode, serializeJsonLd } from '@/lib/schema';
 
-export const revalidate = 600;
+export const revalidate = 86400;
 
 const META = {
   ar: {
@@ -48,7 +48,7 @@ export default async function PricingPage({ params }: PricingPageProps) {
 
   const [settings, tuition] = await Promise.all([
     pageText(['pricing_plan1_name','pricing_plan2_name','pricing_plan3_name'], locale),
-    getTuition(),
+    getPublicTuition(),
   ]);
 
   const loc = normalizeLocale(locale);

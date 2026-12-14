@@ -7,7 +7,7 @@ import { buildBreadcrumbNode, buildOrganizationNode, serializeJsonLd } from '@/l
 import { resolveOptimizedImage } from '@/lib/images';
 import TeachersListClient from '@/components/sections/TeachersListClient';
 
-export const revalidate = 600;
+export const revalidate = 86400;
 
 interface TeachersPageProps {
   params: Promise<{ locale: string }>;

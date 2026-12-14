@@ -1,7 +1,8 @@
 'use client';
 
 import MotionLoop from '@/components/ui/MotionLoop';
-import React, { useState, useMemo } from 'react';
+import React, { Suspense, useEffect, useState, useMemo } from 'react';
+import { useSearchParams } from 'next/navigation';
 import Link from '@/components/ui/PublicLink';
 import Image from 'next/image';
 import { useLocale } from 'next-intl';
@@ -1267,13 +1268,29 @@ interface ProgramsPageProps {
   initialTrack: string;
   landing?: { title: string; description: string };
   dbCourses: DbCourse[];
-  campaign: string;
 }
 
-export default function ProgramsPageClient({ initialTrack, landing, dbCourses, campaign }: ProgramsPageProps) {
+// Isolate the browser query read so the entire catalog can still be prerendered.
+function CampaignQuerySync({ onChange }: { onChange: (value: string) => void }) {
+  const params = useSearchParams();
+  const query = params?.toString() ?? '';
+  useEffect(() => {
+    const campaign = new URLSearchParams();
+    for (const [key, value] of new URLSearchParams(query)) {
+      if (/^(utm_.+|gclid|gbraid|wbraid|gad_source|gad_campaignid|dclid|fbclid|msclkid|_gl)$/i.test(key)) {
+        campaign.append(key, value);
+      }
+    }
+    onChange(campaign.toString());
+  }, [query, onChange]);
+  return null;
+}
+
+export default function ProgramsPageClient({ initialTrack, landing, dbCourses }: ProgramsPageProps) {
   const locale = useLocale();
   const isRtl = locale === 'ar';
   const [selectedTrack, setSelectedTrack] = useState(initialTrack);
+  const [campaign, setCampaign] = useState('');
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
   const topic = selectedTrack === 'arabic' || selectedTrack === 'islamic' ? selectedTrack : 'quran';
   function localLink(path: string) {
@@ -1541,6 +1558,7 @@ export default function ProgramsPageClient({ initialTrack, landing, dbCourses, c
 
   return (
     <article className={`min-h-screen bg-ivory text-midnight overflow-x-clip ${landing && (initialTrack === 'quran' || initialTrack === 'islamic' || initialTrack === 'arabic') ? 'campaign-program-catalog' : ''}`}>
+      <Suspense fallback={null}><CampaignQuerySync onChange={setCampaign} /></Suspense>
       {landing ? (
         <section className="relative overflow-hidden border-b border-gold-hi/30 bg-gradient-to-br from-[#122038] to-[#091521] pt-24 pb-8 md:pt-32 md:pb-12 text-parchment text-center">
           <script type="application/ld+json" dangerouslySetInnerHTML={{

@@ -3,6 +3,8 @@ import { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import ThankYouClient from '@/components/sections/ThankYouClient';
 
+export const dynamic = 'force-dynamic';
+
 export async function generateMetadata({
   params,
 }: {

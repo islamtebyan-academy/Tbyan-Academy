@@ -7,7 +7,7 @@ import Footer from '@/components/layout/Footer';
 import WhatsAppFloating from '@/components/ui/WhatsAppFloating';
 import { createStaticClient } from '@/lib/supabase/server';
 
-export const revalidate = 600;
+export const revalidate = 86400;
 
 interface PublicLayoutProps {
   children: React.ReactNode;

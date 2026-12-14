@@ -6,7 +6,7 @@ import { pageText } from '@/lib/public-content';
 import { buildPageMetadata, normalizeLocale } from '@/lib/seo';
 import { buildBreadcrumbNode, buildOrganizationNode, serializeJsonLd } from '@/lib/schema';
 
-export const revalidate = 600;
+export const revalidate = 86400;
 
 const META = {
   ar: {

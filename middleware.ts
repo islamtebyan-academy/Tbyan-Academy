@@ -10,7 +10,10 @@ const intlMiddleware = createMiddleware({
   defaultLocale: 'en',
 
   // Keep default-language public links unprefixed
-  localePrefix: 'as-needed'
+  localePrefix: 'as-needed',
+  // The public URL is the locale authority; only explicit language switches write a preference.
+  localeDetection: false,
+  localeCookie: false,
 });
 
 // Use a stable locale in portal URLs, including on login redirects and server actions.
@@ -27,7 +30,22 @@ export async function middleware(request: NextRequest) {
 
     const isPortalRoute = /^\/(?:ar|en|fr)?\/?portal(?:\/|$)/.test(pathname);
     const isAdminRoute = /^\/(?:ar|en|fr)?\/?admin(?:\/|$)/.test(pathname);
-    if (!isPortalRoute && !isAdminRoute) return intlMiddleware(request);
+    if (!isPortalRoute && !isAdminRoute) {
+      // Preserve old campaign URLs without rendering request-specific catalog HTML.
+      const legacy = /^\/(?:(ar|en|fr)\/)?programs\/?$/.exec(pathname);
+      const track = request.nextUrl.searchParams.get('track');
+      if ((request.method === 'GET' || request.method === 'HEAD') && legacy &&
+          track && ['quran', 'islamic', 'arabic', 'kids'].includes(track)) {
+        const target = request.nextUrl.clone();
+        const prefix = legacy[1] && legacy[1] !== 'en' ? '/' + legacy[1] : '';
+        target.pathname = prefix + '/programs/' + track;
+        // Keep every query parameter, including the original track and campaign IDs.
+        const redirect = NextResponse.redirect(target, 307);
+        redirect.headers.set('Cache-Control', 'private, no-store');
+        return redirect;
+      }
+      return intlMiddleware(request);
+    }
     let response = portalMiddleware(request);
 
     const supabase = createServerClient(

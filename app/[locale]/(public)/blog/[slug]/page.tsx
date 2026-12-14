@@ -11,7 +11,7 @@ import { locales } from '@/i18n';
 import { createStaticClient } from '@/lib/supabase/server';
 import { Article, ARTICLES_DATA, BASE_ARTICLES } from '../data';
 
-export const revalidate = 600;
+export const revalidate = 86400;
 
 interface PageProps {
   params: Promise<{ locale: string; slug: string }>;

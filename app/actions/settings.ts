@@ -54,7 +54,10 @@ export async function saveSettings(formData: FormData) {
   const pricesChanged = keys.some(key => priceKeys.includes(key));
   if (pricesChanged) updateTag('academy-tuition');
   for (const lang of languages) {
-    if (pricesChanged) revalidatePath('/' + lang + '/book');
+    if (pricesChanged) {
+      revalidatePath('/' + lang + '/book');
+      revalidatePath('/' + lang + '/pricing');
+    }
     revalidatePath('/' + lang);
     if (keys.some(key => key.startsWith('footer_'))) revalidatePath('/' + lang, 'layout');
     if (keys.some(key => key.startsWith('about_'))) revalidatePath('/' + lang + '/about');

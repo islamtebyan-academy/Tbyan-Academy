@@ -59,27 +59,20 @@ const TRACKS = {
 } as const;
 
 type Track = keyof typeof TRACKS;
-type ProgramsQuery = Record<string, string | string[] | undefined>;
 export interface ProgramsProps {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<ProgramsQuery>;
 }
 
-function requestedTrack(query: ProgramsQuery): Track | undefined {
-  const track = Array.isArray(query.track) ? query.track[0] : query.track;
-  return track === 'quran' || track === 'arabic' || track === 'islamic' || track === 'kids' ? track : undefined;
-}
-
-export async function programsMetadata({ params, searchParams }: ProgramsProps, fixedTrack?: Track): Promise<Metadata> {
+export async function programsMetadata({ params }: ProgramsProps, fixedTrack?: Track): Promise<Metadata> {
   const loc = normalizeLocale((await params).locale);
-  const track = fixedTrack ?? requestedTrack(await searchParams);
+  const track = fixedTrack;
   const m = track ? TRACKS[track][loc] : META[loc];
   return buildPageMetadata({
     locale: loc, route: track ? `/programs/${track}` : '/programs', title: m.title, description: m.description,
   });
 }
 
-// Cache only public course data. The selected track and campaign stay request-specific.
+// Cache public course data; campaign parameters never enter the server-rendered catalog.
 const getPublishedCourses = unstable_cache(async (): Promise<DbCourse[]> => {
   const { data, error } = await createStaticClient()
     .from('courses')
@@ -89,23 +82,11 @@ const getPublishedCourses = unstable_cache(async (): Promise<DbCourse[]> => {
 
   if (error) throw error;
   return data ?? [];
-}, ['programs-published-courses'], { revalidate: 300 });
+}, ['programs-published-courses'], { revalidate: 86400, tags: ['programs-published-courses'] });
 
-function campaignQuery(query: ProgramsQuery) {
-  const campaign = new URLSearchParams();
-  for (const [key, values] of Object.entries(query)) {
-    if (!/^(utm_.+|gclid|gbraid|wbraid|gad_source|gad_campaignid|dclid|fbclid|msclkid|_gl)$/i.test(key)) continue;
-    for (const value of Array.isArray(values) ? values : [values]) {
-      if (value !== undefined) campaign.append(key, value);
-    }
-  }
-  return campaign.toString();
-}
-
-export async function ProgramsCatalog({ params, searchParams, fixedTrack }: ProgramsProps & { fixedTrack?: Track }) {
-  const [{ locale }, query, dbCourses] = await Promise.all([
+export async function ProgramsCatalog({ params, fixedTrack }: ProgramsProps & { fixedTrack?: Track }) {
+  const [{ locale }, dbCourses] = await Promise.all([
     params,
-    searchParams,
     getPublishedCourses().catch(() => {
       // Keep the built-in catalog available if the public database is slow or offline.
       return [];
@@ -114,7 +95,7 @@ export async function ProgramsCatalog({ params, searchParams, fixedTrack }: Prog
   setRequestLocale(locale);
   const loc = normalizeLocale(locale);
   const m = META[loc];
-  const track = fixedTrack ?? requestedTrack(query);
+  const track = fixedTrack;
   const landing = track ? TRACKS[track][loc] : undefined;
 
   const orgJsonLd = serializeJsonLd(buildOrganizationNode(loc));
@@ -163,7 +144,6 @@ export async function ProgramsCatalog({ params, searchParams, fixedTrack }: Prog
         initialTrack={track ?? 'quran'}
         landing={landing}
         dbCourses={dbCourses}
-        campaign={campaignQuery(query)}
       />
     </>
   );

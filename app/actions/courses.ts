@@ -1,7 +1,7 @@
 'use server';
 
 import type { CourseEntry } from '@/lib/catalog-types';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
 import { storeImage } from '@/lib/portal-media';
 import { getAdminSession } from '@/lib/admin-session';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
@@ -217,10 +217,14 @@ export async function deleteCourse(courseId: string, locale: string = 'en') {
 }
 
 function refreshCatalog(locale: string, slug: string, oldSlug?: string) {
+  updateTag('programs-published-courses');
   revalidatePath('/' + locale + '/portal/courses');
   for (const lang of ['ar', 'en', 'fr']) {
     revalidatePath('/' + lang);
     revalidatePath('/' + lang + '/programs');
+    for (const track of ['quran', 'islamic', 'arabic', 'kids']) {
+      revalidatePath('/' + lang + '/programs/' + track);
+    }
     if (slug) revalidatePath('/' + lang + '/programs/' + slug);
     if (oldSlug && slug !== oldSlug) revalidatePath('/' + lang + '/programs/' + oldSlug);
   }

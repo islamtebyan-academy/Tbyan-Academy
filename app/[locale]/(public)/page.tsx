@@ -1,4 +1,4 @@
-import { getTuition } from '@/lib/public-content';
+import { getPublicTuition } from '@/lib/public-content';
 import { publicTestimonials } from '@/lib/testimonials';
 import React from 'react';
 import type { Metadata } from 'next';
@@ -21,7 +21,7 @@ const Testimonials = dynamic(() => import('@/components/sections/Testimonials'))
 const HowItWorks = dynamic(() => import('@/components/sections/HowItWorks'));
 const PricingTeaser = dynamic(() => import('@/components/sections/PricingTeaser'));
 
-export const revalidate = 600;
+export const revalidate = 86400;
 
 const HOME_META = {
   ar: {
@@ -55,7 +55,7 @@ export default async function HomePage({ params }: HomePageProps) {
   // Set the locale for static rendering optimization
   setRequestLocale(locale);
 
-  const tuitionPromise = getTuition();
+  const tuitionPromise = getPublicTuition();
   const settings: Record<string, Record<string, string | undefined> | undefined> = {};
 
   try {
