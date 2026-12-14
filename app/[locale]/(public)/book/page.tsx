@@ -71,17 +71,17 @@ export default async function BookPage({ params }: { params: Promise<{ locale: s
             }`}
           >
             {isRtl ? 'جلسة تقييم مجانية' : locale === 'fr' ? 'ÉVALUATION GRATUITE' : 'COMPLIMENTARY ASSESSMENT'}
-          </span
+          </span>
           <h1
             className={`text-[28px] leading-tight sm:pf-type-h1 text-midnight font-bold mb-1 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}
           >
             {t('title')}
-          </h1
+          </h1>
           <p
             className={`hidden sm:block text-[14px] md:text-[15px] max-w-3xl mx-auto text-[#3A332A] ${isRtl ? 'font-cairo' : 'font-dm'}`}
           >
             {t('subtitle')}
-          </p
+          </p>
         </div
 
         <Suspense fallback={<BookPageFallback />}>
