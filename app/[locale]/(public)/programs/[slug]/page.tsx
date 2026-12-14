@@ -762,7 +762,7 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
   const heroImageSrc = resolveOptimizedImage(course.image, '/images/course_quran.webp');
 
   return (
-    <article className="relative min-h-screen bg-[#FDFAF3] text-midnight overflow-x-clip selection:bg-gold-hi/30">
+    <article className={`relative min-h-screen bg-[#FDFAF3] text-midnight overflow-x-clip selection:bg-gold-hi/30 ${['islamic-studies-for-beginners', 'quran-memorization', 'quran-tajweed'].includes(slug) ? 'campaign-program-detail' : ''}`}>
       {/* ── SECTION 1: COMPACT PRESTIGE HERO (FITS CLEANLY IN ONE SCREEN ON DEEP MIDNIGHT) ── */}
       <section className="relative pt-24 lg:pt-28 pb-12 lg:pb-16 bg-[#091521] text-parchment border-b border-gold-hi/25 overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-[#162742] via-[#101E35] to-[#091521] pointer-events-none" aria-hidden="true" />
@@ -1119,7 +1119,7 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
             <MotionStagger className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {course.studyPlan.map((step, idx) => (
                 <MotionItem key={idx} className="flex">
-                  <div className="w-full glass-dark-card border border-[#D4A843]/28 hover:border-[#D4A843]/65 rounded-2xl p-5 lg:p-6 relative overflow-hidden transition-all duration-300 group hover:-translate-y-1 shadow-lg">
+                  <div className="campaign-deferred-card campaign-roadmap-card w-full glass-dark-card border border-[#D4A843]/28 hover:border-[#D4A843]/65 rounded-2xl p-5 lg:p-6 relative overflow-hidden transition-all duration-300 group hover:-translate-y-1 shadow-lg">
                     <div className="flex items-start gap-4">
                       <div className="w-10 h-10 rounded-xl bg-[#D4A843] text-[#091521] flex items-center justify-center font-bold font-dm text-[14px] shrink-0 shadow-sm">
                         0{idx + 1}
@@ -1163,7 +1163,7 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
           <MotionStagger className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 text-start">
             {steps.map((st, idx) => (
               <MotionItem key={idx} className="flex">
-                <div className="w-full bg-white border border-gold-muted/20 rounded-2xl p-5 flex flex-col justify-between group hover:border-gold hover:-translate-y-1 transition-all duration-300 shadow-sm hover:shadow-md">
+                <div className="campaign-deferred-card campaign-pedagogy-card w-full bg-white border border-gold-muted/20 rounded-2xl p-5 flex flex-col justify-between group hover:border-gold hover:-translate-y-1 transition-all duration-300 shadow-sm hover:shadow-md">
                   <div>
                     <div className="flex items-center gap-3 mb-3">
                       <div className="w-9 h-9 rounded-xl bg-gold/10 border border-gold/25 text-[#7A5C12] flex items-center justify-center font-bold text-[13px] shrink-0 transition-colors duration-300 group-hover:bg-[#091521] group-hover:text-[#D4A843]">
@@ -1213,7 +1213,7 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
                 const relImageSrc = resolveOptimizedImage(rel.data.image, '/images/course_quran.webp');
                 return (
                   <MotionItem key={idx} className="flex">
-                    <div className="w-full bg-white border border-gold-muted/20 rounded-3xl shadow-sm hover:border-gold hover:-translate-y-1.5 hover:shadow-xl transition-all duration-300 relative overflow-hidden group flex flex-col justify-between">
+                    <div className="campaign-deferred-card campaign-related-card w-full bg-white border border-gold-muted/20 rounded-3xl shadow-sm hover:border-gold hover:-translate-y-1.5 hover:shadow-xl transition-all duration-300 relative overflow-hidden group flex flex-col justify-between">
                       <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-gold-muted/20 via-gold-hi to-gold-muted/20 z-20" aria-hidden="true" />
 
                       <div>

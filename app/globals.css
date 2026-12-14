@@ -585,3 +585,25 @@ summary:focus-visible,
 .cms-editor-subtabs-scrollbar::-webkit-scrollbar-thumb:hover {
   background: rgba(184, 132, 26, 0.5) !important;
 }
+
+/* Campaign landing cards only: never contain the hero or the first catalog row. */
+@media (max-width: 767px) {
+  :is(.campaign-program-detail, .campaign-program-catalog) .campaign-deferred-card {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 190px;
+  }
+  .campaign-program-detail .campaign-related-card {
+    contain-intrinsic-block-size: auto 400px;
+  }
+  .campaign-program-catalog .campaign-catalog-card {
+    contain-intrinsic-block-size: auto 420px;
+  }
+  :is(.campaign-program-detail, .campaign-program-catalog) :is([class*="backdrop-blur"], .glass-dark-card, .glass-light-card) {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  :is(.campaign-program-detail, .campaign-program-catalog) :is([class*="hover:scale-"], [class*="hover:-translate-"], [class*="hover:translate-"]) {
+    scale: none !important;
+    translate: none !important;
+  }
+}

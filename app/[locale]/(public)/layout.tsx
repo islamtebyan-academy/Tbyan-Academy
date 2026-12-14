@@ -1,6 +1,7 @@
 import { GOOGLE_ADS_ID } from '@/lib/gtag';
 import React from 'react';
 import Header from '@/components/layout/Header';
+import GoogleTagRoute from '@/components/ui/GoogleTagRoute';
 import Footer from '@/components/layout/Footer';
 import WhatsAppFloating from '@/components/ui/WhatsAppFloating';
 import { createStaticClient } from '@/lib/supabase/server';
@@ -18,7 +19,28 @@ export default async function PublicLayout({ children, params }: PublicLayoutPro
   const extraGaConfig =
     gaId && gaId !== GOOGLE_ADS_ID ? `\n  gtag('config', '${gaId}');` : '';
 
+  // Keep the event queue synchronous; delay only the external library.
   const googleTagInitScript = `
+  (function() {
+  if (window.__tebyanLoadGoogleTag) return;
+  function isDeferred(pathname, search) {
+    var path = pathname.replace(/^\\/(?:en|ar|fr)(?=\\/|$)/, '').replace(/\\/$/, '');
+    if (/^\\/programs\\/(?:islamic-studies-for-beginners|quran-memorization|quran-tajweed)$/.test(path)) return true;
+    if (path !== '/programs') return false;
+    var track = new URLSearchParams(search).get('track');
+    return track === 'quran' || track === 'islamic';
+  }
+  window.__tebyanLandingSearch = window.location.search;
+  function loadGoogleTag() {
+    if (document.getElementById('tebyan-google-tag')) return;
+    var script = document.createElement('script');
+    script.id = 'tebyan-google-tag';
+    script.async = true;
+    script.src = 'https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ADS_ID}';
+    script.onerror = function() { script.remove(); };
+    document.head.appendChild(script);
+  }
+  window.__tebyanLoadGoogleTag = loadGoogleTag;
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   window.gtag = gtag;
@@ -29,12 +51,38 @@ export default async function PublicLayout({ children, params }: PublicLayoutPro
     var now = Date.now();
     if (now - (window.__tebyanLastWaConv || 0) < 1000) return;
     window.__tebyanLastWaConv = now;
+    loadGoogleTag();
     gtag('event', 'conversion', {
       'send_to': 'AW-18440732535/PqGrCKXtsoEdEPf-nNlE',
       'transport_type': 'beacon'
     });
   }
   window.gtag_report_conversion = gtag_report_conversion;
+  if (!isDeferred(window.location.pathname, window.location.search)) {
+    loadGoogleTag();
+  } else {
+    // Equivalent to lazyOnload: wait for window load, then browser idle.
+    function scheduleGoogleTag() {
+      if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(loadGoogleTag, { timeout: 2000 });
+      } else {
+        window.setTimeout(loadGoogleTag, 1);
+      }
+    }
+    if (document.readyState === 'complete') scheduleGoogleTag();
+    else window.addEventListener('load', scheduleGoogleTag, { once: true });
+    // Start before an early route change, so conversions never wait for idle.
+    document.addEventListener('click', function(event) {
+      var anchor = event.target && event.target.closest && event.target.closest('a[href]');
+      if (!anchor) return;
+      try {
+        var url = new URL(anchor.href, window.location.href);
+        if (url.origin === window.location.origin &&
+            !isDeferred(url.pathname, url.search)) loadGoogleTag();
+      } catch (_) {}
+    }, true);
+  }
+  })();
 `;
 
   let footerVerse = undefined;
@@ -57,15 +105,12 @@ export default async function PublicLayout({ children, params }: PublicLayoutPro
 
   return (
     <>
-      {/* Single Google tag (gtag.js) for Google Ads AW-18440732535 */}
-      <script
-        async
-        src={`https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ADS_ID}`}
-      />
+      {/* Single Google tag for Ads and GA; route-aware lazy/eager loader. */}
       <script
         id="google-tag-init"
         dangerouslySetInnerHTML={{ __html: googleTagInitScript }}
       />
+      <GoogleTagRoute />
       <Header />
       <main className="flex-grow">{children}</main>
       <Footer verseOverride={footerVerse} />

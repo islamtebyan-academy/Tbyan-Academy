@@ -2,7 +2,7 @@ import { getTuition } from '@/lib/public-content';
 import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
-import BookPageClient from '@/components/sections/BookPageClient';
+import BookPageLoader, { BookPageFallback } from '@/components/sections/BookPageLoader';
 import { buildPageMetadata, normalizeLocale } from '@/lib/seo';
 import { buildBreadcrumbNode, buildOrganizationNode, serializeJsonLd } from '@/lib/schema';
 
@@ -55,8 +55,8 @@ export default async function BookPage({ params }: { params: Promise<{ locale: s
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: orgJsonLd }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: breadcrumbJsonLd }} />
-      <Suspense fallback={null}>
-        <BookPageClient tuition={tuition} />
+      <Suspense fallback={<BookPageFallback />}>
+        <BookPageLoader tuition={tuition} />
       </Suspense>
     </>
   );

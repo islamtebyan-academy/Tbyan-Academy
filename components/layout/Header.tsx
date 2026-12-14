@@ -389,6 +389,7 @@ export default function Header() {
                         </Link>
                         <Link
                           href={bookUrl}
+              prefetch={false}
                           onClick={() => setProgramsMenuOpen(false)}
                           className="pf-control btn-gold rounded-full whitespace-nowrap"
                         >
@@ -465,6 +466,7 @@ export default function Header() {
 
             <Link
               href={bookUrl}
+              prefetch={false}
               className="btn-gold inline-flex items-center justify-center gap-2 h-9 px-4 rounded-full text-[12px] font-bold uppercase tracking-wider whitespace-nowrap transition-all duration-300 hover:scale-[1.03] active:scale-[0.97]"
             >
               <CalendarCheckSvg className="w-3.5 h-3.5 text-[#091521] shrink-0" />
@@ -476,6 +478,7 @@ export default function Header() {
           <div className="flex lg:hidden items-center gap-2 shrink-0">
             <Link
               href={bookUrl}
+              prefetch={false}
               className={`btn-gold inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-full text-[12px] font-bold whitespace-nowrap ${
                 isRtl ? 'font-cairo' : 'font-dm'
               }`}

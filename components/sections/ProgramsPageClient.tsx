@@ -1540,7 +1540,7 @@ export default function ProgramsPageClient({ initialTrack, landing, dbCourses, c
   );
 
   return (
-    <article className="min-h-screen bg-ivory text-midnight overflow-x-clip">
+    <article className={`min-h-screen bg-ivory text-midnight overflow-x-clip ${landing && (initialTrack === 'quran' || initialTrack === 'islamic') ? 'campaign-program-catalog' : ''}`}>
       {landing ? (
         <section className="relative overflow-hidden border-b border-gold-hi/30 bg-gradient-to-br from-[#122038] to-[#091521] pt-24 pb-8 md:pt-32 md:pb-12 text-parchment text-center">
           <script type="application/ld+json" dangerouslySetInnerHTML={{
@@ -1663,7 +1663,7 @@ export default function ProgramsPageClient({ initialTrack, landing, dbCourses, c
                 {activeTrackData.courses.map((course, idx) => (
                   <div
                     key={idx}
-                    className="bg-white border border-gold-muted/20 rounded-3xl p-0 shadow-[0_8px_30px_rgba(139,115,85,0.08)] hover:border-gold hover:-translate-y-1.5 hover:shadow-[0_20px_45px_rgba(139,115,85,0.14)] transition-all duration-500 relative overflow-hidden group flex flex-col justify-between text-start"
+                    className={`bg-white border border-gold-muted/20 rounded-3xl p-0 shadow-[0_8px_30px_rgba(139,115,85,0.08)] hover:border-gold hover:-translate-y-1.5 hover:shadow-[0_20px_45px_rgba(139,115,85,0.14)] transition-all duration-500 relative overflow-hidden group flex flex-col justify-between text-start ${idx >= 3 ? 'campaign-deferred-card campaign-catalog-card' : ''}`}
                   >
                     <div className="absolute top-0 left-0 right-0 h-[3.5px] bg-gradient-to-r from-gold-muted/20 via-gold-hi to-gold-muted/20 opacity-80 group-hover:opacity-100 z-20" aria-hidden="true" />
                     <div className="absolute -right-6 -bottom-6 w-24 h-24 bg-[url('/images/pattern-8star.svg')] bg-contain bg-no-repeat opacity-[0.02] group-hover:opacity-[0.06] transition-all duration-700 pointer-events-none" aria-hidden="true" />
