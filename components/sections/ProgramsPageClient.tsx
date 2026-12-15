@@ -1655,9 +1655,15 @@ export default function ProgramsPageClient({ initialTrack, landing, dbCourses, s
               {isRtl ? <ArrowLeft size={16} aria-hidden="true" /> : <ArrowRight size={16} aria-hidden="true" />}
             </Link>
             {startingPriceText && (
-              <Link href={localLink('/pricing')} className={`mt-2.5 block text-[12.5px] text-parchment/90 underline underline-offset-4 hover:text-gold-hi ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                {startingPriceText}
-              </Link>
+              <div className={`mt-2.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[12.5px] leading-relaxed ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                <span className="font-semibold text-[#E9C66C]">{startingPriceText.split(' · ')[0]}</span>
+                <span aria-hidden="true" className="text-[#D4A843]/60">·</span>
+                <span className="text-parchment/90">{startingPriceText.split(' · ')[1]}</span>
+                <Link href={localLink('/pricing')} className="inline-flex min-h-6 items-center gap-1 font-semibold text-[#E9C66C] hover:text-parchment hover:underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E9C66C]">
+                  {isRtl ? 'الخطط والأسعار' : locale === 'fr' ? 'Voir les tarifs' : 'View plans'}
+                  {isRtl ? <ArrowLeft size={12} aria-hidden="true" /> : <ArrowRight size={12} aria-hidden="true" />}
+                </Link>
+              </div>
             )}
           </div>
         </section>
