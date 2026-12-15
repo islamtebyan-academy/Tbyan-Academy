@@ -24,6 +24,8 @@ import {
 import { CalendarCheckSvg, ManuscriptOpenSvg } from '@/components/ui/AcademyIcons';
 import { MotionReveal, MotionStagger, MotionItem } from '@/components/ui/MotionReveal';
 import { resolveOptimizedImage } from '@/lib/images';
+import { getPublicTuition } from '@/lib/public-content';
+import { formatUsd } from '@/lib/pricing';
 import { buildPageMetadata, localePath, normalizeLocale } from '@/lib/seo';
 import { buildCourseBookingHref, getBookingTrackForSlug } from '@/lib/course-routing';
 
@@ -760,6 +762,45 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
     .filter((item) => item.data !== undefined);
 
   const heroImageSrc = resolveOptimizedImage(course.image, '/images/course_quran.webp');
+  const isCampaignCourse = slug === 'quran-tajweed' || slug === 'quran-memorization';
+  const tuition = isCampaignCourse ? await getPublicTuition() : null;
+  const startingPrice = tuition ? formatUsd(tuition['30'].starter) : null;
+  const campaignTaglines = {
+    'quran-tajweed': {
+      en: 'Learn Tajweed rules online in one-to-one Zoom lessons. Practise articulation points (makharij), recite to your teacher and apply each correction.',
+      ar: 'تعلّم أحكام التجويد عن بُعد في دروس فردية عبر زووم، وتدرّب على مخارج الحروف وطبّق التصحيحات مع معلمك.',
+      fr: 'Apprenez les règles du tajwid en ligne, en cours individuels sur Zoom. Travaillez les points d’articulation et appliquez les corrections de votre professeur.',
+    },
+    'quran-memorization': {
+      en: 'Online Hifz classes with an Al-Azhar scholar on Zoom. Build a personal Quran memorization and revision plan, with guidance on the approved Isnad pathway.',
+      ar: 'دروس فردية لحفظ القرآن عن بُعد عبر زووم مع معلم أزهري. ضع خطة للحفظ والمراجعة تناسب مستواك وتعرّف على شروط مسار الإسناد المعتمد.',
+      fr: 'Cours de hifz en ligne sur Zoom avec un enseignant d’Al-Azhar. Suivez un plan personnalisé de mémorisation et de révision, avec des conseils sur le parcours d’isnad agréé.',
+    },
+  } as const;
+  const heroTagline = slug === 'quran-tajweed' || slug === 'quran-memorization'
+    ? campaignTaglines[slug][loc] : course.tagline;
+  const faqLabels = {
+    en: { title: 'Academic FAQs', level: 'What level is required for this course?', material: 'What study material is used?', delivery: 'How are the lessons delivered?', duration: 'What is the course duration?', assessment: 'How do I get started?', price: 'How much does it cost?' },
+    ar: { title: 'الأسئلة الشائعة', level: 'ما المستوى المطلوب لهذا المقرر؟', material: 'ما المادة الدراسية المعتمدة؟', delivery: 'كيف تُقدّم الدروس؟', duration: 'ما مدة المقرر؟', assessment: 'كيف أبدأ الدراسة؟', price: 'ما تكلفة الدراسة؟' },
+    fr: { title: 'Questions académiques', level: 'Quel niveau est requis pour ce cours ?', material: 'Quel support de cours est utilisé ?', delivery: 'Comment se déroulent les cours ?', duration: 'Quelle est la durée du cours ?', assessment: 'Comment commencer ?', price: 'Quel est le tarif ?' },
+  }[loc];
+  const priceText = startingPrice
+    ? loc === 'ar' ? `ابتداءً من ${startingPrice} شهريًا · تقييم أول مجاني`
+      : loc === 'fr' ? `Dès ${startingPrice}/mois · Évaluation initiale gratuite`
+      : `From ${startingPrice}/month · Free first assessment`
+    : null;
+  const courseFaqs = [
+    { q: faqLabels.level, a: course.level },
+    { q: faqLabels.material, a: course.syllabus },
+    { q: faqLabels.delivery, a: labels.deliveryVal },
+    { q: faqLabels.duration, a: course.duration },
+    { q: faqLabels.assessment, a: steps[0].desc },
+    ...(slug === 'quran-memorization' ? [{
+      q: loc === 'ar' ? 'كيف تتم متابعة الحفظ ومسار الإسناد؟' : loc === 'fr' ? 'Comment suivre la mémorisation et le parcours d’isnad ?' : 'How are memorization and the Isnad pathway assessed?',
+      a: QURAN_LABELS[loc].certificateDesc,
+    }] : []),
+    ...(priceText ? [{ q: faqLabels.price, a: priceText, pricing: true }] : []),
+  ].filter(item => item.a?.trim());
 
   return (
     <article className={`relative min-h-screen bg-[#FDFAF3] text-midnight overflow-x-clip selection:bg-gold-hi/30 ${['islamic-studies-for-beginners', 'quran-memorization', 'quran-tajweed'].includes(slug) ? 'campaign-program-detail' : ''}`}>
@@ -772,7 +813,7 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
 
         <div className="pf-wrap relative z-10 text-start">
           {/* Compact Back Navigation */}
-          <MotionReveal immediate className="mb-5">
+          <div className="mb-4 lg:mb-5">
             <Link
               href={localePath(loc, '/programs')}
               className="inline-flex items-center gap-2 text-[13px] font-semibold text-[#D4A843] hover:text-[#FDFAF3] transition-colors duration-200 group"
@@ -786,11 +827,10 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
               </span>
               <span className={isRtl ? 'font-cairo' : 'font-dm'}>{labels.back}</span>
             </Link>
-          </MotionReveal>
+          </div>
 
           {/* Frosted Midnight Hero Frame */}
-          <MotionStagger
-            immediate
+          <div
             className="glass-dark-card border border-[#D4A843]/30 rounded-[1.75rem] lg:rounded-[2rem] p-4 sm:p-6 lg:p-8 relative overflow-hidden shadow-[0_24px_64px_rgba(0,0,0,0.42)]"
           >
             {/* Fine ornamental corners */}
@@ -799,9 +839,9 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
             <div className="absolute bottom-3.5 left-3.5 w-5 h-5 border-b border-l border-[#D4A843]/35 pointer-events-none" aria-hidden="true" />
             <div className="absolute bottom-3.5 right-3.5 w-5 h-5 border-b border-r border-[#D4A843]/35 pointer-events-none" aria-hidden="true" />
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 lg:gap-x-9 lg:gap-y-4 items-center">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-5 lg:gap-x-9 lg:gap-y-4 items-center">
               {/* 1. Track Tag Pill: Centered first on mobile, top of primary column on desktop */}
-              <MotionItem className="order-1 lg:col-span-7 lg:col-start-1 lg:row-start-1 flex justify-center lg:justify-start">
+              <div className="order-1 lg:col-span-7 lg:col-start-1 lg:row-start-1 flex justify-center lg:justify-start">
                 <span
                   className={`inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] font-bold px-3.5 py-1.5 rounded-full border border-[#D4A843]/35 bg-[#D4A843]/12 text-[#D4A843] ${
                     isRtl ? 'font-cairo' : 'font-dm'
@@ -810,10 +850,10 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
                   <BookOpen size={12} aria-hidden="true" />
                   <span>{course.path}</span>
                 </span>
-              </MotionItem>
+              </div>
 
               {/* 2. Framed Manuscript Image: Second (below centered tag) on mobile, side column on desktop */}
-              <MotionItem className="order-2 lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:row-span-2 lg:self-center w-full">
+              <div className="order-2 lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:row-span-2 lg:self-center w-full">
                 <div className="relative w-full h-[220px] sm:h-[300px] lg:h-[390px] rounded-[1.5rem] lg:rounded-[1.75rem] p-2 sm:p-2.5 bg-gradient-to-br from-[#D4A843]/25 via-white/[0.06] to-transparent border border-[#D4A843]/30 shadow-[0_22px_54px_rgba(0,0,0,0.48)] group">
                   <div className="relative w-full h-full rounded-[1.15rem] lg:rounded-[1.35rem] overflow-hidden bg-[#091521]">
                     <Image
@@ -838,32 +878,62 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
                     </div>
                   </div>
                 </div>
-              </MotionItem>
+              </div>
 
               {/* 3. Title, Tagline, 2×2 Metadata Cards & Full-Width Mobile CTAs */}
-              <div className="order-3 lg:col-span-7 lg:col-start-1 lg:row-start-2 space-y-4">
-                <MotionItem>
+              <div className="order-3 lg:col-span-7 lg:col-start-1 lg:row-start-2 flex flex-col gap-3 lg:gap-4">
+                <div>
                   <h1
-                    className={`pf-type-h1 text-[#FDFAF3] font-bold leading-tight text-center lg:text-start ${
+                    className={`pf-type-h1 max-lg:text-[clamp(1.45rem,6.4vw,1.75rem)]! text-[#FDFAF3] font-bold leading-tight text-center lg:text-start ${
                       isRtl ? 'font-amiri' : 'font-cormorant'
                     }`}
                   >
                     {course.title}
                   </h1>
-                </MotionItem>
+                </div>
 
-                <MotionItem>
+                <div>
                   <p
                     className={`text-[14.5px] md:text-[15px] text-[#F2ECD8]/88 max-w-xl mx-auto lg:mx-0 leading-relaxed text-center lg:text-start ${
                       isRtl ? 'font-cairo' : 'font-dm'
                     }`}
                   >
-                    {course.tagline}
+                    {heroTagline}
                   </p>
-                </MotionItem>
+                </div>
+
+                {/* Primary Hero Actions: Full-width stacked on mobile, inline on desktop */}
+                <div className="order-1 lg:order-2">
+                  <div className="flex flex-col lg:flex-row lg:flex-wrap items-stretch lg:items-center gap-2.5 lg:gap-3 lg:pt-2">
+                    <Link
+                      href={courseBookingHref}
+                      className={`btn-gold pf-control w-full lg:w-auto justify-center max-w-full whitespace-normal text-center rounded-full uppercase tracking-wider font-bold hover:scale-[1.03] active:scale-[0.97] transition-all duration-300 ${
+                        isRtl ? 'font-cairo' : 'font-dm'
+                      }`}
+                    >
+                      <CalendarCheckSvg className="w-4 h-4 text-[#091521] shrink-0" />
+                      <span>{foundation?.action ?? labels.heroCta}</span>
+                      {isRtl ? <ArrowLeft size={15} aria-hidden="true" /> : <ArrowRight size={15} aria-hidden="true" />}
+                    </Link>
+
+                    <Link
+                      href={localePath(loc, '/contact')}
+                      className={`pf-control w-full lg:w-auto justify-center rounded-full border border-[#D4A843]/45 bg-white/[0.06] text-[#FDFAF3] hover:border-[#D4A843] hover:bg-[#D4A843]/15 font-semibold transition-all duration-300 ${
+                        isRtl ? 'font-cairo' : 'font-dm'
+                      }`}
+                    >
+                      <span>{labels.contactBtn}</span>
+                    </Link>
+                  </div>
+                  {priceText && (
+                    <Link href={localePath(loc, '/pricing')} className={`mt-2.5 block text-center lg:text-start text-[12.5px] text-[#FDFAF3]/85 underline underline-offset-4 hover:text-[#D4A843] ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                      {priceText}
+                    </Link>
+                  )}
+                </div>
 
                 {/* 2×2 Metadata Grid — Full Legible Text, Zero Truncation */}
-                <MotionItem>
+                <div className="order-2 lg:order-1">
                   <div className="grid grid-cols-2 gap-2.5 sm:gap-3 pt-1 text-start">
                     <div className="px-3.5 py-2.5 sm:px-4 sm:py-3 border border-[#D4A843]/22 bg-white/[0.04] rounded-2xl hover:border-[#D4A843]/50 transition-colors">
                       <span className={`block text-[11px] uppercase tracking-wider text-[#D4A843] font-bold mb-0.5 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
@@ -901,35 +971,10 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
                       </span>
                     </div>
                   </div>
-                </MotionItem>
-
-                {/* Primary Hero Actions: Full-width stacked on mobile, inline on desktop */}
-                <MotionItem>
-                  <div className="flex flex-col lg:flex-row lg:flex-wrap items-stretch lg:items-center gap-3 pt-2">
-                    <Link
-                      href={courseBookingHref}
-                      className={`btn-gold pf-control w-full lg:w-auto justify-center max-w-full whitespace-normal text-center rounded-full uppercase tracking-wider font-bold hover:scale-[1.03] active:scale-[0.97] transition-all duration-300 ${
-                        isRtl ? 'font-cairo' : 'font-dm'
-                      }`}
-                    >
-                      <CalendarCheckSvg className="w-4 h-4 text-[#091521] shrink-0" />
-                      <span>{foundation?.action ?? labels.heroCta}</span>
-                      {isRtl ? <ArrowLeft size={15} aria-hidden="true" /> : <ArrowRight size={15} aria-hidden="true" />}
-                    </Link>
-
-                    <Link
-                      href={localePath(loc, '/contact')}
-                      className={`pf-control w-full lg:w-auto justify-center rounded-full border border-[#D4A843]/45 bg-white/[0.06] text-[#FDFAF3] hover:border-[#D4A843] hover:bg-[#D4A843]/15 font-semibold transition-all duration-300 ${
-                        isRtl ? 'font-cairo' : 'font-dm'
-                      }`}
-                    >
-                      <span>{labels.contactBtn}</span>
-                    </Link>
-                  </div>
-                </MotionItem>
+                </div>
               </div>
             </div>
-          </MotionStagger>
+          </div>
         </div>
 
         <div className="absolute bottom-0 left-0 right-0 h-[2px] overflow-hidden pointer-events-none" aria-hidden="true">
@@ -1299,6 +1344,28 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
                 );
               })}
             </MotionStagger>
+          </div>
+        </section>
+      )}
+
+      {courseFaqs.length > 0 && (
+        <section className="bg-white py-14 lg:py-16 border-b border-gold-muted/15">
+          <div className="pf-wrap">
+            <div className="max-w-3xl mx-auto">
+              <h2 className={`pf-type-h2 text-midnight font-bold text-center mb-8 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>{faqLabels.title}</h2>
+              <div className="space-y-3.5">
+                {courseFaqs.map(faq => (
+                  <details key={faq.q} className="group border border-gold-muted/20 rounded-2xl overflow-hidden bg-[#FDFAF3] hover:border-gold/45 transition-colors">
+                    <summary className={`cursor-pointer list-none flex items-center justify-between gap-3 px-5 py-4 text-start font-bold text-midnight pf-type-label focus-visible:outline-2 focus-visible:outline-gold ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                      {faq.q}<span aria-hidden="true" className="text-[#7A5C12] shrink-0 group-open:rotate-45 transition-transform">+</span>
+                    </summary>
+                    <div className={`px-5 py-4 border-t border-gold-muted/15 bg-white text-[#3A332A] pf-type-caption ${isRtl ? 'font-noto' : 'font-lora'}`}>
+                      {'pricing' in faq ? <Link href={localePath(loc, '/pricing')} className="underline underline-offset-4">{faq.a}</Link> : faq.a}
+                    </div>
+                  </details>
+                ))}
+              </div>
+            </div>
           </div>
         </section>
       )}
