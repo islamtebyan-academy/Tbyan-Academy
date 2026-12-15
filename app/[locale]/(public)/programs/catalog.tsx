@@ -7,6 +7,8 @@ import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import ProgramsPageClient, { type DbCourse } from '@/components/sections/ProgramsPageClient';
 import { buildPageMetadata, normalizeLocale } from '@/lib/seo';
+import { getPublicTuition } from '@/lib/public-content';
+import { formatUsd } from '@/lib/pricing';
 import {
   buildBreadcrumbNode,
   buildCourseItemListNode,
@@ -58,6 +60,24 @@ const TRACKS = {
   },
 } as const;
 
+const CAMPAIGN_HERO_COPY = {
+  quran: {
+    en: 'Online Quran classes for adults, one-to-one on Zoom with Al-Azhar scholars. Learn to read, refine your recitation or memorize the Quran.',
+    ar: 'دروس القرآن للكبار عن بُعد، فردية عبر زووم مع معلمين أزهريين. تعلّم القراءة أو صحّح تلاوتك أو احفظ القرآن.',
+    fr: 'Cours de Coran en ligne pour adultes, en individuel sur Zoom avec des enseignants d’Al-Azhar. Apprenez à lire, affinez votre récitation ou mémorisez le Coran.',
+  },
+  arabic: {
+    en: 'Learn Arabic online with Al-Azhar scholars in one-to-one Zoom classes, from the alphabet to conversation and Quranic Arabic.',
+    ar: 'تعلّم العربية عن بُعد مع معلمين أزهريين في دروس فردية عبر زووم، من الحروف إلى المحادثة وفهم لغة القرآن.',
+    fr: 'Apprenez l’arabe en ligne avec des enseignants d’Al-Azhar en cours individuels sur Zoom, de l’alphabet à la conversation et à l’arabe coranique.',
+  },
+  islamic: {
+    en: 'Online Islamic courses with Al-Azhar scholars. Live one-to-one Islamic classes in Aqeedah, Fiqh, Hadith, Tafsir and Seerah.',
+    ar: 'دورات العلوم الشرعية عن بُعد مع علماء الأزهر، في دروس فردية مباشرة للعقيدة والفقه والحديث والتفسير والسيرة.',
+    fr: 'Cours de sciences islamiques en ligne avec des enseignants d’Al-Azhar. Étudiez en individuel la aqida, le fiqh, le hadith, le tafsir et la sira.',
+  },
+} as const;
+
 type Track = keyof typeof TRACKS;
 export interface ProgramsProps {
   params: Promise<{ locale: string }>;
@@ -96,7 +116,18 @@ export async function ProgramsCatalog({ params, fixedTrack }: ProgramsProps & { 
   const loc = normalizeLocale(locale);
   const m = META[loc];
   const track = fixedTrack;
-  const landing = track ? TRACKS[track][loc] : undefined;
+  const campaignTrack = track === 'quran' || track === 'arabic' || track === 'islamic' ? track : null;
+  const tuition = campaignTrack ? await getPublicTuition() : null;
+  const price = tuition ? formatUsd(tuition['30'].starter) : null;
+  const startingPriceText = price ? (
+    loc === 'ar' ? `ابتداءً من ${price} شهريًا · تقييم أول مجاني`
+      : loc === 'fr' ? `Dès ${price}/mois · Évaluation initiale gratuite`
+      : `From ${price}/month · Free first assessment`
+  ) : undefined;
+  const landing = track ? {
+    ...TRACKS[track][loc],
+    description: campaignTrack ? CAMPAIGN_HERO_COPY[campaignTrack][loc] : TRACKS[track][loc].description,
+  } : undefined;
 
   const orgJsonLd = serializeJsonLd(buildOrganizationNode(loc));
   const breadcrumbJsonLd = serializeJsonLd(
@@ -144,6 +175,7 @@ export async function ProgramsCatalog({ params, fixedTrack }: ProgramsProps & { 
         initialTrack={track ?? 'quran'}
         landing={landing}
         dbCourses={dbCourses}
+        startingPriceText={startingPriceText}
       />
     </>
   );
