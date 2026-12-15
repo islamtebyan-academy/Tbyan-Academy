@@ -772,9 +772,9 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
       fr: 'Apprenez les règles du tajwid en ligne, en cours individuels sur Zoom. Travaillez les points d’articulation et appliquez les corrections de votre professeur.',
     },
     'quran-memorization': {
-      en: 'Online Hifz classes with an Al-Azhar scholar on Zoom. Build a personal Quran memorization and revision plan, with guidance on the approved Isnad pathway.',
-      ar: 'دروس فردية لحفظ القرآن عن بُعد عبر زووم مع معلم أزهري. ضع خطة للحفظ والمراجعة تناسب مستواك وتعرّف على شروط مسار الإسناد المعتمد.',
-      fr: 'Cours de hifz en ligne sur Zoom avec un enseignant d’Al-Azhar. Suivez un plan personnalisé de mémorisation et de révision, avec des conseils sur le parcours d’isnad agréé.',
+      en: 'Online Hifz classes on Zoom with an Al-Azhar scholar. Personal memorization, revision and Isnad guidance.',
+      ar: 'دروس حفظ القرآن فرديًا عبر زووم مع معلم أزهري. خطة مخصصة للحفظ والمراجعة والإرشاد إلى مسار الإسناد.',
+      fr: 'Cours de hifz en ligne sur Zoom avec un enseignant d’Al-Azhar. Mémorisation, révision et conseils sur l’isnad.',
     },
   } as const;
   const heroTagline = slug === 'quran-tajweed' || slug === 'quran-memorization'
@@ -926,9 +926,15 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
                     </Link>
                   </div>
                   {priceText && (
-                    <Link href={localePath(loc, '/pricing')} className={`mt-2.5 block text-center lg:text-start text-[12.5px] text-[#FDFAF3]/85 underline underline-offset-4 hover:text-[#D4A843] ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                      {priceText}
-                    </Link>
+                    <div className={`mt-2.5 flex flex-wrap items-center justify-center lg:justify-start gap-x-2 gap-y-1 text-[12.5px] leading-relaxed ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                      <span className="font-semibold text-[#E9C66C]">{priceText.split(' · ')[0]}</span>
+                      <span aria-hidden="true" className="text-[#D4A843]/60">·</span>
+                      <span className="text-[#FDFAF3]/85">{priceText.split(' · ')[1]}</span>
+                      <Link href={localePath(loc, '/pricing')} className="inline-flex min-h-6 items-center gap-1 font-semibold text-[#E9C66C] hover:text-[#FDFAF3] hover:underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E9C66C]">
+                        {loc === 'ar' ? 'الخطط والأسعار' : loc === 'fr' ? 'Voir les tarifs' : 'View plans'}
+                        {isRtl ? <ArrowLeft size={12} aria-hidden="true" /> : <ArrowRight size={12} aria-hidden="true" />}
+                      </Link>
+                    </div>
                   )}
                 </div>
 
