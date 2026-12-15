@@ -1267,6 +1267,7 @@ const getTrackTitle = (track: string, locale: string): string => {
 interface ProgramsPageProps {
   initialTrack: string;
   landing?: { title: string; description: string };
+  startingPriceText?: string;
   dbCourses: DbCourse[];
 }
 
@@ -1286,7 +1287,7 @@ function CampaignQuerySync({ onChange }: { onChange: (value: string) => void }) 
   return null;
 }
 
-export default function ProgramsPageClient({ initialTrack, landing, dbCourses }: ProgramsPageProps) {
+export default function ProgramsPageClient({ initialTrack, landing, dbCourses, startingPriceText }: ProgramsPageProps) {
   const locale = useLocale();
   const isRtl = locale === 'ar';
   const [selectedTrack, setSelectedTrack] = useState(initialTrack);
@@ -1304,6 +1305,77 @@ export default function ProgramsPageClient({ initialTrack, landing, dbCourses }:
 
   // Program-specific FAQs (concise 1-line triggers for fluid control metrics)
   const faqs = useMemo<FAQItem[]>(() => {
+    const language = locale === 'ar' ? 'ar' : locale === 'fr' ? 'fr' : 'en';
+    if (landing && (selectedTrack === 'quran' || selectedTrack === 'arabic' || selectedTrack === 'islamic')) {
+      const common = {
+        en: [
+          { q: 'How does the free assessment work?', a: 'Start with a free assessment to discuss your goals and current level before arranging your live one-to-one Zoom classes.' },
+          { q: 'Are completion certificates available?', a: 'The academy awards a signed certificate of completion after the required end-of-level assessment. An Ijaza follows its own qualification pathway.' },
+        ],
+        ar: [
+          { q: 'كيف تتم جلسة التقييم المجانية؟', a: 'تبدأ بجلسة تقييم مجانية لمناقشة أهدافك ومستواك قبل ترتيب دروسك الفردية المباشرة عبر زووم.' },
+          { q: 'هل تتوفر شهادات إتمام؟', a: 'تمنح الأكاديمية شهادة إتمام موقعة بعد اجتياز التقييم المطلوب للمستوى. وللإجازة مسار مستقل.' },
+        ],
+        fr: [
+          { q: 'Comment se déroule l’évaluation gratuite ?', a: 'Une évaluation gratuite permet de discuter de vos objectifs et de votre niveau avant de planifier les cours individuels en direct sur Zoom.' },
+          { q: 'Un certificat de fin de niveau est-il disponible ?', a: 'L’académie délivre un certificat signé après réussite de l’évaluation de fin de niveau. L’ijaza suit un parcours de qualification distinct.' },
+        ],
+      }[language];
+      const byTrack = {
+        quran: {
+          en: [
+            { q: 'Can adults start learning to read the Quran from the beginning?', a: 'Yes. Begin with foundational reading, then progress with your teacher according to your assessment.' },
+            { q: 'Can I focus on Tajweed or memorization?', a: 'Choose a pathway for recitation, Tajweed and pronunciation, or Hifz with structured revision according to your goals.' },
+            { q: 'Does completing Quran lessons automatically grant an Ijaza?', a: 'No. The Isnad pathway requires the prescribed recitation, fulfillment of its conditions and authorization by a qualified teacher.' },
+          ],
+          ar: [
+            { q: 'هل يمكن للكبار تعلم قراءة القرآن من البداية؟', a: 'نعم، يمكنك البدء بأساسيات القراءة ثم التدرج مع معلمك وفق نتيجة التقييم.' },
+            { q: 'هل يمكنني التركيز على التجويد أو الحفظ؟', a: 'اختر مسار التلاوة أو التجويد وتصحيح النطق أو الحفظ والمراجعة المنظمة وفق أهدافك.' },
+            { q: 'هل يمنح إتمام دروس القرآن إجازة تلقائيًا؟', a: 'لا، يتطلب مسار الإسناد استيفاء شروطه وإتمام العرض المقرر وإذن الشيخ المجاز.' },
+          ],
+          fr: [
+            { q: 'Un adulte peut-il apprendre à lire le Coran depuis le début ?', a: 'Oui. Commencez par les bases de la lecture puis progressez avec votre professeur selon votre évaluation.' },
+            { q: 'Puis-je me concentrer sur le tajwid ou la mémorisation ?', a: 'Choisissez un parcours de récitation, de tajwid et de prononciation, ou de hifz avec révisions structurées selon vos objectifs.' },
+            { q: 'La fin des cours de Coran donne-t-elle automatiquement une ijaza ?', a: 'Non. Le parcours d’isnad exige la récitation prescrite, le respect de ses conditions et l’accord d’un maître habilité.' },
+          ],
+        },
+        arabic: {
+          en: [
+            { q: 'Do I need to know Arabic before starting?', a: 'The beginner pathway starts from the alphabet, vowel marks, reading and writing, without prior Arabic study.' },
+            { q: 'Can I study Arabic to understand the Quran?', a: 'Yes. Quranic Arabic focuses on recurring vocabulary, roots and practical grammar to help you understand verses.' },
+            { q: 'Do conversation lessons teach Fusha or a regional dialect?', a: 'The Modern Standard Arabic pathway focuses on Fusha, with speaking and listening practice and live correction.' },
+          ],
+          ar: [
+            { q: 'هل يلزمني معرفة العربية قبل البدء؟', a: 'يبدأ مسار المبتدئين من الحروف والحركات والقراءة والكتابة دون الحاجة إلى دراسة سابقة.' },
+            { q: 'هل يمكن دراسة العربية لفهم القرآن؟', a: 'نعم، يركز مسار العربية القرآنية على المفردات المتكررة والجذور والقواعد التطبيقية لفهم الآيات.' },
+            { q: 'هل المحادثة بالفصحى أم باللهجة المحلية؟', a: 'يركز مسار العربية الفصحى المعاصرة على المحادثة والاستماع بالفصحى مع التصحيح المباشر.' },
+          ],
+          fr: [
+            { q: 'Dois-je connaître l’arabe avant de commencer ?', a: 'Le parcours débutant aborde l’alphabet, les voyelles, la lecture et l’écriture sans études préalables.' },
+            { q: 'Puis-je étudier l’arabe pour comprendre le Coran ?', a: 'Oui. L’arabe coranique privilégie le vocabulaire récurrent, les racines et la grammaire pratique pour comprendre les versets.' },
+            { q: 'Les cours de conversation enseignent-ils la fousha ou un dialecte ?', a: 'Le parcours d’arabe standard moderne privilégie la fousha, la conversation, l’écoute et la correction en direct.' },
+          ],
+        },
+        islamic: {
+          en: [
+            { q: 'Which Islamic studies subjects can I learn?', a: 'The program includes Aqeedah, Fiqh, Hadith, Tafsir and Prophetic Seerah, with foundational and more advanced courses.' },
+            { q: 'Can I start Islamic studies as a beginner?', a: 'Yes. Begin with the foundations and use the initial assessment to select a course appropriate to your level.' },
+            { q: 'Which schools of Fiqh are taught?', a: "The academy teaches jurisprudence according to the Maliki, Shafi'i, Hanafi and Hanbali schools with specialized teachers." },
+          ],
+          ar: [
+            { q: 'ما العلوم الشرعية التي يمكنني دراستها؟', a: 'يشمل البرنامج العقيدة والفقه والحديث والتفسير والسيرة النبوية في مقررات تأسيسية ومتقدمة.' },
+            { q: 'هل يمكنني البدء في العلوم الشرعية من الصفر؟', a: 'نعم، ابدأ بالأساسيات واستفد من التقييم الأول لاختيار المقرر المناسب لمستواك.' },
+            { q: 'ما المذاهب الفقهية المتاحة؟', a: 'تقدم الأكاديمية دراسة الفقه وفق المذاهب المالكي والشافعي والحنفي والحنبلي مع معلمين متخصصين.' },
+          ],
+          fr: [
+            { q: 'Quelles sciences islamiques puis-je étudier ?', a: 'Le programme comprend la aqida, le fiqh, le hadith, le tafsir et la sira, avec des cours de base et avancés.' },
+            { q: 'Puis-je commencer les sciences islamiques en tant que débutant ?', a: 'Oui. Commencez par les fondements et choisissez un cours adapté à votre niveau après l’évaluation initiale.' },
+            { q: 'Quelles écoles de fiqh sont enseignées ?', a: 'L’académie propose les écoles malikite, chafiite, hanafite et hanbalite avec des enseignants spécialisés.' },
+          ],
+        },
+      };
+      return [...byTrack[selectedTrack][language], ...common];
+    }
     if (locale === 'ar') {
       return [
         { q: 'الجمع بين القرآن والعربية؟', a: 'نعم بالتأكيد. تتيح الأكاديمية تصميم جداول مخصصة تجمع بين حصص التجويد وحصص اللغة العربية بالتكامل حسب رغبة الطالب.' },
@@ -1332,7 +1404,7 @@ export default function ProgramsPageClient({ initialTrack, landing, dbCourses }:
       { q: 'Suitable for kids?', a: 'Yes, the youth path for ages 5+ uses the Qaida Nuraniyyah method and illustrated guides for engaging study.' },
       { q: 'Fiqh schools taught?', a: 'We teach jurisprudence according to all four orthodox Sunni schools: Maliki, Shafi\'i, Hanafi, and Hanbali.' },
     ];
-  }, [locale]);
+  }, [locale, landing, selectedTrack]);
 
   // Translation Labels
   const labels = useMemo(() => {
@@ -1582,6 +1654,11 @@ export default function ProgramsPageClient({ initialTrack, landing, dbCourses }:
               {labels.btnTrackBook}
               {isRtl ? <ArrowLeft size={16} aria-hidden="true" /> : <ArrowRight size={16} aria-hidden="true" />}
             </Link>
+            {startingPriceText && (
+              <Link href={localLink('/pricing')} className={`mt-2.5 block text-[12.5px] text-parchment/90 underline underline-offset-4 hover:text-gold-hi ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                {startingPriceText}
+              </Link>
+            )}
           </div>
         </section>
       ) : (
