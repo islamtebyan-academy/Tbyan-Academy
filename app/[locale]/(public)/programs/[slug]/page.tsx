@@ -917,6 +917,7 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
                 <div className="order-1 lg:order-2">
                   <div className="flex flex-col lg:flex-row lg:flex-wrap items-stretch lg:items-center gap-2.5 lg:gap-3 lg:pt-2">
                     <Link
+                      data-campaign-hero-booking={isCampaignCourse ? 'true' : undefined}
                       href={trialBookingHref}
                       className={`btn-gold pf-control w-full lg:w-auto justify-center max-w-full whitespace-normal text-center rounded-full uppercase tracking-wider font-bold hover:scale-[1.03] active:scale-[0.97] transition-all duration-300 ${
                         isRtl ? 'font-cairo' : 'font-dm'

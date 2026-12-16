@@ -1663,7 +1663,7 @@ export default function ProgramsPageClient({ initialTrack, landing, dbCourses, s
                 <CampaignTeacherBadge locale={locale} islamic={initialTrack === 'islamic'} />
               </div>
             ) : null}
-            <Link href={bookingHref} prefetch={false} className={`btn-gold pf-control rounded-full mt-5 min-h-11! px-6! hover:scale-[1.03] ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+            <Link data-campaign-hero-booking={campaignTuition ? 'true' : undefined} href={bookingHref} prefetch={false} className={`btn-gold pf-control rounded-full mt-5 min-h-11! px-6! hover:scale-[1.03] ${isRtl ? 'font-cairo' : 'font-dm'}`}>
               {campaignTuition ? offer.trial : labels.btnTrackBook}
               {isRtl ? <ArrowLeft size={16} aria-hidden="true" /> : <ArrowRight size={16} aria-hidden="true" />}
             </Link>
