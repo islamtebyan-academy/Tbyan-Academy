@@ -73,7 +73,7 @@ export default function WhatsAppFloating() {
     <>
     {active && <div aria-hidden="true" className="h-[calc(64px+env(safe-area-inset-bottom))] md:hidden" />}
     <div
-      className={active ? 'fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 items-center gap-2 border-t border-[#D4A843]/35 bg-[#091521] px-3 pt-2 pb-[calc(8px+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(9,21,33,0.22)] md:hidden' : 'flex fixed bottom-4 left-4 lg:bottom-5 lg:left-5 z-40 items-center gap-3 flex-row'}
+      className={active ? 'fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 items-center gap-2 border-t border-[#D4A843]/35 bg-[#091521]/80 backdrop-blur-md px-3 pt-2 pb-[calc(8px+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(9,21,33,0.22)] md:hidden' : 'flex fixed bottom-4 left-4 lg:bottom-5 lg:left-5 z-40 items-center gap-3 flex-row'}
       dir={active && locale === 'ar' ? 'rtl' : 'ltr'}
     >
       <a
