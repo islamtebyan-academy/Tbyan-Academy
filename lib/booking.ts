@@ -35,6 +35,7 @@ const wizard = z.object({
   studentAge: z.enum(['child', 'teen', 'adult']),
   studentGoals: z.string().trim().min(10).max(2200),
   billingCycle: z.enum(['monthly', 'quarterly']).nullish(),
+  offer: z.literal('first-month-50').optional(),
   planId: z.enum(['starter', 'optimal', 'intensive']).nullish(),
   courseId: z.string().max(120).nullish(),
   courseTitle: z.string().max(250).nullish(),
@@ -77,7 +78,7 @@ export function studentRecord(data: ReturnType<typeof parseBooking>, key: string
   const stored = { ...record, goals: billing + record.goals };
   if (!key) return { ...stored, id: randomUUID() };
   // A retry is the same application even if an admin changed tuition since the first request.
-  const identity = { ...record, billingCycle: data.billingCycle ?? null };
+  const identity = { ...record, billingCycle: data.billingCycle ?? null, ...(data.offer ? { offer: data.offer } : {}) };
   const hash = createHash('sha256').update(z.uuid().parse(key)).update(JSON.stringify(identity)).digest('hex');
   const id = `${hash.slice(0, 8)}-${hash.slice(8, 12)}-8${hash.slice(13, 16)}-a${hash.slice(17, 20)}-${hash.slice(20, 32)}`;
   return { ...stored, id };

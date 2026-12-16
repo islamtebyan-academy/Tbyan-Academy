@@ -9,6 +9,8 @@ import Link from '@/components/ui/PublicLink';
 import Image from 'next/image';
 import CampaignTeacherBadge from '@/components/sections/CampaignTeacherBadge';
 import CampaignSocialProof from '@/components/sections/CampaignSocialProof';
+import CampaignPricing from '@/components/sections/CampaignPricing';
+import { campaignBookingHref, campaignOfferCopy } from '@/lib/campaign-offer';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
 import { createStaticClient } from '@/lib/supabase/server';
@@ -766,6 +768,8 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
   const heroImageSrc = resolveOptimizedImage(course.image, '/images/course_quran.webp');
   const isCampaignCourse = slug === 'quran-tajweed' || slug === 'quran-memorization';
   const tuition = isCampaignCourse ? await getPublicTuition() : null;
+  const offer = campaignOfferCopy(loc);
+  const trialBookingHref = isCampaignCourse ? campaignBookingHref(courseBookingHref) : courseBookingHref;
   const startingPrice = tuition ? formatUsd(tuition['30'].starter) : null;
   const campaignTaglines = {
     'quran-tajweed': {
@@ -787,9 +791,9 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
     fr: { title: 'Questions académiques', level: 'Quel niveau est requis pour ce cours ?', material: 'Quel support de cours est utilisé ?', delivery: 'Comment se déroulent les cours ?', duration: 'Quelle est la durée du cours ?', assessment: 'Comment commencer ?', price: 'Quel est le tarif ?' },
   }[loc];
   const priceText = startingPrice
-    ? loc === 'ar' ? `ابتداءً من ${startingPrice} شهريًا · تقييم أول مجاني`
-      : loc === 'fr' ? `Dès ${startingPrice}/mois · Évaluation initiale gratuite`
-      : `From ${startingPrice}/month · Free first assessment`
+    ? loc === 'ar' ? `ابتداءً من ${startingPrice} شهريًا · حصة تجريبية مجانية`
+      : loc === 'fr' ? `Dès ${startingPrice}/mois · Cours d’essai gratuit`
+      : `From ${startingPrice}/month · Free trial class`
     : null;
   const courseFaqs = [
     { q: faqLabels.level, a: course.level },
@@ -913,13 +917,13 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
                 <div className="order-1 lg:order-2">
                   <div className="flex flex-col lg:flex-row lg:flex-wrap items-stretch lg:items-center gap-2.5 lg:gap-3 lg:pt-2">
                     <Link
-                      href={courseBookingHref}
+                      href={trialBookingHref}
                       className={`btn-gold pf-control w-full lg:w-auto justify-center max-w-full whitespace-normal text-center rounded-full uppercase tracking-wider font-bold hover:scale-[1.03] active:scale-[0.97] transition-all duration-300 ${
                         isRtl ? 'font-cairo' : 'font-dm'
                       }`}
                     >
                       <CalendarCheckSvg className="w-4 h-4 text-[#091521] shrink-0" />
-                      <span>{foundation?.action ?? labels.heroCta}</span>
+                      <span>{isCampaignCourse ? offer.trial : (foundation?.action ?? labels.heroCta)}</span>
                       {isRtl ? <ArrowLeft size={15} aria-hidden="true" /> : <ArrowRight size={15} aria-hidden="true" />}
                     </Link>
 
@@ -932,12 +936,13 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
                       <span>{labels.contactBtn}</span>
                     </Link>
                   </div>
+                  {isCampaignCourse && <p className="mt-2 text-sm font-semibold text-[#E9C66C] text-center lg:text-start">{offer.headline}</p>}
                   {priceText && (
                     <div className={`mt-2.5 flex flex-wrap items-center justify-center lg:justify-start gap-x-2 gap-y-1 text-[12.5px] leading-relaxed ${isRtl ? 'font-cairo' : 'font-dm'}`}>
                       <span className="font-semibold text-[#E9C66C]">{priceText.split(' · ')[0]}</span>
                       <span aria-hidden="true" className="text-[#D4A843]/60">·</span>
                       <span className="text-[#FDFAF3]/85">{priceText.split(' · ')[1]}</span>
-                      <Link href={localePath(loc, '/pricing')} className="inline-flex min-h-6 items-center gap-1 font-semibold text-[#E9C66C] hover:text-[#FDFAF3] hover:underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E9C66C]">
+                      <Link href={isCampaignCourse ? '#campaign-plans' : localePath(loc, '/pricing')} className="inline-flex min-h-6 items-center gap-1 font-semibold text-[#E9C66C] hover:text-[#FDFAF3] hover:underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E9C66C]">
                         {loc === 'ar' ? 'الخطط والأسعار' : loc === 'fr' ? 'Voir les tarifs' : 'View plans'}
                         {isRtl ? <ArrowLeft size={12} aria-hidden="true" /> : <ArrowRight size={12} aria-hidden="true" />}
                       </Link>
@@ -996,6 +1001,7 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
       </section>
 
       {isCampaignCourse && <CampaignSocialProof locale={loc} />}
+      {tuition && <CampaignPricing locale={loc} tuition={tuition} bookingHref={trialBookingHref} />}
 
       {/* ── SECTION 2: BALANCED 2-ROW EDITORIAL & CURRICULUM CARDS (ZERO LOPSIDED VOIDS) ── */}
       <section className="py-14 lg:py-16 bg-[#FDFAF3] border-b border-gold-muted/15 relative z-10 text-start">
@@ -1375,7 +1381,7 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
                       {faq.q}<span aria-hidden="true" className="text-[#7A5C12] shrink-0 group-open:rotate-45 transition-transform">+</span>
                     </summary>
                     <div className={`px-5 py-4 border-t border-gold-muted/15 bg-white text-[#3A332A] pf-type-caption ${isRtl ? 'font-noto' : 'font-lora'}`}>
-                      {'pricing' in faq ? <Link href={localePath(loc, '/pricing')} className="underline underline-offset-4">{faq.a}</Link> : faq.a}
+                      {'pricing' in faq ? <Link href={isCampaignCourse ? '#campaign-plans' : localePath(loc, '/pricing')} className="underline underline-offset-4">{faq.a}</Link> : faq.a}
                     </div>
                   </details>
                 ))}
@@ -1411,13 +1417,13 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
 
                 <div className="flex flex-col sm:flex-row gap-3.5 justify-center pt-1">
                   <Link
-                    href={courseBookingHref}
+                    href={trialBookingHref}
                     className={`btn-gold pf-control max-w-full whitespace-normal text-center rounded-full uppercase tracking-wider font-bold hover:scale-[1.03] active:scale-[0.97] transition-all duration-300 ${
                       isRtl ? 'font-cairo' : 'font-dm'
                     }`}
                   >
                     <CalendarCheckSvg className="w-4 h-4 text-[#091521] shrink-0" />
-                    <span>{foundation?.action ?? labels.ctaBtn}</span>
+                    <span>{isCampaignCourse ? offer.trial : (foundation?.action ?? labels.ctaBtn)}</span>
                     {isRtl ? <ArrowLeft size={15} aria-hidden="true" /> : <ArrowRight size={15} aria-hidden="true" />}
                   </Link>
 

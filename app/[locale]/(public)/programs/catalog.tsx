@@ -121,9 +121,9 @@ export async function ProgramsCatalog({ params, fixedTrack }: ProgramsProps & { 
   const tuition = campaignTrack ? await getPublicTuition() : null;
   const price = tuition ? formatUsd(tuition['30'].starter) : null;
   const startingPriceText = price ? (
-    loc === 'ar' ? `ابتداءً من ${price} شهريًا · تقييم أول مجاني`
-      : loc === 'fr' ? `Dès ${price}/mois · Évaluation initiale gratuite`
-      : `From ${price}/month · Free first assessment`
+    loc === 'ar' ? `ابتداءً من ${price} شهريًا · حصة تجريبية مجانية`
+      : loc === 'fr' ? `Dès ${price}/mois · Cours d’essai gratuit`
+      : `From ${price}/month · Free trial class`
   ) : undefined;
   const landing = track ? {
     ...TRACKS[track][loc],
@@ -177,6 +177,7 @@ export async function ProgramsCatalog({ params, fixedTrack }: ProgramsProps & { 
         landing={landing}
         dbCourses={dbCourses}
         startingPriceText={startingPriceText}
+        campaignTuition={tuition ?? undefined}
         campaignSocialProof={campaignTrack ? <CampaignSocialProof locale={loc} /> : undefined}
       />
     </>

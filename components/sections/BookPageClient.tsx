@@ -42,6 +42,7 @@ import {
   toDurationMinutes,
   type PackageId, type Tuition, planFor,
 } from '@/lib/pricing';
+import { campaignOfferCopy, firstMonthPrice } from '@/lib/campaign-offer';
 import { preferredTimes, timeLabels } from '@/lib/portal';
 import { isQuranFoundation, quranCourse } from '@/lib/quran-courses';
 import { isArabicFoundation, arabicCourse } from '@/lib/arabic-courses';
@@ -226,6 +227,10 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
   const selectedTimezone = watched.timezone || 'UTC';
 
   const currentPlanId = planFor(selectedFrequency);
+  const offerRequested = searchParams.get('offer') === 'first-month-50';
+  const introPrice = offerRequested ? firstMonthPrice(tuition, toDurationMinutes(selectedDuration), currentPlanId, billingCycle) : null;
+  const offerCopy = campaignOfferCopy(locale);
+  const introText = introPrice === null ? '' : offerCopy.firstMonth + ': ' + introPrice + ' · ' + offerCopy.newStudents;
   const planTierNames: Record<PackageId, string> = {
     starter: isRtl ? 'الباقة الأساسية' : locale === 'fr' ? 'Formule Débutant' : 'Starter Plan',
     optimal: isRtl ? 'الباقة القياسية' : locale === 'fr' ? 'Formule Standard' : 'Optimal Plan',
@@ -343,6 +348,7 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
         ...data,
         billingCycle,
         planId: currentPlanId,
+        ...(offerRequested ? { offer: 'first-month-50' } : {}),
         courseId: activeCourse?.id || null,
         courseTitle: activeCourse?.title || null,
       };
@@ -655,6 +661,7 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
                     </span>
                     <span className="font-bold text-[#FDFAF3] lining-nums">
                       {planCalc.amount}/{billingUnit} ({planCalc.perSession})
+                      {introText && <span className="block text-[#E9C66C] text-xs">{introText}</span>}
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
@@ -855,6 +862,7 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
                             <span>
                               {planCalc.amount}/{billingUnit}
                             </span>
+                            {introText && <span className="basis-full text-[#065F46] font-semibold">{introText}</span>}
                             <span className="text-[#4A4035] font-medium">
                               ({planCalc.perSession})
                             </span>
@@ -1167,6 +1175,7 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
                             <span className="text-[11.5px] font-semibold text-[#065F46] block mt-0.5 lining-nums">
                               {planCalc.amount}/{billingUnit} ({planCalc.perSession}) ·{' '}
                               {isRtl ? 'التقييم الأول: $0' : locale === 'fr' ? '1er bilan : 0 $' : '1st Assessment: $0'}
+                              {introText && <span className="block mt-1">{introText}</span>}
                             </span>
                           </div>
                           <div className="bg-white rounded-xl p-2.5 border border-gold-muted/15">

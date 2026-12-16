@@ -1,5 +1,6 @@
 import { getTuition } from '@/lib/public-content';
 import { calculatePackageDisplay, planFor, toDurationMinutes } from '@/lib/pricing';
+import { firstMonthPrice } from '@/lib/campaign-offer';
 import { after } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { SUPPORT_EMAIL } from '@/lib/seo';
@@ -48,6 +49,8 @@ export async function POST(request: Request) {
         billingCycle: data.billingCycle, equivalentLabel: '', perMonthLabel: '', saveLabel: '', perClassUnit: 'class',
       });
       quote = amount + (data.billingCycle === 'quarterly' ? '/quarter' : '/mo') + ' (' + perSession + ')';
+      const intro = data.offer === 'first-month-50' ? firstMonthPrice(tuition, toDurationMinutes(data.duration), planFor(data.frequency), data.billingCycle) : null;
+      if (intro !== null) quote += '; first-month offer ' + intro + ' for new students, eligibility to be confirmed';
     }
     const record = studentRecord(data, request.headers.get('Idempotency-Key'), quote);
     // Isolate the insert from browser cookies. No client-supplied status, role or ID.

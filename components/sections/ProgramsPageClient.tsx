@@ -6,6 +6,9 @@ import { useSearchParams } from 'next/navigation';
 import Link from '@/components/ui/PublicLink';
 import Image from 'next/image';
 import CampaignTeacherBadge from '@/components/sections/CampaignTeacherBadge';
+import CampaignPricing from '@/components/sections/CampaignPricing';
+import { campaignBookingHref, campaignOfferCopy } from '@/lib/campaign-offer';
+import type { Tuition } from '@/lib/pricing';
 import { useLocale } from 'next-intl';
 import { motion, AnimatePresence, type Variants } from 'framer-motion';
 import {
@@ -1270,6 +1273,7 @@ interface ProgramsPageProps {
   landing?: { title: string; description: string };
   startingPriceText?: string;
   campaignSocialProof?: React.ReactNode;
+  campaignTuition?: Tuition;
   dbCourses: DbCourse[];
 }
 
@@ -1289,7 +1293,7 @@ function CampaignQuerySync({ onChange }: { onChange: (value: string) => void }) 
   return null;
 }
 
-export default function ProgramsPageClient({ initialTrack, landing, dbCourses, startingPriceText, campaignSocialProof }: ProgramsPageProps) {
+export default function ProgramsPageClient({ initialTrack, landing, dbCourses, startingPriceText, campaignSocialProof, campaignTuition }: ProgramsPageProps) {
   const locale = useLocale();
   const isRtl = locale === 'ar';
   const [selectedTrack, setSelectedTrack] = useState(initialTrack);
@@ -1300,9 +1304,11 @@ export default function ProgramsPageClient({ initialTrack, landing, dbCourses, s
     const suffix = campaign ? (path.includes('?') ? '&' : '?') + campaign : '';
     return localePath(locale, path + suffix);
   }
-  const bookingHref = localLink(`/book?topic=${topic}`);
+  const offer = campaignOfferCopy(locale);
+  const bookingHref = localLink(`/book?topic=${topic}${campaignTuition ? '&offer=first-month-50' : ''}`);
   function courseBookingHref(slug: string, title: string) {
-    return localLink(buildCourseBookingHref({ slug, title, track: getBookingTrackForSlug(slug) ?? topic }));
+    const path = buildCourseBookingHref({ slug, title, track: getBookingTrackForSlug(slug) ?? topic });
+    return localLink(campaignTuition ? campaignBookingHref(path) : path);
   }
 
   // Program-specific FAQs (concise 1-line triggers for fluid control metrics)
@@ -1591,7 +1597,7 @@ export default function ProgramsPageClient({ initialTrack, landing, dbCourses, s
             href={bookingHref}
             className={`btn-gold pf-control rounded-full uppercase tracking-wider font-bold w-full md:w-auto hover:scale-[1.03] transition-transform ${isRtl ? 'font-cairo' : 'font-dm'}`}
           >
-            {labels.btnTrackBook}
+            {campaignTuition ? offer.trial : labels.btnTrackBook}
           </Link>
         </div>
       </div>
@@ -1658,15 +1664,16 @@ export default function ProgramsPageClient({ initialTrack, landing, dbCourses, s
               </div>
             ) : null}
             <Link href={bookingHref} prefetch={false} className={`btn-gold pf-control rounded-full mt-5 min-h-11! px-6! hover:scale-[1.03] ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-              {labels.btnTrackBook}
+              {campaignTuition ? offer.trial : labels.btnTrackBook}
               {isRtl ? <ArrowLeft size={16} aria-hidden="true" /> : <ArrowRight size={16} aria-hidden="true" />}
             </Link>
+            {campaignTuition && <p className="mt-2 text-sm font-semibold text-[#E9C66C]">{offer.headline}</p>}
             {startingPriceText && (
               <div className={`mt-2.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[12.5px] leading-relaxed ${isRtl ? 'font-cairo' : 'font-dm'}`}>
                 <span className="font-semibold text-[#E9C66C]">{startingPriceText.split(' · ')[0]}</span>
                 <span aria-hidden="true" className="text-[#D4A843]/60">·</span>
                 <span className="text-parchment/90">{startingPriceText.split(' · ')[1]}</span>
-                <Link href={localLink('/pricing')} className="inline-flex min-h-6 items-center gap-1 font-semibold text-[#E9C66C] hover:text-parchment hover:underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E9C66C]">
+                <Link href={campaignTuition ? '#campaign-plans' : localLink('/pricing')} className="inline-flex min-h-6 items-center gap-1 font-semibold text-[#E9C66C] hover:text-parchment hover:underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E9C66C]">
                   {isRtl ? 'الخطط والأسعار' : locale === 'fr' ? 'Voir les tarifs' : 'View plans'}
                   {isRtl ? <ArrowLeft size={12} aria-hidden="true" /> : <ArrowRight size={12} aria-hidden="true" />}
                 </Link>
@@ -1716,6 +1723,7 @@ export default function ProgramsPageClient({ initialTrack, landing, dbCourses, s
       )}
 
       {campaignSocialProof}
+      {campaignTuition && <CampaignPricing locale={locale} tuition={campaignTuition} bookingHref={bookingHref} />}
 
       {/* ── SECTION 2: INTERACTIVE PROGRAMS SWITCHER & VIEW ── */}
       <section id="programs-catalog-section" className={`bg-[#FDFAF3] relative z-10 border-b border-gold-muted/15 ${landing ? 'pt-7 pb-16 lg:pt-10 lg:pb-20' : 'py-16 lg:py-20'}`}>
@@ -1861,10 +1869,10 @@ export default function ProgramsPageClient({ initialTrack, landing, dbCourses, s
                         <Link
                           href={courseBookingHref(course.slug, course.title)}
                           prefetch={false}
-                          aria-label={`${labels.btnTrackBook} — ${cleanArabic(course.title)}`}
+                          aria-label={`${campaignTuition ? offer.trial : labels.btnTrackBook} — ${cleanArabic(course.title)}`}
                           className={`btn-gold pf-control rounded-full min-h-11! grow sm:grow-0 ${isRtl ? 'font-cairo' : 'font-dm'}`}
                         >
-                          {labels.btnCourseBook}
+                          {campaignTuition ? offer.trial : labels.btnCourseBook}
                         </Link>
                       ) : (
                         <div className="hidden xl:flex w-10 h-10 items-center justify-center select-none pointer-events-none shrink-0">
@@ -2081,7 +2089,7 @@ export default function ProgramsPageClient({ initialTrack, landing, dbCourses, s
               href={bookingHref}
               className={`btn-gold pf-control rounded-full font-bold uppercase tracking-wider hover:scale-[1.03] active:scale-[0.97] transition-all duration-300 ${isRtl ? 'font-cairo' : 'font-dm'}`}
             >
-              <span>{labels.btnTrackBook}</span>
+              <span>{campaignTuition ? offer.trial : labels.btnTrackBook}</span>
               {isRtl ? <ArrowLeft size={16} aria-hidden="true" /> : <ArrowRight size={16} aria-hidden="true" />}
             </Link>
           </motion.div>
