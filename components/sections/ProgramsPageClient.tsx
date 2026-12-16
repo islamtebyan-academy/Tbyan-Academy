@@ -5,6 +5,7 @@ import React, { Suspense, useEffect, useState, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from '@/components/ui/PublicLink';
 import Image from 'next/image';
+import CampaignTeacherBadge from '@/components/sections/CampaignTeacherBadge';
 import { useLocale } from 'next-intl';
 import { motion, AnimatePresence, type Variants } from 'framer-motion';
 import {
@@ -1650,6 +1651,11 @@ export default function ProgramsPageClient({ initialTrack, landing, dbCourses, s
             <p className={`pf-type-caption max-w-xl mx-auto text-parchment/90 text-balance ${isRtl ? 'font-cairo' : 'font-dm'}`}>
               {landing.description}
             </p>
+            {initialTrack === 'quran' || initialTrack === 'arabic' || initialTrack === 'islamic' ? (
+              <div className="mt-3 flex justify-center">
+                <CampaignTeacherBadge locale={locale} islamic={initialTrack === 'islamic'} />
+              </div>
+            ) : null}
             <Link href={bookingHref} prefetch={false} className={`btn-gold pf-control rounded-full mt-5 min-h-11! px-6! hover:scale-[1.03] ${isRtl ? 'font-cairo' : 'font-dm'}`}>
               {labels.btnTrackBook}
               {isRtl ? <ArrowLeft size={16} aria-hidden="true" /> : <ArrowRight size={16} aria-hidden="true" />}
