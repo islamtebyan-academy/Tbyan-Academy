@@ -22,7 +22,7 @@ export default function CampaignTeacherBadge({ locale, islamic = false }: { loca
   const copy = teacher[language];
   return (
     <div className={`inline-flex max-w-full items-center gap-2.5 rounded-2xl border border-[#D4A843]/35 bg-[#122038] px-2.5 py-2 text-start text-[#FDFAF3] ${language === 'ar' ? 'font-cairo' : 'font-dm'}`}>
-      <Image src={teacher.image} alt="" width={44} height={44} sizes="44px" loading="eager" className="h-11 w-11 shrink-0 rounded-full border border-[#D4A843]/50 object-cover object-top" />
+      <Image src={teacher.image} alt="" width={52} height={52} sizes="(min-width: 768px) 44px, 52px" loading="eager" className="h-[52px] w-[52px] md:h-11 md:w-11 shrink-0 rounded-full border border-[#D4A843]/50 object-cover object-top" />
       <div className="min-w-0">
         <p className="text-sm font-semibold leading-snug">{copy.name}</p>
         <p className="text-xs leading-snug text-[#E9C66C]">{copy.specialty}</p>
