@@ -9,6 +9,7 @@ import ProgramsPageClient, { type DbCourse } from '@/components/sections/Program
 import { buildPageMetadata, normalizeLocale } from '@/lib/seo';
 import { getPublicTuition } from '@/lib/public-content';
 import { formatUsd } from '@/lib/pricing';
+import CampaignSocialProof from '@/components/sections/CampaignSocialProof';
 import {
   buildBreadcrumbNode,
   buildCourseItemListNode,
@@ -176,6 +177,7 @@ export async function ProgramsCatalog({ params, fixedTrack }: ProgramsProps & { 
         landing={landing}
         dbCourses={dbCourses}
         startingPriceText={startingPriceText}
+        campaignSocialProof={campaignTrack ? <CampaignSocialProof locale={loc} /> : undefined}
       />
     </>
   );

@@ -11,7 +11,9 @@ export default function Testimonials({
   titleOverride,
   subtitleOverride,
   testimonialsList,
+  compact = false,
 }: {
+  compact?: boolean;
   tagOverride?: string;
   titleOverride?: string;
   subtitleOverride?: string;
@@ -70,7 +72,7 @@ export default function Testimonials({
 
   if (!testimonials.length) return null;
   return (
-    <section ref={watchSection} className="bg-parchment py-16 lg:py-20 border-b border-gold-muted/15 relative z-10 overflow-hidden">
+    <section ref={watchSection} className={`bg-parchment border-b border-gold-muted/15 relative z-10 overflow-hidden ${compact ? 'py-6 lg:py-10' : 'py-16 lg:py-20'}`}>
       {/* Repeating 8-star pattern background */}
       <div className="absolute inset-0 bg-[url('/images/pattern-8star.svg')] bg-[size:100px_100px] opacity-[0.02] pointer-events-none" aria-hidden="true" />
 
@@ -84,7 +86,7 @@ export default function Testimonials({
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-40px' }}
           transition={{ duration: 0.55 }}
-          className="text-center mb-12"
+          className={`text-center ${compact ? 'mb-3 lg:mb-5' : 'mb-12'}`}
         >
           <span
             className={`inline-block pf-type-micro uppercase tracking-widest text-[#7A5C12] font-bold mb-3 ${
@@ -105,13 +107,13 @@ export default function Testimonials({
               isRtl ? 'font-noto' : 'font-lora'
             }`}
           >
-            {subtitleOverride || t('subtitle')}
+            {!compact && (subtitleOverride || t('subtitle'))}
           </p>
         </motion.div>
 
         {/* Carousel Viewport Container */}
         <div
-          className="relative overflow-hidden w-full py-4"
+          className={`relative overflow-hidden w-full ${compact ? 'py-2' : 'py-4'}`}
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
         >

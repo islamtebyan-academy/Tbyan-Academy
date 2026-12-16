@@ -1269,6 +1269,7 @@ interface ProgramsPageProps {
   initialTrack: string;
   landing?: { title: string; description: string };
   startingPriceText?: string;
+  campaignSocialProof?: React.ReactNode;
   dbCourses: DbCourse[];
 }
 
@@ -1288,7 +1289,7 @@ function CampaignQuerySync({ onChange }: { onChange: (value: string) => void }) 
   return null;
 }
 
-export default function ProgramsPageClient({ initialTrack, landing, dbCourses, startingPriceText }: ProgramsPageProps) {
+export default function ProgramsPageClient({ initialTrack, landing, dbCourses, startingPriceText, campaignSocialProof }: ProgramsPageProps) {
   const locale = useLocale();
   const isRtl = locale === 'ar';
   const [selectedTrack, setSelectedTrack] = useState(initialTrack);
@@ -1713,6 +1714,8 @@ export default function ProgramsPageClient({ initialTrack, landing, dbCourses, s
           </div>
         </section>
       )}
+
+      {campaignSocialProof}
 
       {/* ── SECTION 2: INTERACTIVE PROGRAMS SWITCHER & VIEW ── */}
       <section id="programs-catalog-section" className={`bg-[#FDFAF3] relative z-10 border-b border-gold-muted/15 ${landing ? 'pt-7 pb-16 lg:pt-10 lg:pb-20' : 'py-16 lg:py-20'}`}>

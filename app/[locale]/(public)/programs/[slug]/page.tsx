@@ -8,6 +8,7 @@ import type { Metadata } from 'next';
 import Link from '@/components/ui/PublicLink';
 import Image from 'next/image';
 import CampaignTeacherBadge from '@/components/sections/CampaignTeacherBadge';
+import CampaignSocialProof from '@/components/sections/CampaignSocialProof';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
 import { createStaticClient } from '@/lib/supabase/server';
@@ -993,6 +994,8 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
           <MotionLoop className="w-full h-full bg-gradient-to-r from-transparent via-gold-hi/55 via-white/75 via-gold-hi/55 to-transparent bg-[length:200%_100%] animate-gold-shimmer" />
         </div>
       </section>
+
+      {isCampaignCourse && <CampaignSocialProof locale={loc} />}
 
       {/* ── SECTION 2: BALANCED 2-ROW EDITORIAL & CURRICULUM CARDS (ZERO LOPSIDED VOIDS) ── */}
       <section className="py-14 lg:py-16 bg-[#FDFAF3] border-b border-gold-muted/15 relative z-10 text-start">
