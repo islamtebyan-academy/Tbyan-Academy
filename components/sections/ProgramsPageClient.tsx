@@ -1268,6 +1268,7 @@ interface ProgramsPageProps {
   initialTrack: string;
   landing?: { title: string; description: string };
   startingPriceText?: string;
+  facultySlot?: React.ReactNode;
   dbCourses: DbCourse[];
 }
 
@@ -1287,7 +1288,7 @@ function CampaignQuerySync({ onChange }: { onChange: (value: string) => void }) 
   return null;
 }
 
-export default function ProgramsPageClient({ initialTrack, landing, dbCourses, startingPriceText }: ProgramsPageProps) {
+export default function ProgramsPageClient({ initialTrack, landing, dbCourses, startingPriceText, facultySlot }: ProgramsPageProps) {
   const locale = useLocale();
   const isRtl = locale === 'ar';
   const [selectedTrack, setSelectedTrack] = useState(initialTrack);
@@ -1665,6 +1666,7 @@ export default function ProgramsPageClient({ initialTrack, landing, dbCourses, s
                 </Link>
               </div>
             )}
+            {facultySlot}
           </div>
         </section>
       ) : (

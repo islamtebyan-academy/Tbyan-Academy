@@ -26,6 +26,7 @@ import { MotionReveal, MotionStagger, MotionItem } from '@/components/ui/MotionR
 import { resolveOptimizedImage } from '@/lib/images';
 import { getPublicTuition } from '@/lib/public-content';
 import { formatUsd } from '@/lib/pricing';
+import LandingFaculty from '@/components/sections/LandingFaculty';
 import { buildPageMetadata, localePath, normalizeLocale } from '@/lib/seo';
 import { buildCourseBookingHref, getBookingTrackForSlug } from '@/lib/course-routing';
 
@@ -936,6 +937,7 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
                       </Link>
                     </div>
                   )}
+                  {(slug === 'quran-tajweed' || slug === 'quran-memorization') && <LandingFaculty loc={loc} track="quran" />}
                 </div>
 
                 {/* 2×2 Metadata Grid — Full Legible Text, Zero Truncation */}
