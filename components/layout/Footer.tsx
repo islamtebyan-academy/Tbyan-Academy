@@ -295,26 +295,28 @@ export default function Footer({ verseOverride }: { verseOverride?: string }) {
         </div>
 
         {/* Tier 3: Clean Legal Footer Row (Google OAuth Disclosure removed) */}
-        <div className="pt-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-          <p className={`text-[13px] text-[#F2ECD8]/85 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+        <div className="pt-6 flex flex-col md:flex-row justify-between items-center gap-2 md:gap-4 text-center md:text-start">
+          <p className={`text-[11px] sm:text-[12px] md:text-[13px] text-[#F2ECD8]/85 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
             {isRtl
               ? `© ${currentYear} أكاديمية إسلام تبيان. جميع الحقوق محفوظة.`
               : locale === 'fr'
                 ? `© ${currentYear} Académie Islam Tebyan. Tous droits réservés.`
                 : `© ${currentYear} Islam Tebyan Academy. All rights reserved.`}
           </p>
-          <div className={`flex flex-wrap items-center gap-6 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+          <div className={`flex flex-nowrap md:flex-wrap justify-center md:justify-start items-center gap-4 md:gap-6 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
             <Link
               href={localePath(locale, '/privacy')}
-              className="text-[13px] text-[#F2ECD8]/85 hover:text-[#D4A843] transition-colors"
+              className="text-[12px] md:text-[13px] whitespace-nowrap md:whitespace-normal text-[#F2ECD8]/85 hover:text-[#D4A843] transition-colors"
             >
-              {t('Footer.privacy')}
+              <span className="md:hidden">{isRtl ? 'سياسة الخصوصية' : locale === 'fr' ? 'Confidentialité' : 'Privacy Policy'}</span>
+              <span className="hidden md:inline">{t('Footer.privacy')}</span>
             </Link>
             <Link
               href={localePath(locale, '/terms')}
-              className="text-[13px] text-[#F2ECD8]/85 hover:text-[#D4A843] transition-colors"
+              className="text-[12px] md:text-[13px] whitespace-nowrap md:whitespace-normal text-[#F2ECD8]/85 hover:text-[#D4A843] transition-colors"
             >
-              {t('Footer.terms')}
+              <span className="md:hidden">{isRtl ? 'شروط الاستخدام' : locale === 'fr' ? 'Conditions d’utilisation' : 'Terms of Service'}</span>
+              <span className="hidden md:inline">{t('Footer.terms')}</span>
             </Link>
           </div>
         </div>
