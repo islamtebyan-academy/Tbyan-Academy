@@ -819,7 +819,7 @@ export default function ContactPageClient() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       <div>
                         <label htmlFor="contact-firstName" className={labelClass}>{activeContent.form.firstName}</label>
-                        <input
+                        <input data-clarity-mask="true"
                           type="text"
                           id="contact-firstName"
                           {...register('firstName')}
@@ -833,7 +833,7 @@ export default function ContactPageClient() {
 
                       <div>
                         <label htmlFor="contact-lastName" className={labelClass}>{activeContent.form.lastName}</label>
-                        <input
+                        <input data-clarity-mask="true"
                           type="text"
                           id="contact-lastName"
                           {...register('lastName')}
@@ -849,7 +849,7 @@ export default function ContactPageClient() {
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                       <div className="sm:col-span-2">
                         <label htmlFor="contact-email" className={labelClass}>{activeContent.form.email}</label>
-                        <input
+                        <input data-clarity-mask="true"
                           type="email"
                           id="contact-email"
                           {...register('email')}
@@ -863,7 +863,7 @@ export default function ContactPageClient() {
 
                       <div>
                         <label htmlFor="contact-age" className={labelClass}>{activeContent.form.age}</label>
-                        <input
+                        <input data-clarity-mask="true"
                           type="number"
                           id="contact-age"
                           {...register('age')}
@@ -878,7 +878,7 @@ export default function ContactPageClient() {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div data-clarity-mask="true" className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       <div>
                         <span className={labelClass}>{activeContent.form.gender}</span>
                         <div className="grid grid-cols-2 gap-2">
@@ -897,7 +897,7 @@ export default function ContactPageClient() {
                             </button>
                           ))}
                         </div>
-                        <input type="hidden" {...register('gender')} />
+                        <input data-clarity-mask="true" type="hidden" {...register('gender')} />
                       </div>
 
                       <div>
@@ -918,14 +918,14 @@ export default function ContactPageClient() {
                             </button>
                           ))}
                         </div>
-                        <input type="hidden" {...register('preferredTeacher')} />
+                        <input data-clarity-mask="true" type="hidden" {...register('preferredTeacher')} />
                       </div>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       <div>
                         <label htmlFor="contact-course" className={labelClass}>{activeContent.form.course}</label>
-                        <select
+                        <select data-clarity-mask="true"
                           id="contact-course"
                           {...register('course')}
                           className={`${inputClass} cursor-pointer`}
@@ -943,7 +943,7 @@ export default function ContactPageClient() {
                       <div className="grid grid-cols-5 gap-2">
                         <div className="col-span-2">
                           <label htmlFor="contact-country" className={labelClass}>{activeContent.form.countryLabel}</label>
-                          <select
+                          <select data-clarity-mask="true"
                             id="contact-country"
                             value={country.code}
                             onChange={handleCountrySelect}
@@ -955,16 +955,16 @@ export default function ContactPageClient() {
                               </option>
                             ))}
                           </select>
-                          <input type="hidden" {...register('country')} />
+                          <input data-clarity-mask="true" type="hidden" {...register('country')} />
                         </div>
 
                         <div className="col-span-3">
                           <label htmlFor="contact-whatsapp" className={labelClass}>{activeContent.form.whatsapp}</label>
                           <div className="h-9 flex items-center rounded-xl border border-gold-muted/25 bg-[#FDFAF3] overflow-hidden focus-within:border-gold focus-within:ring-2 focus-within:ring-gold/15">
                             <span className={`h-full px-2 bg-parchment/50 border-e border-gold-muted/15 text-[12px] font-semibold text-[#3A332A] shrink-0 flex items-center gap-1 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                              <span aria-hidden="true">{country.flag}</span>
+                              <span data-clarity-mask="true" aria-hidden="true">{country.flag}</span>
                             </span>
-                            <input
+                            <input data-clarity-mask="true"
                               type="tel" dir="ltr" autoComplete="tel"
                               id="contact-whatsapp"
                               {...register('whatsapp')}
@@ -981,7 +981,7 @@ export default function ContactPageClient() {
 
                     <div>
                       <label htmlFor="contact-message" className={labelClass}>{activeContent.form.message}</label>
-                      <textarea
+                      <textarea data-clarity-mask="true"
                         id="contact-message"
                         rows={2}
                         {...register('message')}
@@ -990,7 +990,7 @@ export default function ContactPageClient() {
                       />
                     </div>
 
-                    {failure && <p role="alert" className="my-3 text-sm font-semibold text-red-800">{failure}</p>}
+                    {failure && <p data-clarity-mask="true" role="alert" className="my-3 text-sm font-semibold text-red-800">{failure}</p>}
                   <div className="pt-1">
                       <button
                         type="submit"
