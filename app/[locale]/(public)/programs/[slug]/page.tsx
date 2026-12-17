@@ -873,11 +873,11 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#091521]/80 via-transparent to-transparent pointer-events-none" aria-hidden="true" />
                     {isCampaignCourse && (
-                      <div className="absolute start-2 end-14 bottom-2 sm:start-3 sm:end-16 sm:bottom-3 flex">
+                      <div className="absolute start-2 end-2 bottom-2 sm:start-3 sm:end-3 sm:bottom-3 lg:end-16 flex">
                         <CampaignTeacherBadge locale={loc} />
                       </div>
                     )}
-                    <div className="absolute right-3.5 bottom-3.5 rtl:right-auto rtl:left-3.5 sm:right-4 sm:bottom-4 sm:rtl:left-4 w-9 h-9 sm:w-11 sm:h-11 opacity-80 pointer-events-none">
+                    <div className={`absolute right-3.5 bottom-3.5 rtl:right-auto rtl:left-3.5 sm:right-4 sm:bottom-4 sm:rtl:left-4 w-9 h-9 sm:w-11 sm:h-11 opacity-80 pointer-events-none ${isCampaignCourse ? 'hidden lg:block' : ''}`}>
                       <Image
                         src="/logo-new.webp"
                         alt=""
@@ -899,7 +899,7 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
                       isRtl ? 'font-amiri' : 'font-cormorant'
                     }`}
                   >
-                    {course.title}
+                    {slug === 'quran-memorization' && loc === 'en' ? 'Quran Memorization (Hifz)' : course.title}
                   </h1>
                 </div>
 
