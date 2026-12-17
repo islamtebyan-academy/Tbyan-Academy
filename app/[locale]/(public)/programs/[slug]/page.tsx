@@ -924,6 +924,10 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
                           <span className="font-semibold text-[#E9C66C]">{priceText.split(' · ')[0]}</span>
                           <span aria-hidden="true" className="lg:hidden text-[#D4A843]/60">·</span>
                           <span className="lg:hidden text-[#FDFAF3]/85">{priceText.split(' · ')[1]}</span>
+                          <Link href={isCampaignCourse ? '#campaign-plans' : localePath(loc, '/pricing')} className="inline-flex min-h-6 items-center gap-1 font-semibold text-[#E9C66C] hover:text-[#FDFAF3] hover:underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E9C66C]">
+                            {loc === 'ar' ? 'الخطط والأسعار' : loc === 'fr' ? 'Voir les tarifs' : 'View plans'}
+                            {isRtl ? <ArrowLeft size={12} aria-hidden="true" /> : <ArrowRight size={12} aria-hidden="true" />}
+                          </Link>
                         </div>
                       )}
                     </div>
@@ -950,14 +954,7 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
                       <span>{labels.contactBtn}</span>
                     </Link>
                   </div>
-                  {priceText && (
-                    <div className={`mt-2.5 flex flex-wrap items-center justify-center lg:justify-start gap-x-2 gap-y-1 text-[12.5px] leading-relaxed ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                      <Link href={isCampaignCourse ? '#campaign-plans' : localePath(loc, '/pricing')} className="inline-flex min-h-6 items-center gap-1 font-semibold text-[#E9C66C] hover:text-[#FDFAF3] hover:underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E9C66C]">
-                        {loc === 'ar' ? 'الخطط والأسعار' : loc === 'fr' ? 'Voir les tarifs' : 'View plans'}
-                        {isRtl ? <ArrowLeft size={12} aria-hidden="true" /> : <ArrowRight size={12} aria-hidden="true" />}
-                      </Link>
-                    </div>
-                  )}
+
                 </div>
 
                 {/* 2×2 Metadata Grid — Full Legible Text, Zero Truncation */}
