@@ -1,5 +1,6 @@
 import { GOOGLE_ADS_ID } from '@/lib/gtag';
 import React from 'react';
+import Script from 'next/script';
 import Header from '@/components/layout/Header';
 import GoogleTagRoute from '@/components/ui/GoogleTagRoute';
 import { DEFERRED_PROGRAM_PATHS, DEFERRED_PROGRAM_TRACKS } from '@/lib/google-tag-route';
@@ -111,6 +112,10 @@ export default async function PublicLayout({ children, params }: PublicLayoutPro
         id="google-tag-init"
         dangerouslySetInnerHTML={{ __html: googleTagInitScript }}
       />
+      {/* Explicit, temporary Clarity test; never starts for ordinary visitors. */}
+      <Script id="tebyan-clarity-test" strategy="afterInteractive">
+        {"(function () {\n  var path = function (url) {\n    return new URL(url, location.href).pathname.replace(/^\\/(?:en|ar|fr)(?=\\/|$)/, '').replace(/\\/$/, '');\n  };\n  var initialPath = path(location.href);\n  if (initialPath !== '/programs/arabic' && initialPath !== '/book') return;\n  if (new URLSearchParams(location.search).get('clarity-test') !== '1') return;\n  if (window.__tebyanClarityTest) return;\n  window.__tebyanClarityTest = true;\n  // Booking test: mask the entire document, including all asynchronously mounted inputs.\n  if (initialPath === '/book') document.documentElement.setAttribute('data-clarity-mask', 'true');\n  var active = true;\n  function stopTest() {\n    if (!active) return;\n    active = false;\n    document.documentElement.setAttribute('data-clarity-mask', 'true');\n    if (typeof window.clarity === 'function') window.clarity('stop');\n  }\n  function check(next) {\n    try {\n      if (path(next) !== initialPath ||\n          new URL(next, location.href).searchParams.get('clarity-test') !== '1') stopTest();\n    } catch (_) { stopTest(); }\n  }\n  ['pushState', 'replaceState'].forEach(function (name) {\n    var original = history[name];\n    history[name] = function () {\n      if (arguments[2] != null) check(arguments[2]);\n      return original.apply(this, arguments);\n    };\n  });\n  window.addEventListener('popstate', function () { check(location.href); }, true);\n  if (window.navigation) window.navigation.addEventListener('navigate', function (e) {\n    check(e.destination.url);\n  });\n  (function(c,l,a,r,i,t,y){\n      c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};\n      c[a]('consentv2', { ad_Storage: 'denied', analytics_Storage: 'denied' });\n      t=l.createElement(r);t.async=1;t.src=\"https://www.clarity.ms/tag/\"+i;\n      y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);\n  })(window, document, \"clarity\", \"script\", \"zuk4k0dgl3\");\n})();"}
+      </Script>
       <GoogleTagRoute />
       <Header />
       <main className="flex-grow">{children}</main>
