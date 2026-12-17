@@ -676,7 +676,7 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
                     <span className="text-[#F2ECD8]/65">
                       {isRtl ? 'المعلم:' : locale === 'fr' ? 'Tuteur :' : 'Scholar:'}
                     </span>
-                    <span className="font-semibold text-[#FDFAF3]">
+                    <span data-clarity-mask="true" className="font-semibold text-[#FDFAF3]">
                       {genderShortLabels[selectedGender]}
                     </span>
                   </div>
@@ -748,7 +748,7 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
                                     : 'bg-[#FDFAF3] border-gold-muted/25 text-midnight hover:border-gold hover:bg-white'
                                 }`}
                               >
-                                <input
+                                <input data-clarity-mask="true"
                                   type="radio"
                                   name="program"
                                   value={item.id}
@@ -922,7 +922,7 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
                         </div>
 
                         {/* Scholar Gender + Age Group */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div data-clarity-mask="true" className="grid grid-cols-1 md:grid-cols-2 gap-3">
                           <div>
                             <span className={labelClass}>{t('preferredGender')}</span>
                             <div className="grid grid-cols-3 gap-2">
@@ -979,7 +979,7 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
                             <label htmlFor="book-studentName" className={labelClass}>
                               {t('studentName')}
                             </label>
-                            <input
+                            <input data-clarity-mask="true"
                               id="book-studentName"
                               type="text"
                               placeholder={isRtl ? 'عبدالله الفارسي' : 'Abdullah Al-Farsi'}
@@ -995,7 +995,7 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
                             <label htmlFor="book-studentEmail" className={labelClass}>
                               {t('studentEmail')}
                             </label>
-                            <input
+                            <input data-clarity-mask="true"
                               id="book-studentEmail"
                               type="email"
                               placeholder="student@example.com"
@@ -1012,7 +1012,7 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
                         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
                           <div className="sm:col-span-3">
                             <label htmlFor="book-country" className={labelClass}>{t('countryLabel')}</label>
-                            <select
+                            <select data-clarity-mask="true"
                               id="book-country"
                               value={country.code}
                               onChange={handleCountrySelect}
@@ -1024,7 +1024,7 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
                                 </option>
                               ))}
                             </select>
-                            <input type="hidden" {...register('country')} />
+                            <input data-clarity-mask="true" type="hidden" {...register('country')} />
                           </div>
 
                           <div className="sm:col-span-5">
@@ -1037,9 +1037,9 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
                                   isRtl ? 'font-cairo' : 'font-dm'
                                 }`}
                               >
-                                <span aria-hidden="true">{country.flag}</span>
+                                <span data-clarity-mask="true" aria-hidden="true">{country.flag}</span>
                               </span>
-                              <input
+                              <input data-clarity-mask="true"
                                 type="tel" dir="ltr" autoComplete="tel"
                                 id="book-whatsapp"
                                 placeholder={country.dial + " …"}
@@ -1058,7 +1058,7 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
                             <label htmlFor="book-timezone" className={labelClass}>
                               {t('timeZone')}
                             </label>
-                            <select
+                            <select data-clarity-mask="true"
                               id="book-timezone"
                               {...register('timezone')}
                               className={`${inputClass} cursor-pointer`}
@@ -1076,7 +1076,7 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
                         </div>
 
                         {liveZoneTimes.localTime && (
-                          <p className={`text-[11.5px] text-[#4A4035] flex items-center gap-1.5 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                          <p data-clarity-mask="true" className={`text-[11.5px] text-[#4A4035] flex items-center gap-1.5 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
                             <Clock size={12} className="text-[#7A5C12] shrink-0" aria-hidden="true" />
                             <span>
                               {isRtl
@@ -1094,7 +1094,7 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
                           </legend>
                           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                             {preferredTimes.map(time => <label key={time} className="cursor-pointer">
-                              <input className="sr-only peer" type="radio" value={time} {...register('preferredTime')}/>
+                              <input data-clarity-mask="true" className="sr-only peer" type="radio" value={time} {...register('preferredTime')}/>
                               <span className="flex items-center justify-center text-center min-h-10 rounded-xl border border-gold-muted/30 px-2 py-1 text-xs font-semibold text-midnight peer-checked:bg-midnight peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-gold">
                                 {timeLabels(locale)[time]}
                               </span>
@@ -1110,7 +1110,7 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
                           <label htmlFor="book-goals" className={labelClass}>
                             {t('studentGoals')}
                           </label>
-                          <textarea
+                          <textarea data-clarity-mask="true"
                             id="book-goals"
                             rows={2}
                             placeholder={t('goalsPlaceholder')}
@@ -1149,7 +1149,7 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
                           </p>
                         </div>
 
-                        <div
+                        <div data-clarity-mask="true"
                           className={`grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-[#FDFAF3] border border-gold-muted/25 rounded-2xl p-4 text-[13px] ${
                             isRtl ? 'font-cairo' : 'font-dm'
                           }`}
@@ -1242,7 +1242,7 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
                   </AnimatePresence>
 
                   {/* Pinned Bottom Form Navigation Bar */}
-                  {failure && <p role="alert" className="my-3 text-sm font-semibold text-red-800">{failure}</p>}
+                  {failure && <p data-clarity-mask="true" role="alert" className="my-3 text-sm font-semibold text-red-800">{failure}</p>}
                   <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-gold-muted/15">
                     {currentStep > 1 ? (
                       <button
