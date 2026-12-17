@@ -21,11 +21,11 @@ export default function CampaignTeacherBadge({ locale, islamic = false }: { loca
   const teacher = teachers[islamic ? 'islamic' : 'quran'];
   const copy = teacher[language];
   return (
-    <div className={`inline-flex max-w-full items-center gap-2.5 rounded-2xl border border-[#D4A843]/35 bg-[#122038] px-2.5 py-2 text-start text-[#FDFAF3] ${language === 'ar' ? 'font-cairo' : 'font-dm'}`}>
-      <Image src={teacher.image} alt="" width={52} height={52} sizes="(min-width: 768px) 44px, 52px" loading="eager" className="h-[52px] w-[52px] md:h-11 md:w-11 shrink-0 rounded-full border border-[#D4A843]/50 object-cover object-top" />
+    <div className={`inline-flex max-w-full items-center gap-2.5 lg:gap-3 rounded-2xl border border-[#D4A843]/35 bg-[#122038] px-2.5 py-2 lg:px-4 lg:py-3 text-start text-[#FDFAF3] ${language === 'ar' ? 'font-cairo' : 'font-dm'}`}>
+      <Image src={teacher.image} alt="" width={56} height={56} sizes="(min-width: 1024px) 56px, (min-width: 768px) 44px, 52px" loading="eager" className="h-[52px] w-[52px] md:h-11 md:w-11 lg:h-14 lg:w-14 shrink-0 rounded-full border border-[#D4A843]/50 object-cover object-top" />
       <div className="min-w-0">
-        <p className="text-sm font-semibold leading-snug">{copy.name}</p>
-        <p className="text-xs leading-snug text-[#E9C66C]">{copy.specialty}</p>
+        <p className="text-sm lg:text-base font-semibold leading-snug">{copy.name}</p>
+        <p className="text-xs lg:text-sm leading-snug text-[#E9C66C]">{copy.specialty}</p>
       </div>
     </div>
   );
