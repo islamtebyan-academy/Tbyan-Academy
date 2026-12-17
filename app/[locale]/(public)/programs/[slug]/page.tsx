@@ -915,6 +915,19 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
 
                 {/* Primary Hero Actions: Full-width stacked on mobile, inline on desktop */}
                 <div className="order-1 lg:order-2">
+                  {isCampaignCourse && (
+                    <div className="mb-2 flex flex-wrap items-center justify-center lg:justify-start gap-x-2 gap-y-1 text-center lg:text-start">
+                      <p className="text-sm font-semibold text-[#E9C66C]">{offer.headline}</p>
+                      {priceText && (
+                        <div className={`flex flex-wrap items-center justify-center lg:justify-start gap-x-2 gap-y-1 text-[12.5px] leading-relaxed ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                          <span aria-hidden="true" className="hidden lg:inline text-[#D4A843]/60">·</span>
+                          <span className="font-semibold text-[#E9C66C]">{priceText.split(' · ')[0]}</span>
+                          <span aria-hidden="true" className="lg:hidden text-[#D4A843]/60">·</span>
+                          <span className="lg:hidden text-[#FDFAF3]/85">{priceText.split(' · ')[1]}</span>
+                        </div>
+                      )}
+                    </div>
+                  )}
                   <div className="flex flex-col lg:flex-row lg:flex-wrap items-stretch lg:items-center gap-2.5 lg:gap-3 lg:pt-2">
                     <Link
                       data-campaign-hero-booking={isCampaignCourse ? 'true' : undefined}
@@ -937,12 +950,8 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
                       <span>{labels.contactBtn}</span>
                     </Link>
                   </div>
-                  {isCampaignCourse && <p className="mt-2 text-sm font-semibold text-[#E9C66C] text-center lg:text-start">{offer.headline}</p>}
                   {priceText && (
                     <div className={`mt-2.5 flex flex-wrap items-center justify-center lg:justify-start gap-x-2 gap-y-1 text-[12.5px] leading-relaxed ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                      <span className="font-semibold text-[#E9C66C]">{priceText.split(' · ')[0]}</span>
-                      <span aria-hidden="true" className="text-[#D4A843]/60">·</span>
-                      <span className="text-[#FDFAF3]/85">{priceText.split(' · ')[1]}</span>
                       <Link href={isCampaignCourse ? '#campaign-plans' : localePath(loc, '/pricing')} className="inline-flex min-h-6 items-center gap-1 font-semibold text-[#E9C66C] hover:text-[#FDFAF3] hover:underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E9C66C]">
                         {loc === 'ar' ? 'الخطط والأسعار' : loc === 'fr' ? 'Voir les tarifs' : 'View plans'}
                         {isRtl ? <ArrowLeft size={12} aria-hidden="true" /> : <ArrowRight size={12} aria-hidden="true" />}
