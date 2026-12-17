@@ -165,7 +165,7 @@ export const COMMON_TIMEZONES = [
   'UTC',
 ] as const;
 
-export const DEFAULT_COUNTRY: CountryOption = byCode('EG');
+export const DEFAULT_COUNTRY: CountryOption = byCode('US');
 
 export function getCountryLabel(country: CountryOption, locale: string): string {
   if (locale === 'ar') return country.nameAr;
