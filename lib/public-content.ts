@@ -32,9 +32,6 @@ export async function pageText(keys: string[], locale: string, fallbackEnglish =
   return result;
 }
 
-const cachedTuition = unstable_cache(async () => resolveTuition(await readKeys(priceKeys)),
-  ['academy-usd-tuition-v1'], { tags: ['academy-tuition'], revalidate: 600 });
-
 // Long-lived public HTML and its pricing data share the same invalidation tag.
 const cachedPublicTuition = unstable_cache(async () => resolveTuition(await readKeys(priceKeys)),
   ['academy-usd-public-tuition-v1'], { tags: ['academy-tuition'], revalidate: 86400 });
@@ -43,16 +40,6 @@ export async function getPublicTuition() {
   try {
     return await cachedPublicTuition();
   } catch {
-    console.warn('Using default academy tuition');
-    return defaultTuition;
-  }
-}
-
-export async function getTuition() {
-  try {
-    return await cachedTuition();
-  } catch {
-    // Keep public pages and free assessments available during transient CMS failures.
     console.warn('Using default academy tuition');
     return defaultTuition;
   }

@@ -1,6 +1,3 @@
-import { getTuition } from '@/lib/public-content';
-import { calculatePackageDisplay, planFor, toDurationMinutes } from '@/lib/pricing';
-import { firstMonthPrice } from '@/lib/campaign-offer';
 import { after } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { SUPPORT_EMAIL } from '@/lib/seo';
@@ -40,19 +37,7 @@ export async function POST(request: Request) {
     const input = await readFormRequest(request, 'booking');
     if (input instanceof Response) return input;
     const data = parseBooking(input.body);
-    let quote: string | undefined;
-    // Only the full wizard presents a tuition quote. Never accept an amount from the browser.
-    if (data.billingCycle) {
-      const tuition = await getTuition();
-      const { amount, perSession } = calculatePackageDisplay({
-        tuition, duration: toDurationMinutes(data.duration), pkgId: planFor(data.frequency),
-        billingCycle: data.billingCycle, equivalentLabel: '', perMonthLabel: '', saveLabel: '', perClassUnit: 'class',
-      });
-      quote = amount + (data.billingCycle === 'quarterly' ? '/quarter' : '/mo') + ' (' + perSession + ')';
-      const intro = data.offer === 'first-month-50' ? firstMonthPrice(tuition, toDurationMinutes(data.duration), planFor(data.frequency), data.billingCycle) : null;
-      if (intro !== null) quote += '; first-month offer ' + intro + ' for new students, eligibility to be confirmed';
-    }
-    const record = studentRecord(data, request.headers.get('Idempotency-Key'), quote);
+    const record = studentRecord(data, request.headers.get('Idempotency-Key'));
     // Isolate the insert from browser cookies. No client-supplied status, role or ID.
     const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
       auth: { autoRefreshToken: false, persistSession: false },

@@ -28,7 +28,7 @@ import { CalendarCheckSvg } from '@/components/ui/AcademyIcons';
 import {
   COUNTRIES,
   COMMON_TIMEZONES,
-  zonesFor, suggestTimezone, internationalPhone, validPhone,
+  zonesFor, suggestTimezone, internationalPhone,
   detectCountry,
   DEFAULT_COUNTRY,
   findCountryByValue,
@@ -37,12 +37,9 @@ import {
 } from '@/lib/countries';
 import {
   PACKAGE_TO_FREQUENCY,
-  calculatePackageDisplay,
   formatLiveTimezoneComparison,
-  toDurationMinutes,
-  type PackageId, type Tuition, planFor,
+  type PackageId, planFor,
 } from '@/lib/pricing';
-import { campaignOfferCopy, firstMonthPrice } from '@/lib/campaign-offer';
 import { preferredTimes, timeLabels } from '@/lib/portal';
 import { isQuranFoundation, quranCourse } from '@/lib/quran-courses';
 import { isArabicFoundation, arabicCourse } from '@/lib/arabic-courses';
@@ -69,7 +66,7 @@ interface CourseContext {
   track: BookingTrack;
 }
 
-export default function BookPageClient({ tuition }: { tuition: Tuition }) {
+export default function BookPageClient() {
   const t = useTranslations('Booking');
   const locale = useLocale();
   const router = useRouter();
@@ -84,7 +81,11 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
   const [country, setCountry] = useState(DEFAULT_COUNTRY);
   const [detectedTz, setDetectedTz] = useState<string>('');
   const [isClientReady, setIsClientReady] = useState(false);
-  const [billingCycle, setBillingCycle] = useState<'monthly' | 'quarterly'>('monthly');
+  const diagnosticNote = isRtl
+    ? 'تقييم فردي مجاني. نؤكد معك الخطة الدراسية والأسعار خلال المكالمة.'
+    : locale === 'fr'
+      ? 'Bilan individuel gratuit. Nous confirmerons votre programme et les tarifs lors de l’appel.'
+      : 'Free 1-on-1 diagnostic. Your plan and pricing are confirmed on the call.';
   const [courseContext, setCourseContext] = useState<CourseContext | null>(null);
 
   const {
@@ -148,7 +149,6 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
       const planParam = (params.get('plan') || '').toLowerCase() as PackageId;
       const freqParam = (params.get('frequency') || '').toLowerCase();
       const durParam = (params.get('duration') || '').toLowerCase();
-      const billingParam = (params.get('billing') || '').toLowerCase();
 
       // 1. Resolve canonical track (from explicit track or canonical courseId slug first; never rename tracks)
       let resolvedTrack: BookingTrack = 'quran';
@@ -196,7 +196,7 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
         setCourseContext(null);
       }
 
-      // 3. Apply selected pricing plan / frequency / duration / billing cycle
+      // 3. Restore study preferences from the selected plan or course.
       const resolvedFreq: '1x' | '2x' | '3x' =
         freqParam === '1x' || freqParam === '2x' || freqParam === '3x'
           ? freqParam
@@ -212,8 +212,6 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
             ? '60min'
             : '45min';
       setValue('duration', resolvedDuration);
-
-      setBillingCycle(billingParam === 'quarterly' ? 'quarterly' : 'monthly');
     });
     return () => window.cancelAnimationFrame(raf);
   }, [searchQueryString, locale, setValue, getValues]);
@@ -228,37 +226,7 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
 
   const currentPlanId = planFor(selectedFrequency);
   const offerRequested = searchParams.get('offer') === 'first-month-50';
-  const introPrice = offerRequested ? firstMonthPrice(tuition, toDurationMinutes(selectedDuration), currentPlanId, billingCycle) : null;
-  const offerCopy = campaignOfferCopy(locale);
-  const introText = introPrice === null ? '' : offerCopy.firstMonth + ': ' + introPrice + ' · ' + offerCopy.newStudents;
-  const planTierNames: Record<PackageId, string> = {
-    starter: isRtl ? 'الباقة الأساسية' : locale === 'fr' ? 'Formule Débutant' : 'Starter Plan',
-    optimal: isRtl ? 'الباقة القياسية' : locale === 'fr' ? 'Formule Standard' : 'Optimal Plan',
-    intensive: isRtl ? 'الباقة المكثفة' : locale === 'fr' ? 'Formule Intensive' : 'Intensive Plan',
-  };
-  const billingUnit =
-    billingCycle === 'quarterly'
-      ? isRtl
-        ? 'ربع سنوي'
-        : locale === 'fr'
-          ? 'trim.'
-          : 'quarter'
-      : isRtl
-        ? 'شهر'
-        : locale === 'fr'
-          ? 'mois'
-          : 'mo';
-
-  const planCalc = calculatePackageDisplay({
-    tuition,
-    duration: toDurationMinutes(selectedDuration),
-    pkgId: currentPlanId,
-    billingCycle,
-    equivalentLabel: isRtl ? 'ما يعادل' : locale === 'fr' ? 'équiv.' : 'equiv.',
-    perMonthLabel: isRtl ? 'شهريا' : locale === 'fr' ? 'mois' : 'mo',
-    saveLabel: isRtl ? 'وفر' : locale === 'fr' ? 'Économisez' : 'Save',
-    perClassUnit: isRtl ? 'حصة' : locale === 'fr' ? 'séance' : 'class',
-  });
+  const billing = searchParams.get('billing')?.toLowerCase();
   const activeCourse =
     courseContext && courseContext.track === selectedProgram ? courseContext : null;
 
@@ -346,7 +314,7 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
     try {
       const submissionPayload = {
         ...data,
-        billingCycle,
+        ...(billing === 'monthly' || billing === 'quarterly' ? { billingCycle: billing } : {}),
         planId: currentPlanId,
         ...(offerRequested ? { offer: 'first-month-50' } : {}),
         courseId: activeCourse?.id || null,
@@ -655,23 +623,9 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
                       {frequencyLabels[selectedFrequency]} · {durationLabels[selectedDuration]}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[#F2ECD8]/65">
-                      {isRtl ? 'خطة الدراسة:' : locale === 'fr' ? 'Forfait étude :' : 'Study Plan:'}
-                    </span>
-                    <span className="font-bold text-[#FDFAF3] lining-nums">
-                      {planCalc.amount}/{billingUnit} ({planCalc.perSession})
-                      {introText && <span className="block text-[#E9C66C] text-xs">{introText}</span>}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[#F2ECD8]/65">
-                      {isRtl ? 'جلسة التقييم:' : locale === 'fr' ? 'Évaluation :' : 'Assessment:'}
-                    </span>
-                    <span className="font-bold text-[#4ADE80]">
-                      {isRtl ? 'مجانية (0$)' : locale === 'fr' ? 'Gratuite (0 $)' : 'Free ($0)'}
-                    </span>
-                  </div>
+                  <p className="hidden lg:block text-sm leading-relaxed text-[#E9C66C] py-1">
+                    {diagnosticNote}
+                  </p>
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[#F2ECD8]/65">
                       {isRtl ? 'المعلم:' : locale === 'fr' ? 'Tuteur :' : 'Scholar:'}
@@ -710,6 +664,9 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
                   }}
                   className="h-full flex flex-col justify-between gap-5"
                 >
+                  <p className="lg:hidden text-sm leading-relaxed text-[#065F46] bg-[#ECFDF5] px-3 py-2 rounded-xl">
+                    {diagnosticNote}
+                  </p>
                   <AnimatePresence mode="wait">
                     {/* ═══ STEP 1: Track + Frequency + Duration ═══ */}
                     {currentStep === 1 && (
@@ -852,47 +809,6 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
                                 </button>
                               ))}
                             </div>
-                          </div>
-                        </div>
-
-                        {/* Live Tuition & Billing Cycle Strip inside Step 1 */}
-                        <div className={`flex flex-wrap items-center justify-between gap-2 bg-[#FDFAF3] border border-[#D4A843]/35 rounded-xl px-3 py-2 text-[12px] sm:text-[12.5px] ${isRtl ? 'font-cairo' : 'font-dm'}`}>
-                          <div className="flex flex-wrap items-center gap-1.5 font-bold text-midnight lining-nums">
-                            <span className="text-[#7A5C12]">{planTierNames[currentPlanId]}:</span>
-                            <span>
-                              {planCalc.amount}/{billingUnit}
-                            </span>
-                            {introText && <span className="basis-full text-[#065F46] font-semibold">{introText}</span>}
-                            <span className="text-[#4A4035] font-medium">
-                              ({planCalc.perSession})
-                            </span>
-                            <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#065F46] border border-[#065F46]/20">
-                              {isRtl ? 'التقييم: $0 مجاناً' : locale === 'fr' ? 'Bilan : 0 $ Gratuit' : 'Assessment: $0 Free'}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-1 bg-white border border-gold-muted/25 rounded-full p-0.5">
-                            <button
-                              type="button"
-                              onClick={() => setBillingCycle('monthly')}
-                              className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold transition-colors cursor-pointer ${
-                                billingCycle === 'monthly'
-                                  ? 'bg-[#091521] text-[#D4A843]'
-                                  : 'text-[#4A4035] hover:text-midnight'
-                              }`}
-                            >
-                              {isRtl ? 'شهري' : locale === 'fr' ? 'Mensuel' : 'Monthly'}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setBillingCycle('quarterly')}
-                              className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold transition-colors cursor-pointer ${
-                                billingCycle === 'quarterly'
-                                  ? 'bg-[#091521] text-[#D4A843]'
-                                  : 'text-[#4A4035] hover:text-midnight'
-                              }`}
-                            >
-                              {isRtl ? 'ربع سنوي -10%' : locale === 'fr' ? 'Trim. -10%' : 'Quarterly -10%'}
-                            </button>
                           </div>
                         </div>
                       </motion.div>
@@ -1170,12 +1086,7 @@ export default function BookPageClient({ tuition }: { tuition: Tuition }) {
                               {t('frequency')} & {t('duration')}
                             </span>
                             <span className="font-bold text-midnight lining-nums block">
-                              {planTierNames[currentPlanId]} · {frequencyLabels[selectedFrequency]} · {durationLabels[selectedDuration]}
-                            </span>
-                            <span className="text-[11.5px] font-semibold text-[#065F46] block mt-0.5 lining-nums">
-                              {planCalc.amount}/{billingUnit} ({planCalc.perSession}) ·{' '}
-                              {isRtl ? 'التقييم الأول: $0' : locale === 'fr' ? '1er bilan : 0 $' : '1st Assessment: $0'}
-                              {introText && <span className="block mt-1">{introText}</span>}
+                              {frequencyLabels[selectedFrequency]} · {durationLabels[selectedDuration]}
                             </span>
                           </div>
                           <div className="bg-white rounded-xl p-2.5 border border-gold-muted/15">

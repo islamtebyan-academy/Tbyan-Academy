@@ -57,14 +57,14 @@ export function parseBooking(body: unknown) {
   return wizard.parse(body);
 }
 
-export function studentRecord(data: ReturnType<typeof parseBooking>, key: string | null, quotedPrice?: string) {
+export function studentRecord(data: ReturnType<typeof parseBooking>, key: string | null) {
   // students_subscription_plan_check uses "standard" for the public Optimal tier.
   // The short form supplies scheduling defaults, but the applicant chose no plan.
   const plan = !data.billingCycle && !data.planId ? 'none'
     : data.frequency === '1x' ? 'starter' : data.frequency === '3x' ? 'intensive' : 'standard';
   const preference = data.preferredTime ? '[Preferred time: ' + data.preferredTime + ']\n' : '';
   const billing = data.billingCycle
-    ? `[Billing: ${data.billingCycle}${quotedPrice ? ' ' + quotedPrice : ''}]\n` : '';
+    ? `[Billing: ${data.billingCycle}]\n` : '';
   const course = data.courseTitle ? `[Course: ${data.courseTitle}${data.courseId ? ' (' + data.courseId + ')' : ''}] ` : '';
   const record = {
     full_name: data.studentName, email: data.studentEmail, phone: data.whatsapp || null,
@@ -77,7 +77,7 @@ export function studentRecord(data: ReturnType<typeof parseBooking>, key: string
   // Bind retries to the submitted values. A client cannot choose a student's primary key.
   const stored = { ...record, goals: billing + record.goals };
   if (!key) return { ...stored, id: randomUUID() };
-  // A retry is the same application even if an admin changed tuition since the first request.
+  // Preserve the identity of retries from older booking forms.
   const identity = { ...record, billingCycle: data.billingCycle ?? null, ...(data.offer ? { offer: data.offer } : {}) };
   const hash = createHash('sha256').update(z.uuid().parse(key)).update(JSON.stringify(identity)).digest('hex');
   const id = `${hash.slice(0, 8)}-${hash.slice(8, 12)}-8${hash.slice(13, 16)}-a${hash.slice(17, 20)}-${hash.slice(20, 32)}`;

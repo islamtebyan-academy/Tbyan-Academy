@@ -1,4 +1,3 @@
-import { getTuition } from '@/lib/public-content';
 import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
@@ -41,7 +40,7 @@ export default async function BookPage({ params }: { params: Promise<{ locale: s
   setRequestLocale(locale);
   const loc = normalizeLocale(locale);
   const m = META[loc];
-  const [tuition, t] = await Promise.all([getTuition(), getTranslations({ locale, namespace: 'Booking' })]);
+  const t = await getTranslations({ locale, namespace: 'Booking' });
   const isRtl = locale === 'ar';
 
   const orgJsonLd = serializeJsonLd(buildOrganizationNode(loc));
@@ -85,7 +84,7 @@ export default async function BookPage({ params }: { params: Promise<{ locale: s
         </div>
 
         <Suspense fallback={<BookPageFallback />}>
-          <BookPageLoader tuition={tuition} />
+          <BookPageLoader />
         </Suspense>
       </div>
     </section>
