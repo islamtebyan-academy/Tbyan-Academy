@@ -1307,7 +1307,7 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
                         <div className="p-5">
                           <div className="flex items-start justify-between gap-3 mb-1.5">
                             <h3
-                              className={`pf-type-h3 text-midnight font-bold leading-snug group-hover:text-[#7A5C12] transition-colors ${
+                              className={`pf-type-h3 line-clamp-2 min-h-[2.6em] min-w-0 break-words text-midnight font-bold leading-snug group-hover:text-[#7A5C12] transition-colors ${
                                 isRtl ? 'font-amiri' : 'font-cormorant'
                               }`}
                             >
@@ -1318,7 +1318,7 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
                             </div>
                           </div>
 
-                          <p className={`text-[13.5px] text-[#4A4035] leading-relaxed mb-4 line-clamp-2 ${isRtl ? 'font-cairo' : 'font-dm'}`}>
+                          <p className={`text-[13.5px] text-[#4A4035] leading-relaxed mb-4 line-clamp-3 break-words ${isRtl ? 'font-cairo' : 'font-dm'}`}>
                             {rel.data.tagline}
                           </p>
 

@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { ManuscriptOpenSvg } from '@/components/ui/AcademyIcons';
 import ParallaxBackground from '@/components/ui/ParallaxBackground';
-import { QURAN_COURSE_ORDER, isCombinedCourse, isQuranFoundation, quranCourse } from '@/lib/quran-courses';
+import { QURAN_COURSE_ORDER, isCombinedCourse, quranCourse } from '@/lib/quran-courses';
 import { ARABIC_COURSE_ORDER, isArabicFoundation, arabicCourse } from '@/lib/arabic-courses';
 import { ISLAMIC_COURSE_ORDER, isIslamicFoundation, islamicCourse } from '@/lib/islamic-courses';
 import { localePath } from '@/lib/seo';
@@ -1801,7 +1801,7 @@ export default function ProgramsPageClient({ initialTrack, landing, dbCourses, s
                 {activeTrackData.courses.map((course, idx) => (
                   <div
                     key={idx}
-                    className={`bg-white border border-gold-muted/20 rounded-3xl p-0 shadow-[0_8px_30px_rgba(139,115,85,0.08)] hover:border-gold hover:-translate-y-1.5 hover:shadow-[0_20px_45px_rgba(139,115,85,0.14)] transition-all duration-500 relative overflow-hidden group flex flex-col justify-between text-start ${idx >= 3 ? 'campaign-deferred-card campaign-catalog-card' : ''}`}
+                    className={`bg-white border border-gold-muted/20 rounded-3xl p-0 shadow-[0_8px_30px_rgba(139,115,85,0.08)] hover:border-gold hover:-translate-y-1.5 hover:shadow-[0_20px_45px_rgba(139,115,85,0.14)] transition-all duration-500 relative overflow-hidden group flex flex-col justify-between text-start campaign-catalog-card ${idx >= 3 ? 'campaign-deferred-card' : ''}`}
                   >
                     <div className="absolute top-0 left-0 right-0 h-[3.5px] bg-gradient-to-r from-gold-muted/20 via-gold-hi to-gold-muted/20 opacity-80 group-hover:opacity-100 z-20" aria-hidden="true" />
                     <div className="absolute -right-6 -bottom-6 w-24 h-24 bg-[url('/images/pattern-8star.svg')] bg-contain bg-no-repeat opacity-[0.02] group-hover:opacity-[0.06] transition-all duration-700 pointer-events-none" aria-hidden="true" />
@@ -1827,8 +1827,8 @@ export default function ProgramsPageClient({ initialTrack, landing, dbCourses, s
 
                       <div className="p-5">
                         <div className="flex items-start justify-between gap-3 mb-1.5">
-                          <h3 className={`pf-type-h3 text-midnight font-bold group-hover:text-[#7A5C12] transition-colors duration-300 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
-                            {isQuranFoundation(course.slug) || isArabicFoundation(course.slug) || isIslamicFoundation(course.slug) ? course.title : compactHeading(course.title, 20)}
+                          <h3 className={`pf-type-h3 line-clamp-2 min-h-[2.6em] min-w-0 break-words text-midnight font-bold group-hover:text-[#7A5C12] transition-colors duration-300 ${isRtl ? 'font-amiri' : 'font-cormorant'}`}>
+                            {course.title}
                           </h3>
                           <div className="p-2 bg-gold-muted/10 rounded-xl border border-gold-muted/20 text-[#7A5C12] shrink-0">
                             {getIcon(course.iconName)}
@@ -1839,8 +1839,8 @@ export default function ProgramsPageClient({ initialTrack, landing, dbCourses, s
                           {cleanArabic(course.tagline)}
                         </span>
 
-                        <p className={`pf-type-caption text-[#3A332A] mb-4 ${isRtl ? 'font-noto' : 'font-lora'}`}>
-                          {isQuranFoundation(course.slug) || isArabicFoundation(course.slug) || isIslamicFoundation(course.slug) ? course.desc : compactCardCopy(course.desc, 54)}
+                        <p className={`pf-type-caption text-[#3A332A] mb-4 line-clamp-3 break-words ${isRtl ? 'font-noto' : 'font-lora'}`}>
+                          {course.desc}
                         </p>
 
                         <div className="grid grid-cols-3 gap-2 py-2.5 px-2 border-t border-b border-gold-muted/20 text-center bg-[#FDFAF3] rounded-xl">
@@ -2116,8 +2116,12 @@ export default function ProgramsPageClient({ initialTrack, landing, dbCourses, s
         </motion.div>
       </section>
 
-      {/* ── SECTION 5: FOOTER CTA NAVIGATION STRIP ── */}
-      <section className="py-12 bg-[#FDFAF3] border-b border-gold-muted/15 z-10 relative">
+      {/* Academic office and further reading */}
+      <section className="py-10 bg-[#FDFAF3] border-b border-gold-muted/15 z-10 relative">
+        <div className="pf-wrap mb-5 text-center">
+          <h2 className="pf-type-h2 text-midnight font-bold">{isRtl ? 'ما زلت تفكر؟' : locale === 'fr' ? 'Vous hésitez encore ?' : 'Still deciding?'}</h2>
+          <p className="mt-2 text-[#4A4035]">{isRtl ? 'تواصل مع المكتب الأكاديمي أو اقرأ عن طريقة الدراسة.' : locale === 'fr' ? 'Contactez le service pédagogique ou découvrez le déroulement des cours.' : 'Talk to the academic office, or read how the classes work.'}</p>
+        </div>
         <motion.div
           variants={fadeInUp}
           initial="hidden"

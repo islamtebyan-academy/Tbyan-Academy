@@ -69,7 +69,7 @@ export default function HowItWorks({
     preferredTeacher: 'any',
     course: '',
     country: DEFAULT_COUNTRY.name,
-    whatsapp: DEFAULT_COUNTRY.dial + ' ',
+    whatsapp: '',
     message: '',
   });
   const { failure, submitBooking } = useBooking(locale);
@@ -78,12 +78,11 @@ export default function HowItWorks({
 
   useEffect(() => {
     const raf = window.requestAnimationFrame(() => {
-      const detected = detectCountry();
+      const detected = /^en[-_](US|GB|CA)$/i.test(navigator.language) ? DEFAULT_COUNTRY : detectCountry();
       setCountry(detected);
       setFormData((prev) => ({
         ...prev,
         country: detected.name,
-        whatsapp: detected.dial + ' ',
       }));
     });
     return () => window.cancelAnimationFrame(raf);
@@ -96,7 +95,8 @@ export default function HowItWorks({
     setFormData((prev) => ({
       ...prev,
       country: nextCountry.name,
-      whatsapp: syncWhatsappWithCountryDial(prev.whatsapp, prevDial, nextCountry.dial),
+      whatsapp: prev.whatsapp.trim() && prev.whatsapp.trim() !== prevDial
+        ? syncWhatsappWithCountryDial(prev.whatsapp, prevDial, nextCountry.dial) : '',
     }));
   };
 
@@ -435,7 +435,7 @@ export default function HowItWorks({
                             name="firstName"
                             value={formData.firstName}
                             onChange={handleChange}
-                            placeholder={isRtl ? 'عبدالله' : 'Abdullah'}
+                            placeholder={locale === 'en' ? 'First name' : activeContent.firstName}
                             required
                             className={inputClass}
                           />
@@ -448,7 +448,7 @@ export default function HowItWorks({
                             name="lastName"
                             value={formData.lastName}
                             onChange={handleChange}
-                            placeholder={isRtl ? 'الفارسي' : 'Al-Farsi'}
+                            placeholder={locale === 'en' ? 'Last name' : activeContent.lastName}
                             required
                             className={inputClass}
                           />
@@ -578,7 +578,7 @@ export default function HowItWorks({
                               name="whatsapp"
                               value={formData.whatsapp}
                               onChange={handleChange}
-                              placeholder={country.dial + " …"}
+                              placeholder={country.dial}
                               title={activeContent.whatsapp}
                               className={`flex-1 min-w-0 h-full px-2.5 bg-transparent text-midnight text-[13px] border-0 focus:outline-none placeholder:text-[#4A4035]/60 ${isRtl ? 'font-noto' : 'font-dm'}`}
                             />

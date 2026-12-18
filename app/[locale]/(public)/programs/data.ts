@@ -994,7 +994,7 @@ export const COURSES_DATABASE: Record<string, Record<string, CourseDbItem>> = {
       ],
     },
     '10-qiraat': {
-      title: "The 10 Mutawatir Quranic Recitations",
+      title: "The Ten Mutawatir Quranic Recitations",
       tagline: "Mastering Textual Variants and connected Isnad",
       path: "Quranic Sciences Path",
       image: "/images/article_qiraat.png",

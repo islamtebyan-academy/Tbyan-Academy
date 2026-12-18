@@ -265,7 +265,7 @@ export default function Footer({ verseOverride }: { verseOverride?: string }) {
                 isRtl ? 'font-cairo' : 'font-dm'
               }`}
             >
-              {locale === 'ar' ? 'اللغة والمنهج' : locale === 'fr' ? 'Langue & Charte' : 'Language & Charter'}
+              {locale === 'ar' ? 'اللغة' : locale === 'fr' ? 'Langue' : 'Language'}
             </p>
             <div className="flex flex-wrap items-center gap-2">
               <Globe size={15} className="text-[#D4A843] shrink-0" aria-hidden="true" />
@@ -273,11 +273,13 @@ export default function Footer({ verseOverride }: { verseOverride?: string }) {
                 <button
                   key={lang}
                   type="button"
+                  aria-pressed={locale === lang}
+                  lang={lang}
                   onClick={() => switchLocale(lang)}
                   className={`h-8 px-3 text-[12px] font-bold rounded-full border transition-all duration-200 cursor-pointer ${
                     locale === lang
                       ? 'bg-[#D4A843] text-[#091521] border-[#D4A843]'
-                      : 'bg-white/[0.06] text-[#F2ECD8] border-[#D4A843]/35 hover:border-[#D4A843] hover:text-[#D4A843]'
+                      : 'bg-[#122038] text-[#E9C66C] border-[#D4A843]/75 hover:bg-[#D4A843] hover:text-[#091521]'
                   } ${lang === 'ar' ? 'font-cairo' : 'font-dm'}`}
                 >
                   {lang.toUpperCase()}

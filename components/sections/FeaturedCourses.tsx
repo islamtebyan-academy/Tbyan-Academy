@@ -391,7 +391,7 @@ export default function FeaturedCourses({
                   {/* Icon & Title row */}
                   <div className="flex items-start justify-between gap-3 mb-1.5">
                     <h3
-                      className={`pf-type-h3 text-midnight font-bold group-hover:text-[#7A5C12] transition-colors duration-300 ${
+                      className={`pf-type-h3 line-clamp-2 min-h-[2.6em] min-w-0 break-words text-midnight font-bold group-hover:text-[#7A5C12] transition-colors duration-300 ${
                         isRtl ? 'font-amiri' : 'font-cormorant'
                       }`}
                     >
@@ -413,7 +413,7 @@ export default function FeaturedCourses({
 
                   {/* Concise Description (14px card body) */}
                   <p
-                    className={`pf-type-caption text-[#3A332A] mb-4 font-normal ${
+                    className={`pf-type-caption text-[#3A332A] mb-4 line-clamp-3 break-words font-normal ${
                       isRtl ? 'font-noto' : 'font-lora'
                     }`}
                   >

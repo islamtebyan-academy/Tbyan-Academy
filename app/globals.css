@@ -588,6 +588,14 @@ summary:focus-visible,
 
 /* Campaign landing cards only: never contain the hero or the first catalog row. */
 @media (max-width: 767px) {
+  html:has(main [data-campaign-hero-booking="true"]) {
+    --campaign-bar-height: calc(61px + env(safe-area-inset-bottom, 0px));
+    scroll-padding-bottom: var(--campaign-bar-height);
+  }
+  main:has([data-campaign-hero-booking="true"]),
+  main:has([data-campaign-hero-booking="true"]) ~ footer {
+    padding-bottom: var(--campaign-bar-height);
+  }
   :is(.campaign-program-detail, .campaign-program-catalog) .campaign-deferred-card {
     content-visibility: auto;
     contain-intrinsic-block-size: auto 190px;
