@@ -12,11 +12,11 @@ const contentSecurityPolicy = [
   "form-action 'self'",
   "frame-ancestors 'none'",
   "object-src 'none'",
-  `script-src 'self' 'unsafe-inline'${devScripts} https://*.googletagmanager.com https://*.google-analytics.com https://*.doubleclick.net https://*.googleadservices.com https://www.google.com`,
+  `script-src 'self' 'unsafe-inline'${devScripts} https://*.googletagmanager.com https://*.google-analytics.com https://*.doubleclick.net https://*.googleadservices.com https://www.google.com https://www.clarity.ms https://scripts.clarity.ms`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  "connect-src 'self' https://taztvomlkvijjatnxhzd.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.doubleclick.net https://*.googleadservices.com https://www.google.com",
+  "connect-src 'self' https://taztvomlkvijjatnxhzd.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.doubleclick.net https://*.googleadservices.com https://www.google.com https://*.clarity.ms https://c.bing.com",
   "frame-src 'self' https://*.googletagmanager.com https://*.doubleclick.net",
   'upgrade-insecure-requests',
 ].join('; ');
